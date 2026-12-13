@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Handover Box</title>
+<meta name="color-scheme" content="light dark">
+<script src="app-config.js"></script>
+<script src="capacitor-bridge.js"></script>
+<style>
+:root{--bg:#f3f6f9;--card:#fff;--ink:#14202b;--dim:#5a6b7a;--line:#d3dce4;--acc:#1f6feb;--accink:#fff;--ok:#18874a;--bad:#c4352b;--chip:#eaf0f6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1417;--card:#171f27;--ink:#e6edf3;--dim:#93a3b1;--line:#2a3743;--ok:#46c47c;--bad:#ff7a70;--chip:#1f2933}}
+:root[data-theme="dark"]{--bg:#0f1417;--card:#171f27;--ink:#e6edf3;--dim:#93a3b1;--line:#2a3743;--ok:#46c47c;--bad:#ff7a70;--chip:#1f2933}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;justify-content:space-between;align-items:baseline;padding:12px 14px 0}h1{font-size:1.25rem;margin:0}#ver{color:var(--dim);font-size:.8rem}
+main{max-width:640px;margin:0 auto;padding:10px 14px 96px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 12px}h2{font-size:1rem;margin:0 0 8px}
+.note{color:var(--dim);font-size:.78rem;margin:6px 0 0}.hidden{display:none !important}
+button,.btn{font:inherit;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:10px;padding:10px 12px;min-height:44px;cursor:pointer}
+button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:700;width:100%;margin-top:8px}button.good{background:var(--ok);border-color:var(--ok);color:#06210f}button.bad{color:var(--bad)}
+input[type=text],input[type=search],textarea,select{font:inherit;width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px}
+textarea{min-height:130px;resize:vertical}.row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.row>*{flex:1;margin-top:0}
+.f{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.f:first-child{border-top:0}.f input{width:22px;height:22px;flex:none}
+.n{flex:1;min-width:0}.n b{display:block;overflow-wrap:anywhere;font-weight:600}.n small{color:var(--dim)}.f button{min-height:38px;padding:4px 12px;flex:none}
+.chips span{display:inline-block;background:var(--chip);border:1px solid var(--line);border-radius:99px;padding:3px 10px;margin:3px 4px 0 0;font-size:.8rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.grid button{display:flex;align-items:center;gap:8px;text-align:left}.grid .on{border-color:var(--acc);outline:1px solid var(--acc)}
+.dot{width:26px;height:26px;border-radius:50%;background:var(--acc);color:var(--accink);display:grid;place-items:center;font-weight:700;flex:none}
+.sw{display:flex;gap:10px;margin-top:10px}.sw button{width:38px;height:38px;min-height:0;padding:0;border-radius:50%;border:3px solid var(--line)}.sw .on{border-color:var(--ink)}
+.empty{color:var(--dim);font-size:.9rem;padding:6px 0}label.btn{display:block;text-align:center;font-weight:600;margin-top:8px}
+#msg{position:fixed;left:12px;right:12px;bottom:calc(66px + env(safe-area-inset-bottom,0px));background:var(--card);border:1px solid var(--ok);border-radius:10px;padding:10px 12px;font-size:.85rem;z-index:50;box-shadow:0 4px 18px #0006}#msg.bad{border-color:var(--bad)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:40}
+nav button{flex:1;border:0;border-radius:0;background:none;min-height:56px;color:var(--dim);font-weight:600}nav .on{color:var(--acc)}nav i{font-style:normal;background:var(--acc);color:var(--accink);border-radius:99px;padding:0 7px;font-size:.75rem;margin-left:4px}
+dialog{width:min(94vw,640px);max-height:90vh;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:12px}dialog::backdrop{background:#0009}
+pre{max-height:42vh;overflow:auto;white-space:pre-wrap;word-break:break-word;font:12px/1.4 ui-monospace,Menlo,monospace;background:var(--bg);padding:8px;border-radius:8px;margin:8px 0}dialog img{max-width:100%;border-radius:8px}
+#updBarWrap{height:8px;border-radius:6px;background:var(--bg);border:1px solid var(--line);overflow:hidden;margin-top:8px}#updBar{height:100%;width:0;background:var(--ok);transition:width .2s}
+details summary{cursor:pointer;color:var(--dim);font-size:.8rem;margin-top:10px}label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:.9rem}label.chk input{width:20px;height:20px}
+</style>
+</head>
+<body>
+<header><h1>AI Handover Box</h1><span id="ver"></span></header>
+<main>
+<div id="t-send">
+<section><h2>Prompt</h2>
+<select id="saved" aria-label="Saved prompts"></select>
+<input id="ptitle" type="text" placeholder="Prompt name" autocomplete="off">
+<textarea id="prompt" placeholder="Prompt. Use {request} where your task should go."></textarea>
+<input id="req" type="text" placeholder="Today’s request (fills {request})" autocomplete="off">
+<div class="row"><button id="psave">Save</button><button id="pdel" class="bad">Delete</button><button id="pcopy">Copy</button></div>
+<p class="note">Saving a prompt also remembers which files are ticked.</p></section>
+<section><h2>Files to send</h2><div id="selsum" class="chips"></div>
+<button id="tofiles">Choose files</button>
+<button id="share" class="pri">Send files + prompt (share list)</button>
+<p class="note">Pick Claude, ChatGPT, Gemini or any AI app. Files and prompt go together.</p></section>
+<section><h2>Open an AI app</h2><div id="apps" class="grid"></div>
+<select id="mode" aria-label="Open in"><option value="app">Open the installed app</option><option value="web">Open the website</option></select>
+<p class="note">Copies your prompt, then opens the AI. Links can’t attach files, so use the button above for files.</p></section>
+</div>
+<div id="t-files" class="hidden">
+<section><h2>Stored files</h2>
+<input id="q" type="search" placeholder="Search files" style="margin-top:0">
+<div class="row"><button id="all">Tick all</button><button id="none">Tick none</button></div>
+<div id="files"><div class="empty">Loading…</div></div>
+<label class="btn">+ Add files<input id="add" type="file" multiple hidden></label>
+<p class="note">Tap a file to view, share, save, rename or replace it. Same name replaces the old copy.</p></section>
+</div>
+<div id="t-set" class="hidden">
+<section><h2>Appearance</h2><select id="theme" aria-label="Theme" style="margin-top:0"><option value="auto">Automatic (phone setting)</option><option value="dark">Dark</option><option value="light">Light</option></select><div id="sw" class="sw"></div></section>
+<section><h2>Backup, export and import</h2>
+<button id="bexp" class="pri" style="margin-top:0">Export backup (save)</button>
+<button id="bshare" style="width:100%;margin-top:8px">Share backup</button>
+<label class="btn">Import backup<input id="bimp" type="file" accept=".json,application/json" hidden></label>
+<p class="note">One file holds all stored files and prompts. Importing adds to what you have; same names are replaced.</p></section>
+<section id="updCard"><h2>App updates</h2><p class="note" id="updVer" style="margin-top:0"></p>
+<p class="note" id="updMsg">Tap “Check for updates”. New versions download here inside the app.</p>
+<div id="updBarWrap" class="hidden"><div id="updBar"></div></div>
+<button class="pri" id="updCheckBtn" type="button">Check for updates</button>
+<button class="pri good hidden" id="updInstallBtn" type="button">Download &amp; install</button>
+<label class="chk"><input type="checkbox" id="updAuto"> Check automatically when the app opens</label>
+<details><summary>Update link (advanced)</summary><input type="text" id="updUrl" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://github.com/USER/REPO/releases/latest/download/version.json"></details></section>
+</div>
+</main>
+<div id="msg" class="hidden" role="status"></div>
+<nav id="nav"><button data-t="send" class="on">Send</button><button data-t="files">Files<i id="cnt" class="hidden"></i></button><button data-t="set">Settings</button></nav>
+<dialog id="viewer">
+<h2 id="vt" style="overflow-wrap:anywhere"></h2><div class="note" id="vm" style="margin-top:0"></div><div id="vbody"></div>
+<div class="row"><button id="vshare">Share</button><button id="vsave">Save</button><button id="vcopy">Copy text</button></div>
+<input id="rn" type="text" autocomplete="off" aria-label="File name"><div class="row"><button id="vren">Rename</button><label class="btn" style="margin:0">Replace<input id="rep" type="file" hidden></label><button id="vdel" class="bad">Delete</button></div>
+<button id="vclose" class="pri">Close</button>
+</dialog>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)},CFG=window.APP_CONFIG||{version:'dev'},NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+var LS={get:function(k,d){try{var v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+var mt;function say(t,bad){var m=$('msg');m.textContent=t;m.className=bad?'bad':'';clearTimeout(mt);mt=setTimeout(function(){m.className='hidden'},6500)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function copy(t){try{if(navigator.clipboard)navigator.clipboard.writeText(t).catch(function(){})}catch(e){}}
+var armed={};function twice(k,b,label,fn){if(armed[k]){clearTimeout(armed[k]);armed[k]=0;b.textContent=label;fn()}else{b.textContent='Tap again';armed[k]=setTimeout(function(){armed[k]=0;b.textContent=label},2500)}}
+function kb(n){return n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'}
+function mime(n,t){if(t)return t;var e=(n.split('.').pop()||'').toLowerCase();return{md:'text/markdown',html:'text/html',js:'text/javascript',json:'application/json',txt:'text/plain',css:'text/css',csv:'text/csv'}[e]||'application/octet-stream'}
+function dl(b,n){var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
+/* storage */
+var dbp;function db(){return dbp||(dbp=new Promise(function(res,rej){try{var r=indexedDB.open('aibox',1);r.onupgradeneeded=function(){r.result.createObjectStore('files',{keyPath:'name'})};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}}))}
+function tx(m,fn){return db().then(function(d){return new Promise(function(res,rej){var t=d.transaction('files',m),o=fn(t.objectStore('files'));t.oncomplete=function(){res(o&&o.result)};t.onerror=t.onabort=function(){rej(t.error)}})})}
+var dbAll=function(){return tx('readonly',function(s){return s.getAll()})},dbPut=function(o){return tx('readwrite',function(s){return s.put(o)})},dbDel=function(n){return tx('readwrite',function(s){return s.delete(n)})},dbGet=function(n){return tx('readonly',function(s){return s.get(n)})};
+var sel=[],FL=[],cur=null,tab='send',viewUrl=null,presets;
+try{sel=JSON.parse(LS.get('aibox_sel','[]'))||[]}catch(e){}
+function saveSel(){LS.set('aibox_sel',JSON.stringify(sel))}
+function show(t){tab=t;['send','files','set'].forEach(function(x){$('t-'+x).classList.toggle('hidden',x!==t)});Array.prototype.forEach.call($('nav').children,function(b){b.classList.toggle('on',b.dataset.t===t)});window.scrollTo(0,0)}
+$('nav').addEventListener('click',function(e){var b=e.target.closest('button');if(b)show(b.dataset.t)});
+$('tofiles').onclick=function(){show('files')};
+/* files */
+function renderFiles(){return dbAll().then(function(list){
+  FL=list.sort(function(a,b){return a.name<b.name?-1:1});sel=sel.filter(function(n){return FL.some(function(f){return f.name===n})});saveSel();
+  var q=$('q').value.trim().toLowerCase(),rows=FL.filter(function(f){return !q||f.name.toLowerCase().indexOf(q)>-1});
+  $('files').innerHTML=rows.length?rows.map(function(f){return '<div class="f"><input type="checkbox" data-c="'+esc(f.name)+'" aria-label="Send '+esc(f.name)+'"'+(sel.indexOf(f.name)>-1?' checked':'')+'><div class="n" data-v="'+esc(f.name)+'"><b>'+esc(f.name)+'</b><small>'+kb(f.size)+' · '+new Date(f.added).toLocaleDateString()+'</small></div><button data-v="'+esc(f.name)+'">View</button></div>'}).join(''):'<div class="empty">'+(FL.length?'No match.':'No files yet. Tap “Add files”.')+'</div>';
+  var c=$('cnt');c.textContent=sel.length;c.classList.toggle('hidden',!sel.length);
+  $('selsum').innerHTML=sel.length?sel.map(function(n){return '<span>'+esc(n)+'</span>'}).join(''):'<div class="empty">No files ticked.</div>';
+}).catch(function(){$('files').innerHTML='<div class="empty">Storage is not available here.</div>'})}
+$('files').addEventListener('click',function(e){var c=e.target.closest('input[data-c]'),v=e.target.closest('[data-v]');
+  if(c){var n=c.dataset.c,i=sel.indexOf(n);if(c.checked&&i<0)sel.push(n);if(!c.checked&&i>-1)sel.splice(i,1);saveSel();renderFiles()}else if(v)openViewer(v.dataset.v)});
+$('q').addEventListener('input',renderFiles);
+$('all').onclick=function(){sel=FL.map(function(f){return f.name});saveSel();renderFiles()};$('none').onclick=function(){sel=[];saveSel();renderFiles()};
+$('add').addEventListener('change',function(){var fs=[].slice.call(this.files||[]),me=this;
+  Promise.all(fs.map(function(f){return dbPut({name:f.name,type:f.type,size:f.size,added:Date.now(),blob:f}).then(function(){if(sel.indexOf(f.name)<0)sel.push(f.name)})})).then(function(){me.value='';return renderFiles()}).then(function(){say(fs.length+' file(s) saved and ticked.')}).catch(function(e){say('Could not save: '+(e&&e.message||e),true)})});
+/* viewer */
+function isText(r){return /^text\//.test(r.type)||/json|javascript|xml|yaml/.test(r.type)||/\.(md|txt|html?|js|css|json|ya?ml|csv|xml|gradle|properties|kt|java|py|sh|log)$/i.test(r.name)}
+function openViewer(name){dbGet(name).then(function(r){if(!r)return;cur=r.name;$('vt').textContent=r.name;$('vm').textContent=kb(r.size)+' · '+(r.type||'file')+' · added '+new Date(r.added).toLocaleString();$('rn').value=r.name;
+  if(viewUrl){URL.revokeObjectURL(viewUrl);viewUrl=null}var vb=$('vbody');vb.innerHTML='<div class="empty">Loading…</div>';
+  if(/^image\//.test(r.type)){viewUrl=URL.createObjectURL(r.blob);vb.innerHTML='<img alt="" src="'+viewUrl+'">'}
+  else if(isText(r)){r.blob.slice(0,200000).text().then(function(t){vb.innerHTML='';var p=document.createElement('pre');p.textContent=t;vb.appendChild(p);if(r.size>200000){var n=document.createElement('div');n.className='note';n.textContent='Showing the first 200 KB. Sharing sends the whole file.';vb.appendChild(n)}})}
+  else vb.innerHTML='<div class="empty">No preview for this file type. You can still share or save it.</div>';
+  if(!$('viewer').open)$('viewer').showModal()})}
+$('vclose').onclick=function(){$('viewer').close()};
+function curRow(){return dbGet(cur)}
+$('vshare').onclick=function(){curRow().then(function(r){var f=new File([r.blob],r.name,{type:mime(r.name,r.type)});if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[f]})))return navigator.share({files:[f],title:r.name}).catch(function(e){if(e&&e.name!=='AbortError')say('Share failed.',true)});dl(r.blob,r.name)})};
+$('vsave').onclick=function(){curRow().then(function(r){dl(r.blob,r.name);say('Saving '+r.name+'…')})};
+$('vcopy').onclick=function(){curRow().then(function(r){return r.blob.text()}).then(function(t){copy(t);say('Text copied.')})};
+$('vren').onclick=function(){var nn=$('rn').value.trim();if(!nn||nn===cur)return;if(FL.some(function(f){return f.name===nn}))return say('That name already exists.',true);
+  curRow().then(function(r){var old=r.name;r.name=nn;return dbPut(r).then(function(){return dbDel(old)}).then(function(){var i=sel.indexOf(old);if(i>-1)sel[i]=nn;saveSel();cur=nn;$('vt').textContent=nn;return renderFiles()}).then(function(){say('Renamed.')})})};
+$('vdel').onclick=function(){var b=this;twice('vd',b,'Delete',function(){var n=cur;dbDel(n).then(function(){$('viewer').close();return renderFiles()}).then(function(){say('Deleted '+n+'.')})})};
+$('rep').addEventListener('change',function(){var f=this.files&&this.files[0],me=this;if(!f)return;dbPut({name:cur,type:f.type||mime(cur),size:f.size,added:Date.now(),blob:f}).then(function(){me.value='';return renderFiles()}).then(function(){openViewer(cur);say('File replaced.')})});
+/* prompts */
+var DEF=[{title:'Update my app',text:'Attached are APP-HANDOVER-PROMPT.md and my current index.html. Follow the handover file. Feature request: {request}\n\nKeep my data and themes working, return index.html and the update steps.',files:[]}];
+try{presets=JSON.parse(LS.get('aibox_prompts',''))}catch(e){}if(!Array.isArray(presets)||!presets.length)presets=DEF.slice();
+function savePresets(){LS.set('aibox_prompts',JSON.stringify(presets))}
+function renderPresets(i){$('saved').innerHTML='<option value="-1">Saved prompts…</option>'+presets.map(function(p,k){return '<option value="'+k+'">'+esc(p.title)+'</option>'}).join('');if(i!=null)$('saved').value=String(i)}
+$('saved').addEventListener('change',function(){var p=presets[+this.value];if(!p)return;$('ptitle').value=p.title;$('prompt').value=p.text;LS.set('aibox_draft',p.text);sel=(p.files||[]).filter(function(n){return FL.some(function(f){return f.name===n})});saveSel();renderFiles()});
+$('prompt').addEventListener('input',function(){LS.set('aibox_draft',this.value)});
+$('psave').onclick=function(){var t=$('ptitle').value.trim();if(!t)return say('Give the prompt a name first.',true);var o={title:t,text:$('prompt').value,files:sel.slice()},i=presets.findIndex(function(p){return p.title===t});if(i<0){presets.push(o);i=presets.length-1}else presets[i]=o;savePresets();renderPresets(i);say('Prompt saved with '+sel.length+' file(s).')};
+$('pdel').onclick=function(){var i=+$('saved').value;if(!(i>=0))return say('Choose a saved prompt first.',true);twice('pd',this,'Delete',function(){presets.splice(i,1);savePresets();renderPresets(-1);say('Prompt deleted.')})};
+$('pcopy').onclick=function(){copy(buildPrompt());say('Prompt copied.')};
+function buildPrompt(){var p=$('prompt').value,r=$('req').value.trim();if(/\{request\}/.test(p))p=p.replace(/\{request\}/g,r);else if(r)p+='\n\n'+r;return p.trim()}
+/* send */
+$('share').onclick=function(){var text=buildPrompt();copy(text);if(!navigator.share)return say('No share list here. Prompt copied: open an AI app and attach your files.',true);
+  Promise.all(sel.map(dbGet)).then(function(rows){rows=rows.filter(Boolean);var fs=rows.map(function(r){return new File([r.blob],r.name,{type:mime(r.name,r.type)})}),d={text:text},note='';
+    if(fs.length){if(!navigator.canShare||navigator.canShare({files:fs}))d.files=fs;else{var f2=rows.map(function(r){return new File([r.blob],r.name+'.txt',{type:'text/plain'})});if(navigator.canShare({files:f2})){d.files=f2;note=' Files got .txt added to their names.'}else note=' Attach the files inside the AI app.'}}
+    return navigator.share(d).then(function(){say('Shared. The prompt is also copied.'+note)})}).catch(function(e){if(e&&e.name!=='AbortError')say('Sharing failed ('+(e.message||e.name)+'). Prompt copied.',true)})};
+var APPS=[{id:'claude',n:'Claude',p:'com.anthropic.claude',w:'https://claude.ai/new',q:'?q='},{id:'chatgpt',n:'ChatGPT',p:'com.openai.chatgpt',w:'https://chatgpt.com/',q:'?q='},{id:'gemini',n:'Gemini',p:'com.google.android.apps.bard',w:'https://gemini.google.com/app'},{id:'copilot',n:'Copilot',p:'com.microsoft.copilot',w:'https://copilot.microsoft.com/'},{id:'perplexity',n:'Perplexity',p:'ai.perplexity.app.android',w:'https://www.perplexity.ai/',q:'?q='},{id:'grok',n:'Grok',p:'ai.x.grok',w:'https://grok.com/',q:'?q='},{id:'deepseek',n:'DeepSeek',p:'com.deepseek.chat',w:'https://chat.deepseek.com/'},{id:'mistral',n:'Le Chat',p:'ai.mistral.chat',w:'https://chat.mistral.ai/chat',q:'?q='}];
+function buildApps(){var pref=LS.get('aibox_app','');$('apps').innerHTML=APPS.slice().sort(function(a,b){return (b.id===pref)-(a.id===pref)}).map(function(a){return '<button data-a="'+a.id+'"'+(a.id===pref?' class="on"':'')+'><span class="dot">'+a.n.charAt(0)+'</span><span>'+a.n+'</span></button>'}).join('')}
+function link(h){var l=document.createElement('a');l.href=h;l.target='_blank';l.rel='noopener noreferrer';document.body.appendChild(l);l.click();l.remove()}
+$('apps').addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=APPS.filter(function(x){return x.id===b.dataset.a})[0],p=buildPrompt(),web=LS.get('aibox_mode','app')==='web',wurl=a.w+(a.q?a.q+encodeURIComponent(p):'');
+  copy(p);LS.set('aibox_app',a.id);say('Prompt copied. Opening '+a.n+'… attach your files there and send.');
+  if(web)link(wurl);else if(NATIVE&&window.nativeOpenApp)nativeOpenApp(a.p).then(function(ok){if(!ok)link(wurl)});
+  else if(/Android/i.test(navigator.userAgent)){var u=new URL(a.w);link('intent://'+u.host+u.pathname+u.search+'#Intent;scheme=https;package='+a.p+';S.browser_fallback_url='+encodeURIComponent(wurl)+';end')}else link(wurl);
+  setTimeout(buildApps,300)});
+$('mode').value=LS.get('aibox_mode','app');$('mode').onchange=function(){LS.set('aibox_mode',this.value)};
+/* theme */
+var ACC=[['#1f6feb','#fff'],['#7c4dff','#fff'],['#0fa37f','#04150f'],['#e8590c','#fff'],['#d6336c','#fff']];
+function theme(){var t={};try{t=JSON.parse(LS.get('aibox_theme','{}'))||{}}catch(e){}var m=t.mode||'auto',a=ACC[t.acc||0],r=document.documentElement;if(m==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',m);r.style.setProperty('--acc',a[0]);r.style.setProperty('--accink',a[1]);
+  $('theme').value=m;$('sw').innerHTML=ACC.map(function(c,i){return '<button data-i="'+i+'" style="background:'+c[0]+'"'+(i===(t.acc||0)?' class="on"':'')+' aria-label="Colour '+(i+1)+'"></button>'}).join('');
+  var dark=m==='dark'||(m==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);if(window.nativeTheme)nativeTheme(dark?'#0f1417':'#f3f6f9',dark)}
+function setT(k,v){var t={};try{t=JSON.parse(LS.get('aibox_theme','{}'))||{}}catch(e){}t[k]=v;LS.set('aibox_theme',JSON.stringify(t));theme()}
+$('theme').onchange=function(){setT('mode',this.value)};$('sw').onclick=function(e){var b=e.target.closest('button');if(b)setT('acc',+b.dataset.i)};
+/* backup */
+function b64(b){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(',')[1]||'')};r.onerror=rej;r.readAsDataURL(b)})}
+function backup(){return dbAll().then(function(l){return Promise.all(l.map(function(f){return b64(f.blob).then(function(d){return{name:f.name,type:f.type,added:f.added,data:d}})}))}).then(function(fs){return new Blob([JSON.stringify({app:'aibox',v:1,date:new Date().toISOString(),prompts:presets,sel:sel,files:fs})],{type:'application/json'})})}
+function bname(){return 'ai-box-backup-'+new Date().toISOString().slice(0,10)+'.json'}
+$('bexp').onclick=function(){backup().then(function(b){dl(b,bname());say('Backup ready ('+kb(b.size)+').')}).catch(function(e){say('Export failed: '+(e&&e.message||e),true)})};
+$('bshare').onclick=function(){backup().then(function(b){var f=new File([b],bname(),{type:'application/json'});if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[f]})))return navigator.share({files:[f],title:'AI Handover Box backup'});dl(b,bname())}).catch(function(e){if(e&&e.name!=='AbortError')say('Share failed.',true)})};
+$('bimp').addEventListener('change',function(){var f=this.files&&this.files[0],me=this;if(!f)return;
+  f.text().then(function(t){var o=JSON.parse(t);if(!o||o.app!=='aibox'||!Array.isArray(o.files))throw new Error('This is not an AI Handover Box backup.');
+    (o.prompts||[]).forEach(function(p){var i=presets.findIndex(function(x){return x.title===p.title});if(i<0)presets.push(p);else presets[i]=p});savePresets();renderPresets(0);
+    return Promise.all(o.files.map(function(x){var s=atob(x.data),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);var b=new Blob([u],{type:x.type||''});if(sel.indexOf(x.name)<0)sel.push(x.name);return dbPut({name:x.name,type:x.type,size:b.size,added:x.added||Date.now(),blob:b})})).then(function(){saveSel();return renderFiles()}).then(function(){say('Imported '+o.files.length+' file(s) and '+(o.prompts||[]).length+' prompt(s).')})})
+  .catch(function(e){say('Import failed: '+(e&&e.message||e),true)}).then(function(){me.value=''})});
+/* hooks for the Android bridge */
+window.appBack=function(){if($('viewer').open){$('viewer').close();return true}if(tab!=='send'){show('send');return true}return false};
+window.appGoSettings=function(){show('set')};
+$('ver').textContent='v'+CFG.version;
+$('prompt').value=LS.get('aibox_draft',presets[0].text);$('ptitle').value=presets[0].title;renderPresets(0);buildApps();theme();renderFiles();
+})();
+</script>
+</body>
+</html>
