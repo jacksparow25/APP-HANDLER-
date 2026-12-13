@@ -292,10 +292,20 @@ $('pdel').onclick=function(){var i=+$('saved').value;if(!(i>=0))return say('Choo
 $('pcopy').onclick=function(){copy(buildPrompt());say('Prompt copied.')};
 function buildPrompt(){var p=$('prompt').value,r=$('req').value.trim();if(/\{request\}/.test(p))p=p.replace(/\{request\}/g,r);else if(r)p+='\n\n'+r;return(p+buildText('c')).trim()}
 /* build APK options */
-var WAYS={cap:['Capacitor + GitHub Actions','Wrap the web app with Capacitor and build the APK with a GitHub Actions workflow.'],gh:['GitHub Actions only (WebView)','Make a small native WebView project and build it with GitHub Actions, without Capacitor.'],web:['Installable web app (PWA)','Make it an installable web app hosted on GitHub Pages.'],other:['Let AI suggest','Suggest the simplest free way and ask me before building.']},
-DEVS={phone:['Android phone','Target Android phones, touch first, portrait.'],tv:['Android TV','Target Android TV: remote/D-pad focus, landscape, leanback launcher and banner.'],win:['Windows','Target Windows: give a free GitHub Actions build of an .exe, or say if it is not practical.']};
-function buildText(p){var w=$(p+'way').value,d=$(p+'dev').value;if(p==='c'&&!w&&!d)return'';return '\n\nBuild: '+(WAYS[w]||WAYS.cap)[1]+' '+(DEVS[d]||DEVS.phone)[1]+' No computer: GitHub website steps only. Keep the same signing key and raise the version so updates install over the old app.'}
-function buildPick(p,el){var o=function(x,first){return(first?'<option value="">'+first+'</option>':'')+Object.keys(x).map(function(k){return '<option value="'+k+'">'+x[k][0]+'</option>'}).join('')};el.insertAdjacentHTML('afterend','<div id="'+p+'build"><select id="'+p+'way" aria-label="Build method">'+o(WAYS,p==='c'?'No build instructions':'')+'</select><select id="'+p+'dev" aria-label="Device">'+o(DEVS,p==='c'?'Device: not set':'')+'</select></div>')}
+var WAYS={cap:['Capacitor + GitHub Actions','Wrap a web app (index.html) with Capacitor and build the APK with a GitHub Actions workflow.'],
+gh:['GitHub Actions WebView','Make a small native Android WebView project around index.html and build it with GitHub Actions, without Capacitor.'],
+cordova:['Cordova + GitHub Actions','Wrap a web app with Apache Cordova and build the APK with GitHub Actions.'],
+kotlin:['Native Kotlin + GitHub Actions','Write a native Android app in Kotlin (no HTML wrapper) and build it with GitHub Actions.'],
+flutter:['Flutter + GitHub Actions','Write the app in Flutter and build it with GitHub Actions.'],
+twa:['PWABuilder (web app to APK)','Make an installable web app on GitHub Pages, then package it as an APK with PWABuilder.'],
+web:['Web app only (PWA, no APK)','Make an installable web app hosted on GitHub Pages, with no APK.'],
+other:['Let AI suggest','Suggest the best free build method, explain the choice in two lines and ask me before building.']},
+DEVS={phone:['Android phone','Target Android phones: touch first, portrait.'],tv:['Android TV','Target Android TV: remote/D-pad focus on every control, landscape, large text, leanback launcher and banner.'],
+uni:['Universal (phone, tablet, TV)','Make one universal app for Android phone, tablet and TV: responsive layout, touch and remote/D-pad both work, portrait and landscape, leanback launcher, touchscreen not required.'],
+win:['Windows','Target Windows: give a free GitHub Actions build of an .exe in place of the APK, or say if it is not practical.']};
+function buildText(p){var w=$(p+'way').value,d=$(p+'dev').value;if(!w&&!d)return'';return (w?'\n\nBuild method: '+WAYS[w][0]+'. '+WAYS[w][1]:'')+(d?'\nDevice: '+DEVS[d][0]+'. '+DEVS[d][1]:'')+'\nI have no computer: give GitHub website steps only. For an APK, keep the same signing key and raise the version so updates install over the old app.'}
+function needBuild(){var t=$('atask').value;if((t==='new'||t==='apk')&&!($('away').value&&$('adev').value)){say('Choose the build method and device first.',true);return true}return false}
+function buildPick(p,el){var o=function(x,first){return(first?'<option value="">'+first+'</option>':'')+Object.keys(x).map(function(k){return '<option value="'+k+'">'+x[k][0]+'</option>'}).join('')};el.insertAdjacentHTML('afterend','<div id="'+p+'build"><select id="'+p+'way" aria-label="Build method">'+o(WAYS,p==='c'?'No build instructions':'Build how? Choose a method…')+'</select><select id="'+p+'dev" aria-label="Device">'+o(DEVS,p==='c'?'Device: not set':'For which device? Choose…')+'</select></div>')}
 /* send */
 var CRC=[];for(var ci=0;ci<256;ci++){var cv=ci;for(var cj=0;cj<8;cj++)cv=cv&1?0xEDB88320^(cv>>>1):cv>>>1;CRC[ci]=cv>>>0}
 function zipFiles(files,title){return Promise.all(files.map(function(f){return f.arrayBuffer()})).then(function(bufs){var te=new TextEncoder(),out=[],dir=[],off=0,dl=0;
@@ -395,7 +405,8 @@ $('anew').onclick=function(){var app=$('asel').value;if(!app)return say('Choose 
     return dbPut({name:n,type:bl.type,size:bl.size,added:Date.now(),blob:bl}).then(function(){setHand(app,n);return renderFiles()}).then(function(){openViewer(n);say('Handover prompt saved in '+app+'.')})}).catch(function(){say('Could not make it.',true)})};
 function howTo(app,fs,req){var k=TASKS[$('atask').value],h=$('ahand').value;var t='# How to read this app: '+app+'\nMade: '+new Date().toLocaleString()+'\n\n## Task: '+k[0]+'\n'+k[1]+($('atask').value==='apk'?buildText('a'):'')+'\nRequest: '+(req||'(I will tell you next)')+'\n\n## Save tokens\n1. Read this file'+(h&&h.slice(0,2)!=='p:'?' and '+leaf(h):'')+' first.\n2. Do not read or print whole code files. Search the names in the map and open only those lines.\n3. No unrelated review or explanation.\n4. Keep saved user data working.\n5. Return changed files as downloads, not code in chat, with short GitHub update steps.\n\n## Files attached\n'+fs.map(function(f){return '- '+base(f.name)+' ('+kb(f.size)+')'}).join('\n');
   return Promise.all(fs.filter(function(f){return /\.html?$/i.test(f.name)}).map(function(f){return f.blob.text().then(function(x){var map=[];x.split('\n').forEach(function(l,i){if(l.length>2000){map.push((i+1)+': LONG DATA LINE ('+kb(l.length)+'), never print or read it');return}var hit=[],m,re=/function\s+([\w$]+)|<(?:section|div|dialog)[^>]*\sid="([^"]+)"|<h2[^>]*>([^<]+)</g;while((m=re.exec(l)))hit.push(m[1]?m[1]+'()':m[2]?'#'+m[2]:'"'+m[3]+'"');if(hit.length)map.push((i+1)+': '+hit.join(' '))});return '\n\n## Map of '+base(f.name)+' (line: names)\n'+map.slice(0,250).join('\n')})})).then(function(maps){var sp=presets.filter(function(p){return 'p:'+p.title===h})[0];return t+(sp?'\n\n## Extra instructions\n'+sp.text.replace(/\{request\}/g,req):'')+maps.join('')+'\n'})}
-function sendApp(withHtml){var app=$('asel').value;if(!app)return say('Choose an app first. Add one in the Files tab.',true);
+function newText(){return '# Build a new app\nMade: '+new Date().toLocaleString()+'\n\n## What I want\n'+($('areq').value.trim()||'(Ask me what the app should do before building.)')+'\n\n## Rules\nCreate it from scratch using the build method below. Work offline and keep saved data in the app. Return files as downloads with short steps.'+buildText('a')}
+function sendApp(withHtml){if(needBuild())return;if($('atask').value==='new'){var t=newText(),to=APPS.filter(function(x){return x.id===$('sendto').value})[0];if(to)return openAI(to,t);copy(t);if(navigator.share)return navigator.share({text:t}).catch(function(){});return say('Prompt copied. Paste it into any AI app.')}var app=$('asel').value;if(!app)return say('Choose an app first. Add one in the Files tab.',true);
   var c=chosen(withHtml),req=$('areq').value.trim();if(withHtml&&!c.code.length)return say('This app has no HTML file yet.',true);
   howTo(app,c.all,req).then(function(md){var to=APPS.filter(function(x){return x.id===$('sendto').value})[0];
   if(to){var ask='Request: '+(req||'wait for my next message.');
@@ -409,7 +420,7 @@ function sendApp(withHtml){var app=$('asel').value;if(!app)return say('Choose an
     return navigator.share({text:text,files:files}).then(function(){say('Shared. The prompt is also copied.')})})}).catch(function(e){if(e&&e.name!=='AbortError')say('Sharing failed: '+(e.message||e.name),true)})}
 $('ahtml').onclick=function(){sendApp(true)};$('aprompt').onclick=function(){sendApp(false)};
 function hidePre(){$('aout').className='hidden';$('apre').textContent='Preview prompt'}
-$('apre').onclick=function(){if($('aout').className!=='hidden')return hidePre();var app=$('asel').value;if(!app)return say('Choose an app first.',true);howTo(app,chosen(true).all,$('areq').value.trim()).then(function(md){$('aout').textContent=md;$('aout').className='';$('apre').textContent='Hide preview'})};
+$('apre').onclick=function(){if($('aout').className!=='hidden')return hidePre();if(needBuild())return;var app=$('asel').value;if($('atask').value==='new'){$('aout').textContent=newText();$('aout').className='';this.textContent='Hide preview';return}if(!app)return say('Choose an app first.',true);howTo(app,chosen(true).all,$('areq').value.trim()).then(function(md){$('aout').textContent=md;$('aout').className='';$('apre').textContent='Hide preview'})};
 $('atask').onchange=hidePre;
 /* load apps from a phone folder */
 function fp(){return NATIVE&&window.Capacitor.Plugins&&Capacitor.Plugins.FolderIn}
@@ -801,12 +812,15 @@ $('gaweb').onclick=function(){var it=G.act;window.open('https://github.com/'+it.
 $('gax').onclick=function(){$('gact').close()};
 $('ver').textContent='v'+CFG.version;
 $('prompt').value=LS.get('aibox_draft',presets[0].text);$('ptitle').value=presets[0].title;renderPresets(0);buildApps();theme();split().then(renderFiles).then(checkShared).then(sync);
-})();
 TASKS.apk=['Add a new feature and build APK','Add the requested feature, then set up the APK build as described below.'];
 (function(){var t=$('atask'),v=t.value;t.insertAdjacentHTML('afterbegin','<option value="apk">Build APK (new feature)</option>');t.value=v;buildPick('a',t);buildPick('c',$('req'));
-  var show=function(){$('abuild').classList.toggle('hidden',t.value!=='apk')};t.addEventListener('change',show);show()})();
+  t.options[0].text='Task: Build APK (new feature)';t.insertAdjacentHTML('afterbegin','<option value="new">Task: Build a new app</option>');t.value=v;
+  $('asel').insertAdjacentHTML('beforebegin','<button id="anewapp" type="button" style="width:100%;margin-bottom:8px">＋ Build a new app (APK)</button>');
+  var show=function(){var n=t.value==='new';$('abuild').classList.toggle('hidden',!n&&t.value!=='apk');$('asel').classList.toggle('hidden',n);$('ahtml').textContent=n?'Send new app prompt':'Send HTML + prompt';['aprompt','anew','ahand','amore'].forEach(function(i){$(i).classList.toggle('hidden',n)});if(n){$('awrap').classList.add('hidden');$('amore').textContent='Add more files ▾'}hidePre()};
+  $('anewapp').onclick=function(){t.value=t.value==='new'?v:'new';show()};t.addEventListener('change',show);$('away').onchange=$('adev').onchange=hidePre;show()})();
 $('sendto').innerHTML=opts([['','Share list (attaches files)']].concat(APPS.map(function(a){return[a.id,a.n]})),LS.get('aibox_sendto',LS.get('aibox_app','')));
 $('sendto').onchange=function(){LS.set('aibox_sendto',this.value)};
+})();
 </script>
 </body>
 </html>
