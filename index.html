@@ -33,6 +33,7 @@ nav button{flex:1;border:0;border-radius:0;background:none;min-height:56px;color
 dialog{width:min(94vw,640px);max-height:90vh;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:12px}dialog::backdrop{background:#0009}
 pre{max-height:42vh;overflow:auto;white-space:pre-wrap;word-break:break-word;font:12px/1.4 ui-monospace,Menlo,monospace;background:var(--bg);padding:8px;border-radius:8px;margin:8px 0}dialog img{max-width:100%;border-radius:8px}
 #incbox{border:1px solid var(--line);background:var(--chip);border-radius:12px;padding:12px;margin-top:8px}#incbox .chk{margin-top:0;padding:8px 0}#incbox .dr{display:flex;gap:8px;align-items:center}#incbox .dr label{flex:1;overflow-wrap:anywhere}
+#adv{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px}
 #updBarWrap{height:8px;border-radius:6px;background:var(--bg);border:1px solid var(--line);overflow:hidden;margin-top:8px}#updBar{height:100%;width:0;background:var(--ok);transition:width .2s}
 details summary{cursor:pointer;color:var(--dim);font-size:.8rem;margin-top:10px}label.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:.9rem}label.chk input{width:20px;height:20px}
 #drawer{margin:0;padding:0;top:0;left:0;height:100%;max-height:100%;max-width:none;width:min(86vw,340px);border:0;border-radius:0 16px 16px 0;overflow:hidden}
@@ -64,7 +65,23 @@ details summary{cursor:pointer;color:var(--dim);font-size:.8rem;margin-top:10px}
 <div class="row"><input id="incnew" type="text" placeholder="New feature, e.g. search button" autocomplete="off" style="flex:1"><button id="incadd" type="button" class="pri" style="flex:none">＋ Add</button></div></div>
 <select id="ahand" aria-label="Handover prompt"></select>
 <button id="anew" style="width:100%;margin-top:8px">Get new handover prompt for this app</button>
-<div class="row"><button id="ahedit" type="button" style="flex:1">✏️ Edit prompt file</button><button id="ahdel" type="button" class="bad" style="flex:1">🗑 Delete</button></div>
+<button id="aself" type="button" class="pri hidden" style="width:100%;margin-top:8px">🛠 AI box self-update handover</button>
+<div class="row"><button id="ahedit" type="button" style="flex:1">✏️ Edit prompt</button><button id="ahdel" type="button" class="bad" style="flex:1">🗑 Delete</button></div>
+<div id="adv" class="hidden">
+<select id="saved" aria-label="Saved prompts"></select>
+<input id="ptitle" type="text" placeholder="Prompt name" autocomplete="off">
+<textarea id="prompt" placeholder="Prompt. Use {request} where your task should go."></textarea>
+<div class="row"><button id="psave">Save</button><button id="pdel" class="bad">Delete</button><button id="pcopy">Copy</button></div>
+<p class="note">Saving a prompt also remembers which files are selected.</p>
+<button id="pclose" type="button" style="width:100%;margin-top:8px">Close editor</button>
+<details><summary>Send this prompt with files ticked in the Files tab</summary>
+<textarea id="req" placeholder="Today’s request: what should the AI do now? Example: fix the Save button, it does nothing. This replaces {request} in the prompt."></textarea>
+<div id="selsum" class="chips"></div>
+<button id="tofiles">Choose files</button>
+<button id="sprompt" class="big">Send prompt only</button><button id="sfiles" class="big">Send files only</button><button id="share" class="pri">Send prompt + files</button>
+<p class="note">Pick Claude, ChatGPT, Gemini or any AI app. Files and prompt go together.</p>
+</details>
+</div>
 <button id="apick" type="button" style="width:100%;margin-top:8px">🤖 Ask AI to pick the files</button>
 <div id="apickbox" class="hidden"><textarea id="apaste" placeholder="Paste the AI answer here (the file names it chose)" style="min-height:90px"></textarea><button id="atick" type="button" class="pri">Tick the files it named</button><p class="note">The AI gets only the file names and sizes. Paste its reply and the app ticks those files for you.</p></div>
 <button id="askb" type="button" class="big">🧩 Skills ▾</button>
@@ -77,19 +94,6 @@ details summary{cursor:pointer;color:var(--dim);font-size:.8rem;margin-top:10px}
 <button id="apre" style="width:100%;margin-top:8px">Preview prompt</button>
 <pre id="aout" class="hidden"></pre>
 </section>
-<button id="custom" class="big" style="margin-bottom:12px">Custom prompt ▾</button><div id="adv" class="hidden">
-<section><h2>Prompt</h2>
-<select id="saved" aria-label="Saved prompts"></select>
-<input id="ptitle" type="text" placeholder="Prompt name" autocomplete="off">
-<textarea id="prompt" placeholder="Prompt. Use {request} where your task should go."></textarea>
-<textarea id="req" placeholder="Today’s request: what should the AI do now? Example: fix the Save button, it does nothing. This replaces {request} in the prompt."></textarea>
-<div class="row"><button id="psave">Save</button><button id="pdel" class="bad">Delete</button><button id="pcopy">Copy</button></div>
-<p class="note">Saving a prompt also remembers which files are selected.</p></section>
-<section><h2>Files to send</h2><div id="selsum" class="chips"></div>
-<button id="tofiles">Choose files</button>
-<button id="sprompt" class="big">Send prompt only</button><button id="sfiles" class="big">Send files only</button><button id="share" class="pri">Send prompt + files</button>
-<p class="note">Pick Claude, ChatGPT, Gemini or any AI app. Files and prompt go together.</p></section>
-</div>
 <section><h2>Open an AI app</h2><div id="apps" class="grid"></div>
 <select id="mode" aria-label="Open in"><option value="app">Open the installed app</option><option value="web">Open the website</option></select>
 <p class="note">Copies your prompt, then opens the AI. Links can’t attach files, so use the button above for files.</p></section>
@@ -230,7 +234,7 @@ var rawPut=dbPut;dbPut=function(o){return dbGet(o.name).then(function(old){retur
 function trash(n){return dbGet(n).then(function(r){if(r)return binAdd(r).then(function(){return dbDel(n)})})}
 function renderBin(){return bin('readonly',function(s){return s.getAll()}).then(function(l){var old=l.filter(function(x){return Date.now()-x.deleted>2592000000});
   return Promise.all(old.map(function(x){return bin('readwrite',function(s){return s.delete(x.id)})})).then(function(){l=l.filter(function(x){return old.indexOf(x)<0}).reverse();$('bcount').textContent=l.length?'('+l.length+')':'';
-  $('bin').innerHTML=l.map(function(x){return '<div class="f"><div class="n"><b>'+esc(x.name)+'</b><small>'+kb(x.size)+' · '+Math.max(1,Math.ceil(30-(Date.now()-x.deleted)/86400000))+' days left</small></div><button data-r="'+x.id+'">Restore</button><button class="bad" data-x="'+x.id+'">✕</button></div>'}).join('')||'<div class="empty">Bin is empty.</div>';
+  $('bin').innerHTML=l.map(function(x){return '<div class="f"><div class="n"><b>'+esc(x.name)+'</b><small>'+kb(x.size)+' · '+fmtT(x.deleted)+' · '+Math.max(1,Math.ceil(30-(Date.now()-x.deleted)/86400000))+' days left</small></div><button data-r="'+x.id+'">Restore</button><button class="bad" data-x="'+x.id+'">✕</button></div>'}).join('')||'<div class="empty">Bin is empty.</div>';
   var live=folders(),ds={};l.forEach(function(x){var d=dirOf(x.name);if(d&&live.indexOf(d)<0)ds[d]=1});$('bin').insertAdjacentHTML('afterbegin',Object.keys(ds).map(function(d){return '<div class="f"><div class="n"><b>📁 '+esc(d)+'</b><small>Deleted folder</small></div><button data-rd="'+esc(d)+'">Restore folder</button></div>'}).join(''))})})}
 $('bin').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
   if(b.dataset.rd){var d=b.dataset.rd;b.disabled=true;return bin('readonly',function(s){return s.getAll()}).then(function(l){var seen={};return l.reverse().filter(function(x){if(dirOf(x.name)!==d||seen[x.name])return false;return seen[x.name]=true}).reduce(function(c,x){return c.then(function(){return rawPut({name:x.name,type:x.type,size:x.size,added:x.added,blob:x.blob})}).then(function(){return bin('readwrite',function(s){return s.delete(x.id)})})},Promise.resolve())}).then(function(){addFolder(d);return renderFiles()}).then(renderBin).then(function(){say('Restored folder '+d)}).catch(function(){say('Restore failed.',true)})}
@@ -309,8 +313,8 @@ function savePresets(){LS.set('aibox_prompts',JSON.stringify(presets))}
 function renderPresets(i){$('saved').innerHTML='<option value="-1">Saved prompts…</option>'+presets.map(function(p,k){return '<option value="'+k+'">'+esc(p.title)+'</option>'}).join('');if(i!=null)$('saved').value=String(i)}
 $('saved').addEventListener('change',function(){var p=presets[+this.value];if(!p)return;$('ptitle').value=p.title;$('prompt').value=p.text;LS.set('aibox_draft',p.text);sel=(p.files||[]).filter(function(n){return FL.some(function(f){return f.name===n})});saveSel();renderFiles()});
 $('prompt').addEventListener('input',function(){LS.set('aibox_draft',this.value)});
-$('psave').onclick=function(){var t=$('ptitle').value.trim();if(!t)return say('Give the prompt a name first.',true);var o={title:t,text:$('prompt').value,files:sel.slice()},i=presets.findIndex(function(p){return p.title===t});if(i<0){presets.push(o);i=presets.length-1}else presets[i]=o;savePresets();renderPresets(i);say('Prompt saved with '+sel.length+' file(s).')};
-$('pdel').onclick=function(){var i=+$('saved').value;if(!(i>=0))return say('Choose a saved prompt first.',true);twice('pd',this,'Delete',function(){presets.splice(i,1);savePresets();renderPresets(-1);say('Prompt deleted.')})};
+$('psave').onclick=function(){var t=$('ptitle').value.trim();if(!t)return say('Give the prompt a name first.',true);var o={title:t,text:$('prompt').value,files:sel.slice()},i=presets.findIndex(function(p){return p.title===t});if(i<0){presets.push(o);i=presets.length-1}else presets[i]=o;savePresets();renderPresets(i);edUse(t);say('Prompt saved with '+sel.length+' file(s).')};
+$('pdel').onclick=function(){var i=+$('saved').value;if(!(i>=0))return say('Choose a saved prompt first.',true);twice('pd',this,'Delete',function(){var was=presets[i].title;presets.splice(i,1);savePresets();renderPresets(-1);if($('ahand').value==='p:'+was)edUse('');else renderApp();say('Prompt deleted.')})};
 $('pcopy').onclick=function(){copy(buildPrompt());say('Prompt copied.')};
 function buildPrompt(){var p=$('prompt').value,r=$('req').value.trim();if(/\{request\}/.test(p))p=p.replace(/\{request\}/g,r);else if(r)p+='\n\n'+r;return(p+buildText('c')).trim()}
 /* build APK options */
@@ -345,7 +349,11 @@ function sendSel(wp,wf){var text=wp?buildPrompt():'';if(wp&&!text)return say('Wr
     if(fs.length){if(!navigator.canShare||navigator.canShare({files:fs}))d.files=fs;else{var f2=rows.map(function(r){return new File([r.blob],r.name+'.txt',{type:'text/plain'})});if(navigator.canShare({files:f2})){d.files=f2;note=' Files got .txt added to their names.'}else note=' Attach the files inside the AI app.'}}
     return navigator.share(d).then(function(){say('Shared.'+(wp?' The prompt is also copied.':'')+note)})}).catch(function(e){if(e&&e.name!=='AbortError')say('Sharing failed ('+(e.message||e.name)+').',true)})})}
 $('share').onclick=function(){sendSel(true,true)};$('sprompt').onclick=function(){sendSel(true,false)};$('sfiles').onclick=function(){sendSel(false,true)};
-$('custom').onclick=function(){this.textContent=$('adv').classList.toggle('hidden')?'Custom prompt ▾':'Custom prompt ▴'};
+/* one editor for saved prompts, opened by Edit prompt */
+function edLoad(){var i=presets.findIndex(function(p){return 'p:'+p.title===$('ahand').value});if(i>-1){renderPresets(i);$('saved').dispatchEvent(new Event('change'))}}
+function edOpen(){edLoad();$('adv').classList.remove('hidden');$('adv').scrollIntoView({block:'nearest'})}
+function edUse(t){var app=$('asel').value;if(app)setHand(app,t?'p:'+t:'');renderApp();hidePre()}
+$('pclose').onclick=function(){$('adv').classList.add('hidden')};
 var APPS=[{id:'claude',n:'Claude',p:'com.anthropic.claude',w:'https://claude.ai/new',q:'?q='},{id:'chatgpt',n:'ChatGPT',p:'com.openai.chatgpt',w:'https://chatgpt.com/',q:'?q='},{id:'gemini',n:'Gemini',p:'com.google.android.apps.bard',w:'https://gemini.google.com/app'},{id:'copilot',n:'Copilot',p:'com.microsoft.copilot',w:'https://copilot.microsoft.com/'},{id:'perplexity',n:'Perplexity',p:'ai.perplexity.app.android',w:'https://www.perplexity.ai/',q:'?q='},{id:'grok',n:'Grok',p:'ai.x.grok',w:'https://grok.com/',q:'?q='},{id:'deepseek',n:'DeepSeek',p:'com.deepseek.chat',w:'https://chat.deepseek.com/'},{id:'mistral',n:'Le Chat',p:'ai.mistral.chat',w:'https://chat.mistral.ai/chat',q:'?q='}];
 function buildApps(){var pref=LS.get('aibox_app','');$('apps').innerHTML=APPS.slice().sort(function(a,b){return (b.id===pref)-(a.id===pref)}).map(function(a){return '<button data-a="'+a.id+'"'+(a.id===pref?' class="on"':'')+'><span class="dot">'+a.n.charAt(0)+'</span><span>'+a.n+'</span></button>'}).join('')}
 function link(h){var l=document.createElement('a');l.href=h;l.target='_blank';l.rel='noopener noreferrer';document.body.appendChild(l);l.click();l.remove()}
@@ -415,16 +423,20 @@ function chosen(html){var fs=appFiles(),h=$('ahand').value,code=[];if(html){code
   return{code:code,all:fs.filter(function(f){return f.name===h||picked[f.name]||code.indexOf(f)>-1})}}
 function renderApp(){var app=$('asel').value;if(app!==shown){picked={};shown=app;hidePre()}
   var all=appFiles(),fs=all,docs=fs.filter(function(f){return /\.(md|txt)$/i.test(f.name)}),h=hands()[app];if(h===undefined){var d=docs.filter(function(f){return /handover/i.test(f.name)})[0];h=d?d.name:''}
+  aibCheck(app);
   $('ahand').innerHTML=opts([['','Prompt: automatic only']].concat(docs.map(function(f){return[f.name,'File: '+base(f.name)]}),presets.map(function(p){return['p:'+p.title,'Saved: '+p.title]})),h);
   $('afiles').innerHTML=srt(fs.filter(function(f){return ofType(f,$('atype').value)}),$('asort').value).map(function(f){return '<div class="f"><label style="flex:1;min-width:0;display:flex;gap:10px;align-items:center"><input type="checkbox" data-p="'+esc(f.name)+'"'+(picked[f.name]?' checked':'')+'><span class="n"><b>'+esc(base(f.name))+'</b><small>'+kb(f.size)+'</small></span></label>'+(isText(f)?'<button type="button" data-ed="'+esc(f.name)+'" aria-label="Edit" style="padding:4px 9px">✏️</button>':'')+'<button type="button" class="bad" data-rm="'+esc(f.name)+'" aria-label="Delete" style="padding:4px 9px">🗑</button></div>'}).join('')||'<div class="empty">No files.</div>';size()}
 function size(){var n=chosen(true).all.reduce(function(t,f){return t+(/\.(png|jpe?g|webp|zip|apk)$/i.test(f.name)?0:f.size)},0);$('asize').textContent=$('asel').value?'HTML + prompt sends about '+Math.round(n/4000)+'k tokens of text if the AI reads it all.':''}
 $('asel').onchange=renderApp;$('asort').onchange=$('atype').onchange=renderApp;
 $('amore').onclick=function(){this.textContent=$('awrap').classList.toggle('hidden')?'Add more files ▾':'Add more files ▴'};
-$('ahand').onchange=function(){setHand($('asel').value,this.value);size()};
+$('aself').onclick=function(){$('anew').onclick()};
+$('ahand').onchange=function(){setHand($('asel').value,this.value);size();if(!$('adv').classList.contains('hidden'))edLoad()};
 $('afiles').onchange=function(e){var c=e.target.closest('[data-p]');if(c){picked[c.dataset.p]=c.checked;size()}};
+/* keep only the newest few old copies of a file in the bin */
+function binTrim(n,keep){return bin('readonly',function(s){return s.getAll()}).then(function(l){return Promise.all(l.filter(function(x){return x.name===n}).sort(function(a,b){return b.deleted-a.deleted||b.id-a.id}).slice(keep).map(function(x){return bin('readwrite',function(s){return s.delete(x.id)})}))})}
 $('anew').onclick=function(){var app=$('asel').value;if(!app)return say('Choose an app first.',true);var fs=appFiles().filter(function(f){return !/handover/i.test(f.name)}),n=app+'/APP-HANDOVER-PROMPT.md';$('ahand').value='';
   howTo(app,fs,'').then(function(md){var t='# Handover: '+app+'\nMade: '+new Date().toLocaleString()+'\n\nMy rules: Android phone only, GitHub website, no computer. Keep replies short.\n\n'+md.slice(md.indexOf('## Save tokens')),bl=new Blob([t],{type:'text/markdown'});
-    return dbPut({name:n,type:bl.type,size:bl.size,added:Date.now(),blob:bl}).then(function(){setHand(app,n);return renderFiles()}).then(function(){openViewer(n);say('Handover prompt saved in '+app+'.')})}).catch(function(){say('Could not make it.',true)})};
+    return trash(n).then(function(){return dbPut({name:n,type:bl.type,size:bl.size,added:Date.now(),blob:bl})}).then(function(){return binTrim(n,5)}).then(function(){setHand(app,n);return renderFiles()}).then(function(){openViewer(n);say('Handover prompt saved in '+app+'.')})}).catch(function(){say('Could not make it.',true)})};
 var UPD_RULE='If this app is built as an APK, keep in-app updates: the app-config.js and capacitor-bridge.js script tags in <head>, and a Settings card #updCard with ids updVer updMsg updBarWrap updBar updCheckBtn updInstallBtn (buttons), updAuto (checkbox), updUrl (input), plus .hidden{display:none !important}. New apps must include it.';
 /* what to include in the handover */
 var INC=[['upd','In-app update button',UPD_RULE,1],['theme','Light and dark theme','Support light and dark theme.',0],['touch','Large, easy buttons','Use large touch targets that are easy on a phone.',0],['back','Back button closes pop-ups','The Android back button closes pop-ups before leaving the app.',0],['offline','Works offline','The app works offline and uses no external files.',0],['backup','Backup and restore','Let me export and import my saved data.',0]];
@@ -437,8 +449,22 @@ $('incl').addEventListener('change',function(e){var c=e.target,d=incData();if(c.
 $('incl').addEventListener('click',function(e){var b=e.target.closest('[data-del]');if(!b)return;var i=+b.dataset.del;twice('inc:'+i,b,'✕',function(){var d=incData();d.own.splice(i,1);incSave(d)})});
 $('incadd').onclick=function(){var t=$('incnew').value.trim();if(!t)return say('Type the feature first.',true);var d=incData();d.own.push({t:t,on:true});$('incnew').value='';incSave(d)};
 incDraw();
+/* AI box updating itself: its own button and a more detailed prompt */
+var AIB=false;
+function isAib(x){return x.indexOf('aibox_ghtoken')>-1&&x.indexOf('id="t-send"')>-1}
+function aibShow(){var n=$('atask').value==='new';$('aself').classList.toggle('hidden',n||!AIB);$('anew').classList.toggle('hidden',n||AIB)}
+function aibCheck(app){var f=appFiles().filter(function(f){return leaf(f.name).toLowerCase()==='index.html'})[0];AIB=false;aibShow();if(f)f.blob.text().then(function(x){if($('asel').value===app){AIB=isAib(x);aibShow()}})}
+function selfText(x){var keys=(x.match(/aibox_[a-z0-9_]+/gi)||[]).filter(function(k,i,a){return k!=='aibox_'&&a.indexOf(k)===i}).sort(),repo=(String(CFG.updateUrl||'').match(/github\.com\/([^\/]+\/[^\/]+)\/releases/)||[])[1];
+  return ['','','## This is AI Handover Box ITSELF (self-update)','It makes the handovers and publishes and builds all my other apps, so a break here stops everything.','Installed version: '+CFG.version+(repo?'. Repo: '+repo:'')+'. Use a higher version.',
+  '','### How it works','- Send tab: app + task, then howTo() and newText() write the handover (code map, incText() "Must include", skillsText()).','- Files tab: each app is a folder; files are in IndexedDB aibox, deleted ones in aibox_bin.','- GitHub: ghx() calls the API. Pushes go through pushSafe(), where withUpd()/addUpd() add the update card to OTHER APK apps.','- Publish: openPub(), pubRun(), tplFiles(), TPL_BUILD. It copies its own capacitor-bridge.js into new apps.','- Self update: #updCard plus capacitor-bridge.js (not in index.html).',
+  '','### Two layers, do not mix','- AI box screens and logic.','- What AI box writes into OTHER apps (UPD_CARD, tplFiles, TPL_BUILD, howTo, newText).','If my request could mean either, ask which in one line. Edit only the AI box index.html; other apps have their own index.html.',
+  '','### Building a feature','- Put it in a section inside the matching tab div (#t-send, #t-files, #t-gh, #t-upd, #t-set); pop-ups are dialog elements.','- Reuse $(id), say(), esc(), twice() (confirm delete), LS and the CSS colour variables.','- New saved data: a new aibox_ key, added to backup() and import. Never rename or reformat old keys.','- Keep the two script tags, #updCard ids and .hidden. A new plugin or permission needs a new APK: tell me.','- For a large feature, build it in small steps I can test one by one.',
+  '','### Before returning','Run node --check on the inline script, check every $(id) exists and no id is repeated, test the new buttons in a headless browser if you can, then return the full index.html.',
+  '','### Update steps to give me','Share index.html into AI box > GitHub > My repositories > AI box repo > replace index.html > Run workflow (higher version) > Settings > App updates.',
+  '','### Saved keys in use',keys.join(' ')].join('\n')}
 function howTo(app,fs,req){var k=TASKS[$('atask').value],h=$('ahand').value;var t='# How to read this app: '+app+'\nMade: '+new Date().toLocaleString()+'\n\n## Task: '+k[0]+'\n'+k[1]+($('atask').value==='apk'?buildText('a'):'')+'\nRequest: '+(req||'(I will tell you next)')+'\n\n## Save tokens\n1. Read this file'+(h&&h.slice(0,2)!=='p:'?' and '+leaf(h):'')+' first.\n2. Do not read or print whole code files. Search the names in the map and open only those lines.\n3. No unrelated review or explanation.\n4. Keep saved user data working.\n5. Return changed files as downloads, not code in chat, with short GitHub update steps.'+incText()+skillsText()+'\n\n## Files attached\n'+fs.map(function(f){return '- '+base(f.name)+' ('+kb(f.size)+')'}).join('\n');
-  return Promise.all(fs.filter(function(f){return /\.html?$/i.test(f.name)}).map(function(f){return f.blob.text().then(function(x){var map=[];x.split('\n').forEach(function(l,i){if(l.length>2000){map.push((i+1)+': LONG DATA LINE ('+kb(l.length)+'), never print or read it');return}var hit=[],m,re=/function\s+([\w$]+)|<(?:section|div|dialog)[^>]*\sid="([^"]+)"|<h2[^>]*>([^<]+)</g;while((m=re.exec(l)))hit.push(m[1]?m[1]+'()':m[2]?'#'+m[2]:'"'+m[3]+'"');if(hit.length)map.push((i+1)+': '+hit.join(' '))});return '\n\n## Map of '+base(f.name)+' (line: names)\n'+map.slice(0,250).join('\n')})})).then(function(maps){var sp=presets.filter(function(p){return 'p:'+p.title===h})[0];return t+(sp?'\n\n## Extra instructions\n'+sp.text.replace(/\{request\}/g,req):'')+maps.join('')+'\n'})}
+  var own='';
+  return Promise.all(fs.filter(function(f){return /\.html?$/i.test(f.name)}).map(function(f){return f.blob.text().then(function(x){var map=[],me=isAib(x);if(me)own=selfText(x);x.split('\n').forEach(function(l,i){if(l.length>2000){map.push((i+1)+': LONG DATA LINE ('+kb(l.length)+'), never print or read it');return}var hit=[],m,re=/function\s+([\w$]+)|<(?:section|div|dialog)[^>]*\sid="([^"]+)"|<h2[^>]*>([^<]+)</g;while((m=re.exec(l)))hit.push(m[1]?m[1]+'()':m[2]?'#'+m[2]:'"'+m[3]+'"');if(hit.length)map.push((i+1)+': '+hit.join(' '))});return '\n\n## Map of '+base(f.name)+' (line: names)\n'+(me?map:map.slice(0,250)).join('\n')})})).then(function(maps){var sp=presets.filter(function(p){return 'p:'+p.title===h})[0];return t+(sp?'\n\n## Extra instructions\n'+sp.text.replace(/\{request\}/g,req):'')+own+maps.join('')+'\n'})}
 function newText(){return '# Build a new app\nMade: '+new Date().toLocaleString()+'\n\n## What I want\n'+($('areq').value.trim()||'(Ask me what the app should do before building.)')+'\n\n## Rules\nCreate it from scratch using the build method below. Work offline and keep saved data in the app. Return files as downloads with short steps.'+incText()+skillsText()+buildText('a')}
 function sendApp(withHtml){if(needBuild())return;if($('atask').value==='new'){var t=newText(),to=APPS.filter(function(x){return x.id===$('sendto').value})[0];if(to)return openAI(to,t);copy(t);if(navigator.share)return navigator.share({text:t}).catch(function(){});return say('Prompt copied. Paste it into any AI app.')}var app=$('asel').value;if(!app)return say('Choose an app first. Add one in the Files tab.',true);
   var c=chosen(withHtml),req=$('areq').value.trim();if(withHtml&&!c.code.length)return say('This app has no HTML file yet.',true);
@@ -865,7 +891,7 @@ TASKS.apk=['Add a new feature and build APK','Add the requested feature, then se
 (function(){var t=$('atask'),v=t.value;t.insertAdjacentHTML('afterbegin','<option value="apk">Build APK (new feature)</option>');t.value=v;buildPick('a',t);buildPick('c',$('req'));
   t.options[0].text='Task: Build APK (new feature)';t.insertAdjacentHTML('afterbegin','<option value="new">Task: Build a new app</option>');t.value=v;
   $('asel').insertAdjacentHTML('beforebegin','<button id="anewapp" type="button" style="width:100%;margin-bottom:8px">＋ Build a new app (APK)</button>');
-  var show=function(){var n=t.value==='new';$('abuild').classList.toggle('hidden',!n&&t.value!=='apk');$('asel').classList.toggle('hidden',n);$('ahtml').textContent=n?'Send new app prompt':'Send HTML + prompt';['aprompt','anew','ahand','amore'].forEach(function(i){$(i).classList.toggle('hidden',n)});if(n){$('awrap').classList.add('hidden');$('amore').textContent='Add more files ▾'}hidePre()};
+  var show=function(){var n=t.value==='new';$('abuild').classList.toggle('hidden',!n&&t.value!=='apk');$('asel').classList.toggle('hidden',n);$('ahtml').textContent=n?'Send new app prompt':'Send HTML + prompt';['aprompt','anew','ahand','amore'].forEach(function(i){$(i).classList.toggle('hidden',n)});aibShow();if(n){$('awrap').classList.add('hidden');$('amore').textContent='Add more files ▾'}hidePre()};
   $('anewapp').onclick=function(){t.value=t.value==='new'?v:'new';show()};t.addEventListener('change',show);$('away').onchange=$('adev').onchange=hidePre;show()})();
 $('sendto').innerHTML=opts([['','Share list (attaches files)']].concat(APPS.map(function(a){return[a.id,a.n]})),LS.get('aibox_sendto',LS.get('aibox_app','')));
 $('sendto').onchange=function(){LS.set('aibox_sendto',this.value)};
@@ -875,8 +901,9 @@ function dropFile(n,b){twice('rm:'+n,b,'🗑',function(){var app=$('asel').value
 function fileBtns(e){var ed=e.target.closest('[data-ed]'),rm=e.target.closest('[data-rm]');if(ed)openEdit(ed.dataset.ed);else if(rm)dropFile(rm.dataset.rm,rm)}
 $('files').addEventListener('click',fileBtns);$('afiles').addEventListener('click',fileBtns);
 function handFile(){var h=$('ahand').value;return h&&h.slice(0,2)!=='p:'?h:''}
-$('ahedit').onclick=function(){var n=handFile();if(!n)return say($('ahand').value?'Saved prompts are edited in Custom prompt.':'Choose a prompt file first.',true);openEdit(n)};
-$('ahdel').onclick=function(){var n=handFile(),b=this;if(!n)return say($('ahand').value?'Delete saved prompts in Custom prompt.':'Choose a prompt file first.',true);twice('hd',b,'🗑 Delete',function(){var app=$('asel').value;trash(n).then(function(){setHand(app,'');return renderFiles()}).then(function(){say('Moved '+leaf(n)+' to the bin.')})})};
+$('ahedit').onclick=function(){var n=handFile();if(n)return openEdit(n);edOpen()};
+$('ahdel').onclick=function(){var n=handFile(),b=this,h=$('ahand').value;if(n)return twice('hd',b,'🗑 Delete',function(){var app=$('asel').value;trash(n).then(function(){setHand(app,'');return renderFiles()}).then(function(){say('Moved '+leaf(n)+' to the bin.')})});
+  var i=presets.findIndex(function(p){return 'p:'+p.title===h});if(i<0)return say('Choose a prompt first.',true);twice('hd',b,'🗑 Delete',function(){presets.splice(i,1);savePresets();renderPresets(-1);edUse('');say('Prompt deleted.')})};
 $('apick').onclick=function(){var app=$('asel').value;if(!app)return say('Choose an app first.',true);var fs=appFiles();if(!fs.length)return say('This app has no files.',true);
   var t='I will send you files from my app "'+app+'". My task: '+($('areq').value.trim()||'(not written yet, so pick the main code files)')+'\n\nBelow are all my stored files. Pick ONLY the files you need for this task. Do not ask me anything. Reply with the file names only, one per line, nothing else.\n\n'+fs.slice(0,300).map(function(f){return '- '+base(f.name)+' ('+kb(f.size)+')'}).join('\n');
   $('apickbox').classList.remove('hidden');
