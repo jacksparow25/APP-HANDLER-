@@ -181,14 +181,14 @@ jobs:
           public class FolderIn extends Plugin {
             @PluginMethod public void pick(PluginCall call) {
               Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
-              i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+              i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
               startActivityForResult(call, i, "picked");
             }
             @ActivityCallback private void picked(PluginCall call, ActivityResult r) {
               if (call == null) return;
               if (r.getResultCode() != Activity.RESULT_OK || r.getData() == null) { call.reject("cancelled"); return; }
               Uri u = r.getData().getData();
-              getContext().getContentResolver().takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+              getContext().getContentResolver().takePersistableUriPermission(u, r.getData().getFlags() & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION));
               String id = DocumentsContract.getTreeDocumentId(u);
               JSObject o = new JSObject();
               o.put("uri", u.toString());
@@ -199,10 +199,10 @@ jobs:
               Uri kids = DocumentsContract.buildChildDocumentsUriUsingTree(tree, id);
               String[] cols = {Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE, Document.COLUMN_SIZE, Document.COLUMN_LAST_MODIFIED};
               try (Cursor c = getContext().getContentResolver().query(kids, cols, null, null, null)) {
-                while (c != null && c.moveToNext() && out.length() < 1000) {
+                while (c != null && c.moveToNext() && out.length() < 3000) {
                   String name = c.getString(1);
                   if (Document.MIME_TYPE_DIR.equals(c.getString(2))) {
-                    if (depth < 5 && !name.equals("node_modules") && !name.equals(".git")) walk(tree, c.getString(0), path + name + "/", depth + 1, out);
+                    if (depth < 12 && !name.equals("node_modules") && !name.equals(".git")) walk(tree, c.getString(0), path + name + "/", depth + 1, out);
                   } else {
                     JSObject f = new JSObject();
                     f.put("id", c.getString(0)); f.put("path", path + name); f.put("size", c.getLong(3)); f.put("mtime", c.getLong(4));
@@ -217,7 +217,9 @@ jobs:
                   Uri u = Uri.parse(call.getString("uri"));
                   JSArray out = new JSArray();
                   walk(u, DocumentsContract.getTreeDocumentId(u), "", 0, out);
-                  JSObject o = new JSObject(); o.put("files", out); call.resolve(o);
+                  JSArray dirs = new JSArray();
+                for (String[] k : kids(u, DocumentsContract.getTreeDocumentId(u))) if (Document.MIME_TYPE_DIR.equals(k[2])) dirs.put(k[1]);
+                JSObject o = new JSObject(); o.put("files", out); o.put("dirs", dirs); o.put("truncated", out.length() >= 3000); call.resolve(o);
                 } catch (Exception e) { call.reject("unreadable"); }
               });
             }
@@ -228,6 +230,106 @@ jobs:
                   while ((n = in.read(buf)) > 0) { b.write(buf, 0, n); if (b.size() > 26214400) throw new IOException("too big"); }
                   JSObject o = new JSObject(); o.put("data", Base64.encodeToString(b.toByteArray(), Base64.NO_WRAP)); call.resolve(o);
                 } catch (Exception e) { call.reject("unreadable"); }
+              });
+            }
+            // {id, name, mime, size, mtime} of every child; throws rather than pretending a folder is empty
+            private java.util.List<String[]> kids(Uri tree, String id) throws IOException {
+              String[] cols = {Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE, Document.COLUMN_SIZE, Document.COLUMN_LAST_MODIFIED};
+              java.util.List<String[]> out = new java.util.ArrayList<>();
+              try (Cursor c = getContext().getContentResolver().query(DocumentsContract.buildChildDocumentsUriUsingTree(tree, id), cols, null, null, null)) {
+                if (c == null) throw new IOException("unreadable");
+                while (c.moveToNext()) out.add(new String[]{c.getString(0), c.getString(1), c.getString(2), String.valueOf(c.getLong(3)), String.valueOf(c.getLong(4))});
+              }
+              return out;
+            }
+            private String[] child(Uri tree, String id, String name) throws IOException {
+              for (String[] k : kids(tree, id)) if (name.equals(k[1])) return k;
+              return null;
+            }
+            private static String[] parts(String path) throws IOException {
+              String[] p = path.split("/", -1);
+              for (String s : p) if (s.isEmpty() || s.equals(".") || s.equals("..")) throw new IOException("bad path");
+              return p;
+            }
+            private String[] find(Uri tree, String path) throws IOException {
+              String id = DocumentsContract.getTreeDocumentId(tree);
+              String[] k = null;
+              for (String s : parts(path)) { k = child(tree, id, s); if (k == null) return null; id = k[0]; }
+              return k;
+            }
+            private String make(Uri tree, String parent, String name, String mime) throws IOException {
+              Uri made = DocumentsContract.createDocument(getContext().getContentResolver(), DocumentsContract.buildDocumentUriUsingTree(tree, parent), mime, name);
+              if (made == null) throw new IOException("cannot create " + name);
+              String id = DocumentsContract.getDocumentId(made);
+              String[] k = child(tree, parent, name);
+              if (k == null || !k[0].equals(id)) { DocumentsContract.deleteDocument(getContext().getContentResolver(), made); throw new IOException("name not allowed: " + name); }
+              return id;
+            }
+            private String folders(Uri tree, String[] p, int n) throws IOException {
+              String id = DocumentsContract.getTreeDocumentId(tree);
+              for (int i = 0; i < n; i++) {
+                String[] k = child(tree, id, p[i]);
+                id = k != null ? k[0] : make(tree, id, p[i], Document.MIME_TYPE_DIR);
+              }
+              return id;
+            }
+            private static JSObject info(String[] k) {
+              JSObject o = new JSObject();
+              o.put("exists", k != null);
+              if (k != null) { o.put("id", k[0]); o.put("dir", Document.MIME_TYPE_DIR.equals(k[2])); o.put("size", Long.parseLong(k[3])); o.put("mtime", Long.parseLong(k[4])); }
+              return o;
+            }
+            @PluginMethod public void canWrite(PluginCall call) {
+              Uri u = Uri.parse(call.getString("uri"));
+              boolean ok = false;
+              for (android.content.UriPermission p : getContext().getContentResolver().getPersistedUriPermissions()) if (p.getUri().equals(u) && p.isWritePermission()) ok = true;
+              JSObject o = new JSObject(); o.put("value", ok); call.resolve(o);
+            }
+            @PluginMethod public void stat(PluginCall call) {
+              ShareIn.EX.execute(() -> {
+                try { call.resolve(info(find(Uri.parse(call.getString("uri")), call.getString("path")))); }
+                catch (Exception e) { call.reject("unreadable"); }
+              });
+            }
+            @PluginMethod public void mkdir(PluginCall call) {
+              ShareIn.EX.execute(() -> {
+                try { String[] p = parts(call.getString("path")); folders(Uri.parse(call.getString("uri")), p, p.length); call.resolve(); }
+                catch (Exception e) { call.reject("cannot create folder: " + e.getMessage()); }
+              });
+            }
+            @PluginMethod public void write(PluginCall call) {
+              ShareIn.EX.execute(() -> {
+                try {
+                  Uri tree = Uri.parse(call.getString("uri"));
+                  String path = call.getString("path");
+                  String[] p = parts(path);
+                  byte[] data = Base64.decode(call.getString("data", ""), Base64.DEFAULT);
+                  String parent = folders(tree, p, p.length - 1);
+                  String[] k = child(tree, parent, p[p.length - 1]);
+                  String id = k != null ? k[0] : make(tree, parent, p[p.length - 1], "application/octet-stream");
+                  try (OutputStream o = getContext().getContentResolver().openOutputStream(DocumentsContract.buildDocumentUriUsingTree(tree, id), "wt")) { o.write(data); }
+                  call.resolve(info(find(tree, path)));
+                } catch (Exception e) { call.reject("cannot write: " + e.getMessage()); }
+              });
+            }
+            @PluginMethod public void remove(PluginCall call) {
+              ShareIn.EX.execute(() -> {
+                try {
+                  Uri tree = Uri.parse(call.getString("uri"));
+                  String path = call.getString("path");
+                  boolean first = true;
+                  // the file itself, then any folders it leaves empty (never the chosen folder)
+                  while (path.length() > 0) {
+                    String[] k = find(tree, path);
+                    if (k != null) {
+                      if (Document.MIME_TYPE_DIR.equals(k[2]) && !kids(tree, k[0]).isEmpty()) break;
+                      DocumentsContract.deleteDocument(getContext().getContentResolver(), DocumentsContract.buildDocumentUriUsingTree(tree, k[0]));
+                    } else if (!first) break;
+                    first = false;
+                    path = path.substring(0, Math.max(0, path.lastIndexOf('/')));
+                  }
+                  call.resolve();
+                } catch (Exception e) { call.reject("cannot delete: " + e.getMessage()); }
               });
             }
           }
