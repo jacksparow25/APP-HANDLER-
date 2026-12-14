@@ -118,6 +118,8 @@ details summary{cursor:pointer;color:var(--dim);font-size:.8rem;margin-top:10px}
 <div class="row"><button id="ghopen" type="button">Repo</button><button id="ghact" type="button">Actions</button><button id="ghrel" type="button">Releases</button></div>
 <button id="ghmkopen" type="button" style="width:100%;margin-top:8px">Create repository…</button>
 <div id="ghmkbox" class="hidden"><input type="text" id="ghnew" placeholder="New repository name" autocomplete="off" autocapitalize="off" spellcheck="false"><label class="chk"><input type="checkbox" id="ghpriv"> Private (public is needed for in-app updates)</label><button class="pri" id="ghmk" type="button">Create repository</button></div></section>
+<section><h2>Available apps</h2><p class="note" id="avnote" style="margin-top:0"></p>
+<button id="avscan" type="button" style="width:100%">Refresh from GitHub</button><div id="avlist"></div></section>
 <section><details id="gexp"><summary style="margin-top:0">Explore other repositories</summary><p class="note">Add other authors’ repositories (owner/name) to follow their latest releases.</p>
 <input type="text" id="favin" placeholder="owner/name" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="favadd" type="button" style="width:100%;margin-top:8px">Add to favourites</button><div id="favlist"></div></details></section>
 </div>
@@ -180,6 +182,17 @@ details summary{cursor:pointer;color:var(--dim);font-size:.8rem;margin-top:10px}
 <button id="rpclose" class="pri">Close</button></dialog>
 <dialog id="gact"><h2 id="gat" style="overflow-wrap:anywhere"></h2><div class="note" id="gai" style="margin-top:0;white-space:pre-wrap;overflow-wrap:anywhere"></div>
 <button class="pri" id="gaup" type="button"></button><button id="gaup2" type="button" style="width:100%;margin-top:8px"></button><button class="pri" id="gadn" type="button"></button><button id="gaweb" type="button" style="width:100%;margin-top:8px">Open on GitHub</button><button id="gax" type="button" style="width:100%;margin-top:8px">Close</button></dialog>
+<dialog id="avd" style="width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0;padding:8px">
+<div style="display:flex;flex-direction:column;height:100%;gap:8px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b id="avt" style="overflow-wrap:anywhere"></b><button id="avx" class="ico" type="button" aria-label="Close">✕</button></div>
+<div class="row" style="margin:0"><button id="avrun" type="button">Preview</button><button id="avedit" type="button">Edit</button><button id="avmore" type="button">More</button></div>
+<iframe id="avframe" title="App preview" sandbox="allow-scripts allow-forms allow-modals" style="flex:1;width:100%;min-height:0;border:1px solid var(--line);border-radius:8px;background:#fff"></iframe>
+<div id="avedbox" class="hidden" style="flex:1;min-height:0;display:flex;flex-direction:column;gap:8px">
+<div class="row" style="margin:0"><input type="text" id="avfind" placeholder="Find text" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="avnext" type="button">Next</button></div>
+<textarea id="avtext" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" style="flex:1;min-height:0;resize:none;font-family:monospace;font-size:13px"></textarea>
+<div class="row" style="margin:0"><button id="avsave" type="button">Save on phone</button><button id="avpush" class="pri" type="button">Save to GitHub</button></div></div>
+<div id="avopt" class="hidden"><input type="text" id="avname" aria-label="Name in this list" autocomplete="off"><button id="avren" type="button" style="width:100%;margin-top:8px">Rename here (GitHub unchanged)</button><button id="avrevert" type="button" style="width:100%;margin-top:8px">Discard phone edits</button></div>
+</div></dialog>
 <dialog id="viewer">
 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><h2 id="vt" style="overflow-wrap:anywhere;margin:0"></h2><button id="vpen" class="ico" type="button" aria-label="Edit text">✏️</button></div><div class="note" id="vm" style="margin-top:0"></div><div id="vbody"></div>
 <div class="row"><button id="vcopy" type="button" aria-label="Copy text" title="Copy text">📋</button><button id="vsave" type="button" aria-label="Save" title="Save">💾</button><button id="vshare" type="button" aria-label="Share" title="Share">📤</button></div>
@@ -682,7 +695,7 @@ function fmtD(t){return new Date(t).toLocaleDateString()}
 function setLink(a,r){if(!a||!r)return;var m=jget('aibox_link')||{};m[a]=r;LS.set('aibox_link',JSON.stringify(m))}
 function lw(s){return String(s).toLowerCase()}
 function ghLine(){$('ghline').textContent=GH.repo?('Selected: '+GH.repo+' · branch '+(GH.branch||'main')):'No repository selected. Set it in Settings, or open My repositories.'}
-function tabHook(t){try{if(t==='files')gmEnter();if(t==='upd')relEnter();if(t==='set')updRelEnter();if(t==='gh'){ghLine();$('gexp').open=false}}catch(e){}}
+function tabHook(t){try{if(t==='files')gmEnter();if(t==='upd')relEnter();if(t==='set')updRelEnter();if(t==='gh'){ghLine();$('gexp').open=false;avEnter()}}catch(e){}}
 $('fsortb').onclick=function(){$('fpanel').classList.toggle('hidden')};
 $('ghmkopen').onclick=function(){$('ghmkbox').classList.toggle('hidden')};
 $('bell').onclick=function(){show('upd')};
@@ -878,6 +891,67 @@ $('askadd').onclick=function(){var t=$('askt').value.trim(),x=$('aska').value.tr
   if(id){l=l.map(function(c){return c.id===id?{id:id,t:t,x:x}:c})}else{id='u'+Date.now().toString(36);l.push({id:id,t:t,x:x});on.push(id);LS.set('aibox_skillson',JSON.stringify(on))}
   LS.set('aibox_skills',JSON.stringify(l));$('askt').value='';$('aska').value='';delete $('askt').dataset.edit;$('askadd').textContent='Add skill';skRender();hidePre();say('Skill saved.')};
 skRender();
+/* ---- available apps: every index.html in my repositories ---- */
+var avdbp,AV={list:[],cur:null,busy:false,tried:false};
+function avDb(m,fn){avdbp=avdbp||new Promise(function(res,rej){var r=indexedDB.open('aibox_apps',1);r.onupgradeneeded=function(){r.result.createObjectStore('apps',{keyPath:'id'})};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}});
+  return avdbp.then(function(d){return new Promise(function(res,rej){var t=d.transaction('apps',m),o=fn(t.objectStore('apps'));t.oncomplete=function(){res(o&&o.result)};t.onerror=t.onabort=function(){rej(t.error)}})})}
+function avPut(a){return avDb('readwrite',function(s){return s.put(a)})}
+function avLoad(){return avDb('readonly',function(s){return s.getAll()}).then(function(l){AV.list=l||[];avRender()})}
+function avName(a){return a.custom||a.title}
+function avRender(){var l=AV.list.slice().sort(function(a,b){return avName(a).localeCompare(avName(b))});
+  $('avlist').innerHTML=l.map(function(a){return '<button type="button" class="appc" data-av="'+esc(a.id)+'"><b>📱 '+esc(avName(a))+(a.dirty?' • edited':'')+'</b><small>'+esc(a.repo.split('/')[1]+'/'+a.path)+'</small></button>'}).join('')||'<div class="empty">'+(GH.token?'No apps yet. Tap Refresh from GitHub.':'Add your GitHub token in Settings first.')+'</div>'}
+function avEnter(){return avLoad().then(function(){if(!AV.list.length&&GH.token&&!AV.tried)avScan()}).catch(function(){$('avnote').textContent='Could not open the app list.'})}
+function avTitle(html,repo,path){var m=/<title[^>]*>([^<]*)<\/title>/i.exec(html),t=m?m[1].replace(/&amp;/g,'&').trim():'';if(t&&!/^(document|index|untitled|app)$/i.test(t))return t;var p=path.split('/');return p.length>1?p[p.length-2]:repo.split('/')[1]}
+function avRel(path,ref){if(/^([a-z]+:|\/\/|#)/i.test(ref))return '';var u=new URL(ref,'https://x/'+path);return decodeURIComponent(u.pathname.slice(1))}
+var AVJS=/<script\b[^>]*?\ssrc=["']([^"']+)["'][^>]*>\s*<\/script>/gi,AVCSS=/<link\b[^>]*?\shref=["']([^"']+\.css(?:\?[^"']*)?)["'][^>]*>/gi;
+function avText(repo,sha){return ghGetBlob(repo,sha).then(function(b){return b.text()})}
+function avFetch(repo,br,f,tree,old){return avText(repo,f.sha).then(function(html){var want=[];[AVJS,AVCSS].forEach(function(re){html.replace(re,function(m,ref){var p=avRel(f.path,ref);if(p&&!/capacitor-bridge\.js$/i.test(p))want.push(p);return m})});
+  var assets={};return Promise.all(want.map(function(p){var x=tree.filter(function(t){return t.path===p})[0];return x?avText(repo,x.sha).then(function(c){assets[p]=c}):0})).then(function(){
+    return avPut({id:repo+'|'+f.path,repo:repo,branch:br,path:f.path,sha:f.sha,html:html,assets:assets,title:avTitle(html,repo,f.path),custom:old?old.custom:'',dirty:false})})})}
+function avRepo(r){var br=r.default_branch||'main',full=r.full_name;return treeOf(full,br,true).then(function(tree){
+  var found=tree.filter(function(f){return /(^|\/)index\.html?$/i.test(f.path)&&!/(^|\/)(node_modules|www|android|build|dist\/assets)\//i.test(f.path)}),ids={};
+  return found.reduce(function(p,f){return p.then(function(){var id=full+'|'+f.path;ids[id]=1;var old=AV.list.filter(function(a){return a.id===id})[0];
+    if(old&&(old.dirty||old.sha===f.sha))return;return avFetch(full,br,f,tree,old)})},Promise.resolve()).then(function(){
+      return Promise.all(AV.list.filter(function(a){return a.repo===full&&!ids[a.id]&&!a.dirty}).map(function(a){return avDb('readwrite',function(s){return s.delete(a.id)})}))})})}
+function avScan(){if(AV.busy)return;if(!GH.token)return say('Paste the token in Settings > GitHub first.',true);AV.busy=AV.tried=true;$('avscan').disabled=true;$('avnote').textContent='Looking through your repositories…';
+  var repos=[],fail=0,i=0;
+  function page(n){return ghx('GET','/user/repos?per_page=100&affiliation=owner&sort=pushed&page='+n).then(function(l){repos=repos.concat(l);return l.length===100?page(n+1):0})}
+  function next(){if(i>=repos.length)return Promise.resolve();var r=repos[i++];$('avnote').textContent='Checking '+i+' of '+repos.length+': '+r.name;
+    return avRepo(r).catch(function(e){if(!e||e.status!==409)fail++}).then(next)}
+  avLoad().then(function(){return page(1)}).then(next).then(avLoad).then(function(){$('avnote').textContent=AV.list.length+' app(s)'+(fail?' · '+fail+' repo(s) could not be read':'')})
+  .catch(function(e){$('avnote').textContent=(e&&e.message)||'Could not load.'}).then(function(){AV.busy=false;$('avscan').disabled=false})}
+function avBuild(a,html){var assets=a.assets||{};
+  var shim='<script>["localStorage","sessionStorage"].forEach(function(n){try{window[n].length}catch(e){var d={};Object.defineProperty(window,n,{configurable:true,value:{getItem:function(k){return k in d?d[k]:null},setItem:function(k,v){d[k]=String(v)},removeItem:function(k){delete d[k]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}}})}})<\/script>';
+  var h=html.replace(AVJS,function(m,ref){var p=avRel(a.path,ref);if(/capacitor-bridge\.js$/i.test(p))return '';return assets[p]!=null?'<script>'+assets[p].replace(/<\/script/gi,'<\\/script')+'<\/script>':m})
+    .replace(AVCSS,function(m,ref){var p=avRel(a.path,ref);return assets[p]!=null?'<style>'+assets[p]+'</style>':m});
+  var at=/<head[^>]*>/i.exec(h)||/^\s*<!doctype[^>]*>/i.exec(h),n=at?at.index+at[0].length:0;return h.slice(0,n)+shim+h.slice(n)}
+function avView(v){$('avframe').classList.toggle('hidden',v!=='run');$('avedbox').classList.toggle('hidden',v!=='edit');$('avedbox').style.display=v==='edit'?'flex':'';$('avopt').classList.toggle('hidden',v!=='more')}
+function avRun(){avView('run');$('avframe').srcdoc=avBuild(AV.cur,$('avtext').value)}
+function avOpen(a){AV.cur=a;$('avt').textContent=avName(a);$('avtext').value=a.html;$('avname').value=avName(a);$('avfind').value='';if(!$('avd').open)$('avd').showModal();avRun()}
+function avKeep(){var a=AV.cur,t=$('avtext').value;if(t===a.html.replace(/\r\n?/g,'\n'))return Promise.resolve(false);if(a.base==null)a.base=a.html;a.html=t;a.dirty=true;return avPut(a).then(avLoad).then(function(){return true})}
+function avPush(){var a=AV.cur,b=$('avpush');if(!GH.token)return say('Paste the token in Settings > GitHub first.',true);
+  twice('avpush',b,'Save to GitHub',function(){b.disabled=true;b.textContent='Saving…';
+    avKeep().then(function(){if(!a.dirty)return say('Nothing changed.');G.tree[a.repo]=null;
+      return treeOf(a.repo,a.branch,true).then(function(tree){var f=tree.filter(function(x){return x.path===a.path})[0];
+        if(f&&f.sha!==a.sha)throw new Error('GitHub has a newer copy. Discard phone edits to get it (copy your changes first).');
+        var out=/\r\n/.test(a.base||'')?a.html.replace(/\n/g,'\r\n'):a.html,blob=new Blob([out]);
+        return gqRun(function(){return pushSafe(a.repo,a.branch,[{path:a.path,blob:blob}],'Update '+a.path+' from AI box')}).then(function(){return gitSha(blob)}).then(function(sh){a.sha=sh;a.html=out;a.dirty=false;delete a.base;G.tree[a.repo]=null;return avPut(a).then(avLoad).then(function(){say('Saved to GitHub.')})})})})
+    .catch(function(e){say((e&&e.message)||'Could not save.',true)}).then(function(){b.disabled=false;b.textContent='Save to GitHub'})})}
+$('avscan').onclick=avScan;
+$('avlist').addEventListener('click',function(e){var b=e.target.closest('[data-av]');if(b)avOpen(AV.list.filter(function(a){return a.id===b.dataset.av})[0])});
+$('avrun').onclick=avRun;
+$('avedit').onclick=function(){avView('edit');$('avframe').srcdoc=''};
+$('avmore').onclick=function(){avView('more');$('avframe').srcdoc=''};
+$('avnext').onclick=function(){var q=$('avfind').value.toLowerCase(),t=$('avtext');if(!q)return;var v=t.value.toLowerCase(),i=v.indexOf(q,t.selectionEnd);if(i<0)i=v.indexOf(q);if(i<0)return say('Not found.',true);
+  t.blur();t.setSelectionRange(i,i);t.focus();var line=v.slice(0,i).split('\n').length;t.scrollTop=Math.max(0,(line-3)*(parseFloat(getComputedStyle(t).lineHeight)||17));t.setSelectionRange(i,i+q.length)};
+$('avsave').onclick=function(){avKeep().then(function(c){say(c?'Saved on this phone.':'Nothing changed.')})};
+$('avpush').onclick=avPush;
+$('avren').onclick=function(){var a=AV.cur;a.custom=$('avname').value.trim();avPut(a).then(avLoad).then(function(){$('avt').textContent=avName(a);say('Renamed.')})};
+$('avrevert').onclick=function(){var a=AV.cur,b=this;twice('avrevert',b,'Discard phone edits',function(){if(!a.dirty)return say('No edits to discard.');
+  G.tree[a.repo]=null;treeOf(a.repo,a.branch,true).then(function(tree){var f=tree.filter(function(x){return x.path===a.path})[0];if(!f)throw new Error('File is no longer on GitHub.');return avFetch(a.repo,a.branch,f,tree,a)}).then(avLoad).then(function(){avOpen(AV.list.filter(function(x){return x.id===a.id})[0]);say('Restored from GitHub.')}).catch(function(e){say((e&&e.message)||'Could not restore.',true)})})};
+function avClose(){avKeep().then(function(c){if(c)say('Edits saved on this phone.');$('avframe').srcdoc='';$('avd').close()})}
+$('avx').onclick=avClose;$('avd').addEventListener('cancel',function(e){e.preventDefault();avClose()});
+$('avd').addEventListener('close',function(){if(AV.cur)avKeep();$('avframe').srcdoc=''});
 })();
 </script>
 </body>
