@@ -68,6 +68,7 @@ details summary{cursor:pointer;color:var(--dim);font-size:.8rem;margin-top:10px}
 <p class="note" id="asize"></p>
 <button id="ahtml" class="pri">Send HTML + prompt</button>
 <button id="aprompt" style="width:100%;margin-top:8px">Send prompt + ticked files only</button>
+<button id="aponly" style="width:100%;margin-top:8px">Send prompt only (no files)</button>
 <button id="apre" style="width:100%;margin-top:8px">Preview prompt</button>
 <pre id="aout" class="hidden"></pre>
 </section>
@@ -422,6 +423,12 @@ function sendApp(withHtml){if(needBuild())return;if($('atask').value==='new'){va
     if(navigator.canShare&&!navigator.canShare({files:files}))files=files.map(function(f){return new File([f],f.name+'.txt',{type:'text/plain'})});
     return navigator.share({text:text,files:files}).then(function(){say('Shared. The prompt is also copied.')})})}).catch(function(e){if(e&&e.name!=='AbortError')say('Sharing failed: '+(e.message||e.name),true)})}
 $('ahtml').onclick=function(){sendApp(true)};$('aprompt').onclick=function(){sendApp(false)};
+/* prompt only: text, no files */
+$('aponly').onclick=function(){if(needBuild())return;if($('atask').value==='new')return sendApp(false);var app=$('asel').value;if(!app)return say('Choose an app first. Add one in the Files tab.',true);
+  var req=$('areq').value.trim(),h=handFile(),hf=h?FL.filter(function(f){return f.name===h})[0]:null;
+  howTo(app,[],req).then(function(md){return(hf?hf.blob.text():Promise.resolve('')).then(function(ht){
+    var t=md.replace('## Files attached','## Files attached (none, prompt only)')+(ht?'\n\n## Handover file: '+leaf(h)+'\n'+ht:'')+'\n\nApp: '+app+'. Request: '+(req||'wait for my next message.'),to=APPS.filter(function(x){return x.id===$('sendto').value})[0];
+    if(to)return openAI(to,t);copy(t);if(navigator.share)return navigator.share({text:t}).then(function(){say('Prompt shared. It is also copied.')});return say('Prompt copied. Paste it into any AI app.')})}).catch(function(e){if(e&&e.name!=='AbortError')say('Could not send: '+(e.message||e.name),true)})};
 function hidePre(){$('aout').className='hidden';$('apre').textContent='Preview prompt'}
 $('apre').onclick=function(){if($('aout').className!=='hidden')return hidePre();if(needBuild())return;var app=$('asel').value;if($('atask').value==='new'){$('aout').textContent=newText();$('aout').className='';this.textContent='Hide preview';return}if(!app)return say('Choose an app first.',true);howTo(app,chosen(true).all,$('areq').value.trim()).then(function(md){$('aout').textContent=md;$('aout').className='';$('apre').textContent='Hide preview'})};
 $('atask').onchange=hidePre;
