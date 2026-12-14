@@ -118,7 +118,7 @@ details summary{cursor:pointer;color:var(--dim);font-size:.8rem;margin-top:10px}
 <div class="row"><button id="ghopen" type="button">Repo</button><button id="ghact" type="button">Actions</button><button id="ghrel" type="button">Releases</button></div>
 <button id="ghmkopen" type="button" style="width:100%;margin-top:8px">Create repository…</button>
 <div id="ghmkbox" class="hidden"><input type="text" id="ghnew" placeholder="New repository name" autocomplete="off" autocapitalize="off" spellcheck="false"><label class="chk"><input type="checkbox" id="ghpriv"> Private (public is needed for in-app updates)</label><button class="pri" id="ghmk" type="button">Create repository</button></div></section>
-<section><h2>Available apps</h2><p class="note" id="avnote" style="margin-top:0"></p>
+<section><h2>Available apps</h2><p class="note" id="avnote" style="margin-top:0;white-space:pre-line;overflow-wrap:anywhere"></p>
 <button id="avscan" type="button" style="width:100%">Refresh from GitHub</button><div id="avlist"></div></section>
 <section><details id="gexp"><summary style="margin-top:0">Explore other repositories</summary><p class="note">Add other authors’ repositories (owner/name) to follow their latest releases.</p>
 <input type="text" id="favin" placeholder="owner/name" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="favadd" type="button" style="width:100%;margin-top:8px">Add to favourites</button><div id="favlist"></div></details></section>
@@ -914,11 +914,11 @@ function avRepo(r){var br=r.default_branch||'main',full=r.full_name;return treeO
     if(old&&(old.dirty||old.sha===f.sha))return;return avFetch(full,br,f,tree,old)})},Promise.resolve()).then(function(){
       return Promise.all(AV.list.filter(function(a){return a.repo===full&&!ids[a.id]&&!a.dirty}).map(function(a){return avDb('readwrite',function(s){return s.delete(a.id)})}))})})}
 function avScan(){if(AV.busy)return;if(!GH.token)return say('Paste the token in Settings > GitHub first.',true);AV.busy=AV.tried=true;$('avscan').disabled=true;$('avnote').textContent='Looking through your repositories…';
-  var repos=[],fail=0,i=0;
+  var repos=[],fail=[],i=0;
   function page(n){return ghx('GET','/user/repos?per_page=100&affiliation=owner&sort=pushed&page='+n).then(function(l){repos=repos.concat(l);return l.length===100?page(n+1):0})}
   function next(){if(i>=repos.length)return Promise.resolve();var r=repos[i++];$('avnote').textContent='Checking '+i+' of '+repos.length+': '+r.name;
-    return avRepo(r).catch(function(e){if(!e||e.status!==409)fail++}).then(next)}
-  avLoad().then(function(){return page(1)}).then(next).then(avLoad).then(function(){$('avnote').textContent=AV.list.length+' app(s)'+(fail?' · '+fail+' repo(s) could not be read':'')})
+    return avRepo(r).catch(function(e){if(!e||e.status!==409)fail.push(r.name+': '+((e&&e.message)||'unknown error'))}).then(next)}
+  avLoad().then(function(){return page(1)}).then(next).then(avLoad).then(function(){$('avnote').textContent=AV.list.length+' app(s)'+(fail.length?' · could not read '+fail.length+' repo(s):\n'+fail.join('\n'):'')})
   .catch(function(e){$('avnote').textContent=(e&&e.message)||'Could not load.'}).then(function(){AV.busy=false;$('avscan').disabled=false})}
 function avBuild(a,html){var assets=a.assets||{};
   var shim='<script>["localStorage","sessionStorage"].forEach(function(n){try{window[n].length}catch(e){var d={};Object.defineProperty(window,n,{configurable:true,value:{getItem:function(k){return k in d?d[k]:null},setItem:function(k,v){d[k]=String(v)},removeItem:function(k){delete d[k]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}}})}})<\/script>';
