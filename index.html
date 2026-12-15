@@ -187,7 +187,7 @@ nav{box-shadow:0 -2px 12px rgba(0,0,0,.06)}nav button{font-size:.78rem;line-heig
 <div id="t-set" class="hidden">
 <section><h2>Send an app to</h2><select id="sendto" aria-label="Send an app to"></select><p class="note">With an AI app chosen, files are saved to your phone and the app opens. Attach the saved file there.</p></section>
 <section><h2>Appearance</h2><select id="theme" aria-label="Theme" style="margin-top:0"><option value="auto">Automatic (phone setting)</option><option value="dark">Dark</option><option value="light">Light</option></select><div id="sw" class="sw"></div></section>
-<section id="brsec"><h2>Default browser</h2><p class="note" style="margin-top:0">Web links (🌐 in Activity, GitHub pages) open in this browser.</p><select id="brsel" aria-label="Browser" style="margin-top:0"></select><input type="text" id="brpkg" class="hidden" placeholder="App package, e.g. com.android.chrome" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="brtest" type="button" style="width:100%;margin-top:8px">Test link</button></section>
+<section id="brsec"><h2>Open web links in</h2><p class="note" style="margin-top:0">Where 🌐 links, GitHub pages and “Open in browser” go.</p><select id="brsel" aria-label="Open links in" style="margin-top:0"></select><p class="note" id="brnote"></p><button id="brtest" type="button" style="width:100%;margin-top:8px">Test link</button></section>
 <section><h2>Auto-load folder</h2><p class="note" id="rootmsg" style="margin-top:0"></p>
 <div class="row"><button id="rootpick">Choose folder</button><button id="rootsync">Sync now</button><button id="rootoff" class="bad">Stop</button></div>
 <p class="note">Each sub-folder becomes an app. New and changed files load when you open this app. Folders chosen with Upload app folder are synced too.</p></section>
@@ -444,9 +444,12 @@ function edUse(t){var app=$('asel').value;if(app)setHand(app,t?'p:'+t:'');render
 $('pclose').onclick=function(){$('adv').classList.add('hidden')};
 var APPS=[{id:'claude',n:'Claude',p:'com.anthropic.claude',w:'https://claude.ai/new',q:'?q='},{id:'chatgpt',n:'ChatGPT',p:'com.openai.chatgpt',w:'https://chatgpt.com/',q:'?q='},{id:'gemini',n:'Gemini',p:'com.google.android.apps.bard',w:'https://gemini.google.com/app'},{id:'copilot',n:'Copilot',p:'com.microsoft.copilot',w:'https://copilot.microsoft.com/'},{id:'perplexity',n:'Perplexity',p:'ai.perplexity.app.android',w:'https://www.perplexity.ai/',q:'?q='},{id:'grok',n:'Grok',p:'ai.x.grok',w:'https://grok.com/',q:'?q='},{id:'deepseek',n:'DeepSeek',p:'com.deepseek.chat',w:'https://chat.deepseek.com/'},{id:'mistral',n:'Le Chat',p:'ai.mistral.chat',w:'https://chat.mistral.ai/chat',q:'?q='}];
 function buildApps(){var pref=LS.get('aibox_app','');$('apps').innerHTML=APPS.slice().sort(function(a,b){return (b.id===pref)-(a.id===pref)}).map(function(a){return '<button data-a="'+a.id+'"'+(a.id===pref?' class="on"':'')+'><span class="dot">'+a.n.charAt(0)+'</span><span>'+a.n+'</span></button>'}).join('')}
-var BROWSERS=[['','Default (phone setting)'],['com.android.chrome','Chrome'],['org.mozilla.firefox','Firefox'],['com.brave.browser','Brave'],['com.microsoft.emmx','Edge'],['com.opera.browser','Opera'],['com.sec.android.app.sbrowser','Samsung Internet'],['com.duckduckgo.mobile.android','DuckDuckGo'],['*','Other (type the app package)']];
-function brPkg(){var b=LS.get('aibox_browser','');return b==='*'?LS.get('aibox_browserpkg','').trim():b}
-function openWeb(url){var pk=brPkg();if(pk&&/Android/i.test(navigator.userAgent)&&/^https?:\/\//i.test(url)){try{var u=new URL(url);link('intent://'+u.host+u.pathname+u.search+u.hash+'#Intent;scheme='+u.protocol.replace(':','')+';package='+pk+';S.browser_fallback_url='+encodeURIComponent(url)+';end');return}catch(e){}}link(url)}
+var BROWSERS=[['','In-app tab (Chrome tab inside this app)'],['ext','Phone default browser (full Chrome, Firefox…)']];
+function nat(n){var C=window.Capacitor;if(!C)return null;var p=C.Plugins&&C.Plugins[n];if(!p&&C.registerPlugin){try{p=C.registerPlugin(n)}catch(e){}}return p||null}
+function brMode(){var v=LS.get('aibox_browser','');return v===''?'':'ext'}
+function openWeb(url){url=String(url||'');if(!/^https?:\/\//i.test(url))return link(url);
+  if(brMode()==='ext'&&NATIVE){var L=nat('AppLauncher');if(L&&L.openUrl){L.openUrl({url:url}).then(function(r){if(r&&r.completed===false)link(url)},function(){link(url)});return}}
+  link(url)}
 function link(h){var l=document.createElement('a');l.href=h;l.target='_blank';l.rel='noopener noreferrer';document.body.appendChild(l);l.click();l.remove()}
 function openAI(a,p,msg){var web=LS.get('aibox_mode','app')==='web',wurl=a.w+(a.q&&p.length<4000?a.q+encodeURIComponent(p):'');
   copy(p);say(msg||'Prompt copied. Opening '+a.n+'…');
@@ -1183,9 +1186,9 @@ function hintDraw(){$('atnote').textContent=TH[$('atask').value]||'';var h=$('ah
 $('atask').addEventListener('change',hintDraw);$('ahand').addEventListener('change',hintDraw);new MutationObserver(hintDraw).observe($('ahand'),{childList:true});hintDraw();
 var DLC=null,DLF=0,DLR='';
 function dlMB(n){return (n/1048576).toFixed(n>=104857600?0:1)+' MB'}
-function dlApk(url){var m=/^https:\/\/github\.com\/([^\/]+\/[^\/]+)\/releases\/download\/([^\/]+)\/([^?#]+)/.exec(url||'');if(!m){openWeb(url,'_blank');return}
+function dlApk(url){var m=/^https:\/\/github\.com\/([^\/]+\/[^\/]+)\/releases\/download\/([^\/]+)\/([^?#]+)/.exec(url||'');if(!m||!GH.token){openWeb(url);return}
   var full=m[1],tag=decodeURIComponent(m[2]),name=decodeURIComponent(m[3]);if(DLC)return say('A download is already running.',true);DLR=url;
-  var ctl=new AbortController();DLC=ctl;$('dlt').textContent=name;$('dlb').style.width='0';$('dls').textContent='Starting…';$('dlc').textContent='Cancel';$('dlc').dataset.m='cancel';$('dlc').className='big';$('dlw').classList.add('hidden');if(!$('dld').open)$('dld').showModal();
+  var ctl=new AbortController();DLC=ctl;$('dlt').textContent=name;$('dlb').style.width='0';$('dls').textContent='Starting…';$('dlc').textContent='Cancel';$('dlc').dataset.m='cancel';$('dlc').className='big';$('dlw').classList.remove('hidden');if(!$('dld').open)$('dld').showModal();
   function fail(e){DLC=null;var ab=e&&e.name==='AbortError';$('dls').textContent=ab?'Cancelled.':'Could not download here: '+((e&&e.message)||e);if(!ab){DLF++;if(DLF>=2){DLF=0;$('dls').textContent+=' Failed twice, so it opens as a normal browser download.';openWeb(url,'_blank')}$('dlw').classList.remove('hidden')}$('dlc').textContent='Retry';$('dlc').dataset.m='retry';$('dlc').className='big pri'}
   ghx('GET','/repos/'+full+'/releases/tags/'+encodeURIComponent(tag)).then(function(r){var a=(r.assets||[]).filter(function(x){return x.name===name})[0];if(!a)throw new Error('File not found in the release.');
     var h={'Accept':'application/octet-stream'};if(GH.token)h.Authorization='Bearer '+GH.token;return fetch(a.url,{headers:h,signal:ctl.signal}).then(function(res){if(!res.ok)throw new Error('GitHub error '+res.status);
@@ -1361,9 +1364,9 @@ var _us=usSync;usSync=function(r){return _us(r).then(function(x){if(x)touchApp(r
 var _th3=tabHook;tabHook=function(t){_th3(t);if(t==='send')axSync();if(t==='upd'){ntDraw();setTimeout(ntSeen,3000)}if(t==='files')try{ixDraw()}catch(e){}};
 $('afonly').classList.toggle('hidden',$('atask').value==='new');axSync();
 [['ghd','ghclose'],['pubd','pubclose'],['rpd','rpclose'],['gcd','gcx'],['gsd','gsx'],['gact','gax'],['viewer','vclose'],['inbox','icancel']].forEach(function(p){var d=$(p[0]),b=$(p[1]);if(!d||!b)return;d.insertAdjacentHTML('afterbegin','<button type="button" class="ico dx" aria-label="Close">✕</button>');d.firstChild.onclick=function(){b.click()};b.classList.add('hidden')});
-$('brsel').innerHTML=opts(BROWSERS,LS.get('aibox_browser',''));$('brpkg').value=LS.get('aibox_browserpkg','');$('brpkg').classList.toggle('hidden',$('brsel').value!=='*');
-$('brsel').onchange=function(){LS.set('aibox_browser',this.value);$('brpkg').classList.toggle('hidden',this.value!=='*')};
-$('brpkg').addEventListener('input',function(){LS.set('aibox_browserpkg',this.value.trim())});
+$('brsel').innerHTML=opts(BROWSERS,brMode());
+function brNote(){$('brnote').textContent=brMode()==='ext'?'Links open in your phone’s default browser. To use Chrome, Firefox or another one, set it in Android Settings > Apps > Default apps > Browser app.':'Links open in a Chrome tab inside this app, and you stay in the app.'}
+$('brsel').onchange=function(){LS.set('aibox_browser',this.value);brNote()};brNote();
 $('brtest').onclick=function(){openWeb('https://github.com/')};
 $('ntlist').addEventListener('click',function(e){var b=e.target.closest('[data-nu]');if(b)openWeb(b.dataset.nu)});
 
