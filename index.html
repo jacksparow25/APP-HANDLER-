@@ -47,7 +47,7 @@ details summary{cursor:pointer;color:var(--dim);font-size:.8rem;margin-top:10px}
 .pr{padding:8px 0;border-top:1px solid var(--line)}.pr label{display:flex;gap:8px;align-items:center;margin:0}.pr label input{width:22px;height:22px;flex:none;margin:0}.pr input[type=text]{margin-top:4px;font-size:.85rem}#rpdel,#rpput{border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:8px}
 .dx{float:right;position:sticky;top:0;z-index:3;margin:0 0 6px 8px}.big{display:block;width:100% !important;min-height:54px !important;font-size:1.05rem !important;font-weight:700;margin-top:8px}.ico{width:40px;min-height:40px;padding:0;flex:none;font-size:1.1rem}#bellc{position:absolute;top:-4px;right:-4px;margin:0;font-size:.65rem;padding:0 5px;min-width:16px;text-align:center;background:var(--bad);color:#fff}
 #vpen.on{background:var(--acc);color:var(--accink)}#vedit{min-height:46vh;font:12px/1.4 ui-monospace,Menlo,monospace}
-.rel{padding:10px 0;border-top:1px solid var(--line)}.rel:first-child{border-top:0}.rel b{font-size:1.02rem}.rel small{display:block;color:var(--dim)}.rel.isnew{border-left:4px solid var(--ok);padding-left:8px}.rel.isnew b,.f b.isnew{color:var(--ok)}.tagn.g{background:var(--ok);color:#06210f}.tagn{background:var(--acc);color:var(--accink);border-radius:99px;padding:0 7px;font-size:.7rem;margin-left:6px}
+.rel{padding:10px 0;border-top:1px solid var(--line)}.rel:first-child{border-top:0}.rel b{font-size:1.02rem}.rel small{display:block;color:var(--dim)}.tagn{background:var(--acc);color:var(--accink);border-radius:99px;padding:0 7px;font-size:.7rem;margin-left:6px}
 .gh3{font-size:.8rem;color:var(--dim);margin:14px 0 2px;text-transform:uppercase;letter-spacing:.04em}
 .mini{min-height:34px;padding:2px 10px;font-size:1rem;flex:none}.sech{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.sech h2{margin:0}
 #t-files h2{font-size:14px;margin:4px 0}#fsel{padding-top:6px;padding-bottom:6px;font-size:14px}
@@ -79,12 +79,6 @@ nav{box-shadow:0 -2px 12px rgba(0,0,0,.06)}nav button{font-size:.78rem;line-heig
 .seg button.on{border-color:var(--acc);outline:1px solid var(--acc);font-weight:700}
 .avi{width:36px;height:36px;flex:none;border-radius:9px;overflow:hidden;background:var(--chip);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}.avi img{width:100%;height:100%;object-fit:cover}.avi span{font-weight:700;color:var(--acc)}
 #avsec .f{gap:8px;padding:6px 0}#avsec .avrow{cursor:pointer}#avsec .n b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#avsec .n small{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#avsec .f button{min-height:32px;padding:2px 8px;font-size:15px;background:transparent;border:0}
-/* dual view */
-#dpd{height:82dvh;min-height:440px;padding:8px}.dpw{display:flex;flex-direction:column;height:100%;gap:8px}.dpt{display:flex;justify-content:space-between;align-items:center}
-.dpp{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}@media (orientation:landscape){.dpp{flex-direction:row}}
-.dp{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;border:2px solid var(--line);border-radius:12px;padding:4px 6px}.dp.act{border-color:var(--acc)}
-.dph{display:flex;justify-content:space-between;align-items:center;gap:6px}.dph b{font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dph span{display:flex;gap:2px;flex:none}.dph .sm{min-height:30px !important;padding:2px 8px !important;background:transparent;border:0}
-.dpl{flex:1;overflow:auto;min-height:0}.dpr{gap:6px;padding:4px 0}.dpr input{width:18px;height:18px}.dpr .n{cursor:pointer}.dpr .n b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dpr .n small{display:block;font-size:11px}.dpr button{min-height:30px;padding:2px 8px;background:transparent;border:0}
 /* compact file list */
 #files .f{gap:8px;padding:6px 0}
 #files .f input{width:18px;height:18px}
@@ -102,10 +96,6 @@ nav{box-shadow:0 -2px 12px rgba(0,0,0,.06)}nav button{font-size:.78rem;line-heig
 #files .n small{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #files .f>button[data-v]{display:none}
 #files .f button{min-height:32px;padding:2px 8px;font-size:15px;background:transparent;border:0}
-nav .ghdot{margin-left:6px;padding:0;font-size:0}.ghdot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#888;vertical-align:middle;flex:none;margin:0 2px}.ghdot.on{background:#22c55e;box-shadow:0 0 6px #22c55e}.ghdot.off{background:#ef4444;box-shadow:0 0 6px #ef4444}
-#asrcrow button.on{background:#1d4ed8;color:#fff;border-color:#3b82f6}
-#agd{max-width:94vw;width:480px}#agd .f{padding:6px 0}
-#dpd .dpr .n{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style>
 </head>
 <body>
@@ -137,17 +127,13 @@ nav .ghdot{margin-left:6px;padding:0;font-size:0}.ghdot{display:inline-block;wid
 <p class="note">Pick Claude, ChatGPT, Gemini or any AI app. Files and prompt go together.</p>
 </details>
 </div>
-<button id="amore" class="big">Add more files ▾</button><div id="awrap" class="hidden"><select id="aapp" aria-label="App filter"></select><div class="row"><select id="asort" aria-label="Sort"><option value="az">Name A → Z</option><option value="za">Name Z → A</option><option value="new">Newest first</option><option value="old">Oldest first</option><option value="big">Largest first</option><option value="small">Smallest first</option></select><select id="atype" aria-label="File type"><option value="all">All types</option><option value="html">HTML</option><option value="code">Code (js, json, yml)</option><option value="note">Notes (md, txt)</option><option value="img">Images</option><option value="other">Other</option></select></div><div id="afiles"></div></div>
-<div class="btnrow" id="asrcrow"><button type="button" id="asrcP">📱 Phone storage</button><button type="button" id="asrcG">🐙 GitHub <span class="ghdot"></span></button></div><p class="note" id="asrcn" style="margin:2px 2px 0"></p>
-<div class="btnrow"><label class="btn">📷 Add screenshot<input id="ashot" type="file" accept="image/*" multiple hidden></label><label class="btn">📎 Add files<input id="afadd" type="file" multiple hidden></label></div>
+<button id="amore" class="big">Add more files ▾</button><div id="awrap" class="hidden"><div class="row"><select id="asort" aria-label="Sort"><option value="az">Name A → Z</option><option value="za">Name Z → A</option><option value="new">Newest first</option><option value="old">Oldest first</option><option value="big">Largest first</option><option value="small">Smallest first</option></select><select id="atype" aria-label="File type"><option value="all">All types</option><option value="html">HTML</option><option value="code">Code (js, json, yml)</option><option value="note">Notes (md, txt)</option><option value="img">Images</option><option value="other">Other</option></select></div><div id="afiles"></div></div>
 <div class="btnrow"><button id="apick" type="button">🤖 AI picks files</button><button id="askb" type="button">🧩 Skills ▾</button></div>
 <div id="apickbox" class="hidden"><textarea id="apaste" placeholder="Paste the AI answer here (the file names it chose)" style="min-height:90px"></textarea><button id="atick" type="button" class="pri">Tick the files it named</button><p class="note">The AI gets only the file names and sizes. Paste its reply and the app ticks those files for you.</p></div>
 <div id="askw" class="hidden"><div id="askl"></div><p class="note" id="askn"></p><input id="askt" type="text" placeholder="New skill name" autocomplete="off"><textarea id="aska" placeholder="One short instruction the AI must always follow." style="min-height:70px"></textarea><button id="askadd" type="button" class="pri">Add skill</button><p class="note">Ticked skills are added to every prompt from this tab. Each skill costs a few tokens, so keep only what you need.</p></div>
 <p class="note" id="asize"></p>
-<select id="acode" aria-label="Code file to send"></select>
-<button id="ahtml" class="pri">Send code + prompt</button>
+<button id="ahtml" class="pri">Send HTML + prompt</button>
 <div class="btnrow"><button id="aprompt" type="button">Prompt + files</button><button id="aponly" type="button">Prompt only</button><button id="afonly" type="button">Files only</button><button id="apre" type="button">Preview prompt</button></div>
-<button id="atxt" type="button" style="width:100%;margin-top:8px">📝 Send text only</button>
 <pre id="aout" class="hidden"></pre>
 </section>
 <section><h2>Open an AI app</h2><div id="apps" class="grid"></div>
@@ -155,20 +141,8 @@ nav .ghdot{margin-left:6px;padding:0;font-size:0}.ghdot{display:inline-block;wid
 <p class="note">Copies your prompt, then opens the AI. Links can’t attach files, so use the button above for files.</p></section>
 </div>
 <div id="t-files" class="hidden">
-<section id="dpd">
-<div class="dpw"><div class="dpt"><b>⇄ Phone ⇄ GitHub</b><button id="dpx" type="button" class="ico hidden" aria-label="Close">✕</button></div>
-<div class="dpp">
-<div class="dp" id="dpL"><div class="dph" data-hp="L"><b id="dpLt"></b><span><button type="button" class="sm" data-pall="L" aria-label="Tick all">☑</button><button type="button" class="sm" data-pref="L" aria-label="Refresh">🔄</button><button type="button" class="sm" data-pup="L" aria-label="Up">⬆</button></span></div><div class="dpl" id="dpLl"></div></div>
-<div class="dp" id="dpR"><div class="dph" data-hp="R"><div style="display:flex;align-items:center;gap:6px;min-width:0"><span class="ghdot"></span><b id="dpRt"></b></div><span><button type="button" class="sm" data-pall="R" aria-label="Tick all">☑</button><button type="button" class="sm" data-pref="R" aria-label="Refresh">🔄</button><button type="button" class="sm" data-pup="R" aria-label="Up">⬆</button><button type="button" class="sm" id="dpadd" aria-label="Add repository">＋</button></span></div><div class="dpl" id="dpRl"></div></div>
-</div>
-<div class="note" id="dpsum" style="margin:0"></div>
-<div class="btnrow"><button id="dpcg" type="button">Copy → GitHub</button><button id="dpcp" type="button">Copy → Phone</button></div>
-<div class="btnrow"><button id="dpmg" type="button">Move → GitHub</button><button id="dpmp" type="button">Move → Phone</button></div>
-<button id="dpdel" type="button" class="bad" style="width:100%">🗑 Delete ticked</button>
-<div class="note" id="dpact" style="margin:0"></div></div></section>
 <section id="ix"><h2>💡 My apps &amp; update ideas</h2><p class="note" style="margin-top:0">Tap an app icon to write your feature ideas for it.</p><div id="ixicons" class="ixr"></div><div id="ixbox" class="hidden"></div></section>
 <section><h2>Stored files</h2>
-<button id="dpopen" type="button" class="hidden">⇄ Dual view</button>
 <button id="fback" class="big hidden">‹ All apps</button><h2 id="fname"></h2><select id="fsel" class="hidden" aria-label="Folder"></select>
 <div style="display:flex;gap:8px;align-items:center"><input id="q" type="search" placeholder="Search files" style="margin-top:8px;flex:1"><button id="fsortb" type="button" class="ico" aria-label="Sort and filter" style="margin-top:8px">⇅</button></div>
 <div id="fpanel" class="hidden"><div class="row"><select id="fsort" aria-label="Sort"><option value="az">Name A → Z</option><option value="za">Name Z → A</option><option value="new">Newest first</option><option value="old">Oldest first</option><option value="big">Largest first</option><option value="small">Smallest first</option></select><select id="ftype" aria-label="File type"><option value="all">All types</option><option value="html">HTML</option><option value="code">Code (js, json, yml)</option><option value="note">Notes (md, txt)</option><option value="img">Images</option><option value="other">Other</option></select></div></div>
@@ -179,22 +153,21 @@ nav .ghdot{margin-left:6px;padding:0;font-size:0}.ghdot{display:inline-block;wid
 <div class="row"><button id="fnew">New app folder</button><button id="fnote">New note / spec</button></div>
 <div class="row" id="fact"><button id="fuse">Send this app…</button><button id="fgh">Push to GitHub</button><button id="fpub">Publish &amp; build</button><button id="fpin">☆ Pin app</button><button id="fdel" class="bad">Delete folder</button></div>
 <p class="note">Tap a file to view, share, save, rename or replace it. Same name replaces the old copy.</p></section>
-<section id="gmon" class="hidden"><div class="sech"><h2>GitHub files (live)</h2><button id="gmref" type="button" class="mini" aria-label="Refresh">🔄</button></div>
+<section id="gmon"><div class="sech"><h2>GitHub files (live)</h2><button id="gmref" type="button" class="mini" aria-label="Refresh">🔄</button></div>
 <div class="note" id="gmnote" style="margin-top:0">Your GitHub repositories, like stored apps. Tap one to see its files and whether they match your stored copy.</div>
 <div id="gmlist"></div><div id="gmview" class="hidden"><button id="gmback" class="big" type="button">‹ All repositories</button><h2 id="gmname" style="margin-top:10px"></h2><select id="gmlnk" aria-label="Linked stored app"></select><div class="note" id="gminfo"></div><div id="gmfiles"></div></div></section>
 <section id="gdiff"><div class="sech"><h2>Differences</h2><button id="gdref" type="button" class="mini" aria-label="Refresh">🔄</button></div>
 <div id="gdbody"><div class="empty">Open this tab with the token set to compare stored apps with GitHub.</div></div></section>
 </div>
 <div id="t-gh" class="hidden">
-<section><h2>GitHub <span class="ghdot"></span></h2><p class="note" id="ghline" style="margin-top:0"></p>
+<section><h2>GitHub</h2><p class="note" id="ghline" style="margin-top:0"></p>
 <button class="pri" id="rpgo" type="button">My repositories…</button>
 <button id="pubgo" type="button" style="width:100%;margin-top:8px">Publish an app &amp; build APK…</button>
 <button id="ghgo" type="button" style="width:100%;margin-top:8px">Push an app to GitHub…</button>
 <button id="ghapk" type="button" style="width:100%;margin-top:8px">Download latest APK</button>
 <div class="row"><button id="ghopen" type="button">Repo</button><button id="ghact" type="button">Actions</button><button id="ghrel" type="button">Releases</button></div>
-<button id="ghmkopen" type="button" style="width:100%;margin-top:8px">＋ Create repository ▾</button>
-<div id="ghmkbox"><input type="text" id="ghnew" placeholder="New repository name" autocomplete="off" autocapitalize="off" spellcheck="false"><label class="chk"><input type="checkbox" id="ghpriv"> Private (public is needed for in-app updates)</label><button class="pri" id="ghmk" type="button">Create repository</button></div>
-<button id="ghdelopen" type="button" class="bad" style="width:100%;margin-top:8px">🗑 Delete a repository…</button></section>
+<button id="ghmkopen" type="button" style="width:100%;margin-top:8px">Create repository…</button>
+<div id="ghmkbox" class="hidden"><input type="text" id="ghnew" placeholder="New repository name" autocomplete="off" autocapitalize="off" spellcheck="false"><label class="chk"><input type="checkbox" id="ghpriv"> Private (public is needed for in-app updates)</label><button class="pri" id="ghmk" type="button">Create repository</button></div></section>
 <section id="avsec"><div class="btnrow seg" style="margin-top:0"><button id="avtA" type="button" class="on">Available apps</button><button id="avtH" type="button">Available html</button></div>
 <div id="avpA"><p class="note" id="avanote"></p><button id="avarefresh" type="button" style="width:100%">Refresh from GitHub</button><div id="avalist"></div></div>
 <div id="avpH" class="hidden"><p class="note" id="avnote" style="margin-top:8px;white-space:pre-line;overflow-wrap:anywhere"></p>
@@ -206,7 +179,8 @@ nav .ghdot{margin-left:6px;padding:0;font-size:0}.ghdot{display:inline-block;wid
 <div id="t-set" class="hidden">
 <section><h2>Send an app to</h2><select id="sendto" aria-label="Send an app to"></select><p class="note">With an AI app chosen, files are saved to your phone and the app opens. Attach the saved file there.</p></section>
 <section><h2>Appearance</h2><select id="theme" aria-label="Theme" style="margin-top:0"><option value="auto">Automatic (phone setting)</option><option value="dark">Dark</option><option value="light">Light</option></select><div id="sw" class="sw"></div></section>
-<section id="brsec"><h2>Open web links in</h2><p class="note" style="margin-top:0">Where 🌐 links, GitHub pages and “Open in browser” go.</p><select id="brsel" aria-label="Open links in" style="margin-top:0"></select><p class="note" id="brnote"></p><button id="brtest" type="button" style="width:100%;margin-top:8px">Test link</button></section>
+<section id="brsec"><h2>Default browser</h2><p class="note" style="margin-top:0">Web links (🌐 in Activity, GitHub pages) open in this browser.</p><select id="brsel" aria-label="Browser" style="margin-top:0"></select><input type="text" id="brpkg" class="hidden" placeholder="App package, e.g. com.android.chrome" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="brtest" type="button" style="width:100%;margin-top:8px">Test link</button></section>
+<section id="apkdlSec"><h2>Default APK download</h2><p class="note" style="margin-top:0">What happens when a build finishes.</p><select id="apkdlsel" aria-label="Default APK download" style="margin-top:0"><option value="">Show Download APK button</option><option value="auto">Download here automatically</option><option value="browser">Open in browser to download</option></select></section>
 <section><h2>Auto-load folder</h2><p class="note" id="rootmsg" style="margin-top:0"></p>
 <div class="row"><button id="rootpick">Choose folder</button><button id="rootsync">Sync now</button><button id="rootoff" class="bad">Stop</button></div>
 <p class="note">Each sub-folder becomes an app. New and changed files load when you open this app. Folders chosen with Upload app folder are synced too.</p></section>
@@ -232,8 +206,7 @@ nav .ghdot{margin-left:6px;padding:0;font-size:0}.ghdot{display:inline-block;wid
 <details><summary>Show bin</summary><div id="bin"></div><button id="bempty" class="bad" style="width:100%;margin-top:8px">Empty bin</button></details></section>
 <section id="ghCard"><h2>GitHub account</h2><p class="note" style="margin-top:0">Used by the GitHub tab. The token is saved once on this phone and stays after updates.</p>
 <input type="text" id="ghrepo" placeholder="Repo: owner/name" autocomplete="off" autocapitalize="off" spellcheck="false"><input type="text" id="ghbranch" placeholder="Branch (main)" autocomplete="off" autocapitalize="off" spellcheck="false"><input type="text" id="ghprefix" placeholder="Folder inside repo (leave empty for repo root)" autocomplete="off" autocapitalize="off" spellcheck="false"><input type="password" id="ghtoken" placeholder="GitHub token" autocomplete="off" autocapitalize="off" spellcheck="false">
-<label class="chk"><input type="checkbox" id="askrepo"> Ask before creating a repository (public or private)</label><p class="note" style="margin-top:0">Off: new repositories are created public.</p>
-<details><summary>How to get a token (phone steps)</summary><p class="note">GitHub website > profile photo > Settings > Developer settings > Personal access tokens > Tokens (classic) > Generate new token (classic). Note: AI box. Expiration: No expiration. Tick <b>repo</b> and <b>workflow</b> (and <b>delete_repo</b> if you want to delete repositories). Generate, copy the token (starts with ghp_) and paste it above. It can create repos, push files and run builds for all your repositories. Repos are public, so never push secrets. Key files (.keystore, .jks, .pem, .key, .env) are skipped.</p></details></section>
+<details><summary>How to get a token (phone steps)</summary><p class="note">GitHub website > profile photo > Settings > Developer settings > Personal access tokens > Tokens (classic) > Generate new token (classic). Note: AI box. Expiration: No expiration. Tick <b>repo</b> and <b>workflow</b>. Generate, copy the token (starts with ghp_) and paste it above. It can create repos, push files and run builds for all your repositories. Repos are public, so never push secrets. Key files (.keystore, .jks, .pem, .key, .env) are skipped.</p></details></section>
 <section id="updCard"><h2>App updates</h2><p class="note" id="updVer" style="margin-top:0"></p>
 <p class="note" id="updMsg">Tap “Check for updates”. New versions download here inside the app.</p>
 <div id="updBarWrap" class="hidden"><div id="updBar"></div></div>
@@ -246,25 +219,24 @@ nav .ghdot{margin-left:6px;padding:0;font-size:0}.ghdot{display:inline-block;wid
 </div>
 </main>
 <div id="msg" class="hidden" role="status"></div>
-<nav id="nav"><button data-t="send" class="on">Send</button><button data-t="files">Files<i id="cnt" class="hidden"></i></button><button data-t="gh">GitHub <span class="ghdot"></span></button><button data-t="upd">Updates &amp; Sync</button><button data-t="set">Settings</button></nav>
+<nav id="nav"><button data-t="send" class="on">Send</button><button data-t="files">Files<i id="cnt" class="hidden"></i></button><button data-t="gh">GitHub</button><button data-t="upd">Updates &amp; Sync</button><button data-t="set">Settings</button></nav>
 <dialog id="drawer"><div id="dtop"><div class="dh"><b>Bookmarks</b><button id="dplus" aria-label="Add">＋</button></div>
 <div id="dmenu" class="hidden"><div class="note" id="dwhere"></div><button data-a="files">Upload files</button><button data-a="zip">Upload ZIP</button><button data-a="dir">Upload app folder</button><button data-a="app">New app</button><button data-a="gh">Push app to GitHub</button><button data-a="pub">Publish app &amp; build APK</button><button data-a="repos">My repositories</button></div>
 <div id="dpins"></div><div class="dsub">Handover files</div><div id="dhand"></div></div>
 <div id="dbot"><div class="dh"><b>Recent files</b></div><div id="drec"></div></div></dialog>
-<dialog id="agd"><h2>Add from GitHub <span class="ghdot"></span></h2><input id="agrepo" type="text" placeholder="Repo: owner/name" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="agload" type="button" style="width:100%;margin-top:8px">Load files</button><input id="agq" type="search" placeholder="Search files" style="margin-top:8px"><div id="agl" style="max-height:42vh;overflow:auto;margin-top:8px"></div><p class="note" id="agn"></p><button id="agadd" type="button" class="pri" style="width:100%">Add ticked files</button><button id="agclose" type="button" class="big" style="width:100%">Close</button></dialog>
 <dialog id="ghd"><h2>Push to GitHub</h2><select id="ghapp" aria-label="App"></select><select id="ghdest" aria-label="Where to put files"><option value="auto">Auto: match the repo (.yml to workflows)</option><option value="root">Main (top of repo)</option><option value="wf">.github/workflows</option><option value="cap">capacitor folder</option><option value="app">Folder named after app</option><option value="keep">Keep app sub-folders</option></select><div id="ghlist"></div><button id="ghask" type="button" style="width:100%">Ask AI to check paths</button>
 <input id="ghmsg" type="text" placeholder="Commit message" autocomplete="off"><p class="note" id="ghinfo"></p><div id="ghbar" class="hidden"><div id="ghbarin"></div></div>
 <button class="pri" id="ghpush" type="button">Push to GitHub</button>
 <details><summary>Then build the app</summary><input id="ghver" type="text" placeholder="Version e.g. 1.8.1" autocomplete="off"><input id="ghnotes" type="text" placeholder="Notes" autocomplete="off"><button class="pri big" id="ghbuild" type="button">Run Build app</button></details>
 <button id="ghclose" class="pri">Close</button></dialog>
-<dialog id="pubd"><h2>Publish &amp; build</h2><p class="note" style="margin-top:0">Creates the GitHub repo if needed, pushes the app, adds any missing Android build files, runs the build, then gives you the APK. Folders without index.html are only pushed; add your own .github/workflows/build.yml to build them. Needs the token from Settings &gt; GitHub.</p>
+<dialog id="pubd"><h2>Publish &amp; build</h2><p class="note" style="margin-top:0">Creates the GitHub repo if needed, pushes the app, adds any missing Android build files, runs the build, then gives you the APK. Needs the token from Settings &gt; GitHub.</p>
 <select id="pubapp" aria-label="App"></select><input id="pubname" type="text" placeholder="Repository name" autocomplete="off" autocapitalize="off" spellcheck="false"><input id="pubtitle" type="text" placeholder="App name on the phone" autocomplete="off"><input id="pubver" type="text" placeholder="Version e.g. 1.0.0" autocomplete="off">
 <div class="note" id="publog" style="white-space:pre-wrap;max-height:26vh;overflow:auto"></div><div class="note" id="pubstat"></div>
-<button class="pri big" id="pubrun" type="button">Create, push &amp; build</button><button class="pri good hidden" id="pubapk" type="button">Download APK</button><button id="pubact" type="button" style="width:100%;margin-top:8px">Open Actions</button><button id="pubclose" class="pri">Close</button></dialog>
+<button class="pri big" id="pubrun" type="button">Create, push &amp; build</button><button class="pri good hidden" id="pubapk" type="button">Download APK</button><button id="pubbuild" type="button" style="width:100%;margin-top:8px">Build only (no push)</button><button id="pubact" type="button" style="width:100%;margin-top:8px">Open Actions</button><button id="pubclose" class="pri">Close</button></dialog>
 <dialog id="rpd"><h2 id="rptitle">My repositories</h2>
 <div id="rplistv"><input id="rpq0" type="search" placeholder="Search repositories"><div id="rpitems"></div><button id="rpmore" class="hidden" type="button" style="width:100%;margin-top:8px">Load more</button></div>
 <div id="rpview" class="hidden"><button id="rpback" class="big" type="button">‹ All repositories</button><div class="note" id="rpinfo"></div>
-<h2 style="margin-top:12px">Run build</h2><input id="rpver" type="text" placeholder="Version e.g. 1.0.1" autocomplete="off"><input id="rpnotes" type="text" placeholder="Notes" autocomplete="off"><button class="pri big" id="rprun" type="button">Run workflow</button><div class="note" id="rpstat"></div><button class="pri good hidden" id="rpapk" type="button">Download APK</button><button id="rpweb" type="button" style="width:100%;margin-top:8px">Open on GitHub</button><button id="rpdelrepo" type="button" class="bad" style="width:100%;margin-top:8px">🗑 Delete this repository…</button>
+<h2 style="margin-top:12px">Run build</h2><input id="rpver" type="text" placeholder="Version e.g. 1.0.1" autocomplete="off"><input id="rpnotes" type="text" placeholder="Notes" autocomplete="off"><button class="pri big" id="rprun" type="button">Run workflow</button><div class="note" id="rpstat"></div><button class="pri good hidden" id="rpapk" type="button">Download APK</button><button id="rpweb" type="button" style="width:100%;margin-top:8px">Open on GitHub</button>
 <h2 style="margin-top:14px">Files</h2><div class="note" id="rpnote"></div><input id="rpmsg" type="text" placeholder="Commit message (optional)" autocomplete="off"><input id="rpfq" type="search" placeholder="Search files">
 <div class="row"><button id="rpadd" type="button">＋ Add / replace files</button><button id="rpreload" type="button">Reload</button></div>
 <div id="rpput" class="hidden"><div class="note" id="rpputt" style="margin-top:0"></div><select id="rpapp" aria-label="Stored app"></select><div id="rpsrcs"></div>
@@ -291,16 +263,6 @@ nav .ghdot{margin-left:6px;padding:0;font-size:0}.ghdot{display:inline-block;wid
 <div class="row" style="margin:0"><button id="avsave" type="button">Save on phone</button><button id="avpush" class="pri" type="button">Save to GitHub</button></div></div>
 <div id="avopt" class="hidden"><input type="text" id="avname" aria-label="Name in this list" autocomplete="off"><button id="avren" type="button" style="width:100%;margin-top:8px">Rename here (GitHub unchanged)</button><button id="avrevert" type="button" style="width:100%;margin-top:8px">Discard phone edits</button></div>
 </div></dialog>
-<dialog id="rdd"><h2>Delete repository</h2><p class="note" style="margin-top:0">This deletes the whole repository on GitHub: all files, releases and history. It cannot be undone. Your token needs the delete_repo permission.</p>
-<select id="rdsel" aria-label="Repository"></select><input id="rdname" type="text" placeholder="Type the repository name to confirm" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button id="rdgo" type="button" class="bad big">Delete forever</button><button id="rdx" type="button" class="pri">Cancel</button></dialog>
-<dialog id="ged" style="width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0;padding:8px">
-<div style="display:flex;flex-direction:column;height:100%;gap:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b id="gedt" style="overflow-wrap:anywhere"></b><button id="gedx" type="button" class="ico" aria-label="Close">✕</button></div>
-<textarea id="gedtext" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" style="flex:1;min-height:0;resize:none;font-family:monospace;font-size:13px"></textarea>
-<input id="gedmsg" type="text" placeholder="Commit message (optional)" autocomplete="off" style="margin-top:0">
-<button id="gedsave" type="button" class="pri" style="margin-top:0">Save to GitHub</button></div></dialog>
-<dialog id="dpcd"><h2>New repositories</h2><p class="note" id="dpcdn" style="margin-top:0"></p><label class="chk"><input type="radio" name="dpcv" value="public" checked> Public</label><label class="chk"><input type="radio" name="dpcv" value="private"> Private (in-app updates need public)</label><button id="dpcdgo" type="button" class="pri">Create and upload</button><button id="dpcdx" type="button" style="width:100%;margin-top:8px">Cancel</button></dialog>
-<dialog id="dpad"><h2>Add repository</h2><p class="note" style="margin-top:0">Type owner/name to add one that already exists, or a new name to create it.</p><input id="dpadn" type="text" placeholder="owner/name or new name" autocomplete="off" autocapitalize="off" spellcheck="false"><label class="chk"><input type="checkbox" id="dpadp"> Private (only when creating)</label><button id="dpadgo" type="button" class="pri">Add / create</button><button id="dpadx" type="button" style="width:100%;margin-top:8px">Cancel</button></dialog>
 <dialog id="viewer">
 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><h2 id="vt" style="overflow-wrap:anywhere;margin:0"></h2><button id="vpen" class="ico" type="button" aria-label="Edit text">✏️</button></div><div class="note" id="vm" style="margin-top:0"></div><div id="vbody"></div>
 <div class="row"><button id="vcopy" type="button" aria-label="Copy text" title="Copy text">📋</button><button id="vsave" type="button" aria-label="Save" title="Save">💾</button><button id="vshare" type="button" aria-label="Share" title="Share">📤</button></div>
@@ -461,12 +423,9 @@ function edUse(t){var app=$('asel').value;if(app)setHand(app,t?'p:'+t:'');render
 $('pclose').onclick=function(){$('adv').classList.add('hidden')};
 var APPS=[{id:'claude',n:'Claude',p:'com.anthropic.claude',w:'https://claude.ai/new',q:'?q='},{id:'chatgpt',n:'ChatGPT',p:'com.openai.chatgpt',w:'https://chatgpt.com/',q:'?q='},{id:'gemini',n:'Gemini',p:'com.google.android.apps.bard',w:'https://gemini.google.com/app'},{id:'copilot',n:'Copilot',p:'com.microsoft.copilot',w:'https://copilot.microsoft.com/'},{id:'perplexity',n:'Perplexity',p:'ai.perplexity.app.android',w:'https://www.perplexity.ai/',q:'?q='},{id:'grok',n:'Grok',p:'ai.x.grok',w:'https://grok.com/',q:'?q='},{id:'deepseek',n:'DeepSeek',p:'com.deepseek.chat',w:'https://chat.deepseek.com/'},{id:'mistral',n:'Le Chat',p:'ai.mistral.chat',w:'https://chat.mistral.ai/chat',q:'?q='}];
 function buildApps(){var pref=LS.get('aibox_app','');$('apps').innerHTML=APPS.slice().sort(function(a,b){return (b.id===pref)-(a.id===pref)}).map(function(a){return '<button data-a="'+a.id+'"'+(a.id===pref?' class="on"':'')+'><span class="dot">'+a.n.charAt(0)+'</span><span>'+a.n+'</span></button>'}).join('')}
-var BROWSERS=[['','In-app tab (Chrome tab inside this app)'],['ext','Phone default browser (full Chrome, Firefox…)']];
-function nat(n){var C=window.Capacitor;if(!C)return null;var p=C.Plugins&&C.Plugins[n];if(!p&&C.registerPlugin){try{p=C.registerPlugin(n)}catch(e){}}return p||null}
-function brMode(){var v=LS.get('aibox_browser','');return v===''?'':'ext'}
-function openWeb(url){url=String(url||'');if(!/^https?:\/\//i.test(url))return link(url);
-  if(brMode()==='ext'&&NATIVE){var L=nat('AppLauncher');if(L&&L.openUrl){L.openUrl({url:url}).then(function(r){if(r&&r.completed===false)link(url)},function(){link(url)});return}}
-  link(url)}
+var BROWSERS=[['','Default (phone setting)'],['com.android.chrome','Chrome'],['org.mozilla.firefox','Firefox'],['com.brave.browser','Brave'],['com.microsoft.emmx','Edge'],['com.opera.browser','Opera'],['com.sec.android.app.sbrowser','Samsung Internet'],['com.duckduckgo.mobile.android','DuckDuckGo'],['*','Other (type the app package)']];
+function brPkg(){var b=LS.get('aibox_browser','');return b==='*'?LS.get('aibox_browserpkg','').trim():b}
+function openWeb(url){var pk=brPkg();if(pk&&/Android/i.test(navigator.userAgent)&&/^https?:\/\//i.test(url)){try{var u=new URL(url);link('intent://'+u.host+u.pathname+u.search+u.hash+'#Intent;scheme='+u.protocol.replace(':','')+';package='+pk+';S.browser_fallback_url='+encodeURIComponent(url)+';end');return}catch(e){}}link(url)}
 function link(h){var l=document.createElement('a');l.href=h;l.target='_blank';l.rel='noopener noreferrer';document.body.appendChild(l);l.click();l.remove()}
 function openAI(a,p,msg){var web=LS.get('aibox_mode','app')==='web',wurl=a.w+(a.q&&p.length<4000?a.q+encodeURIComponent(p):'');
   copy(p);say(msg||'Prompt copied. Opening '+a.n+'…');
@@ -488,13 +447,13 @@ function repoFiles(){if(!$('bgh').checked)return Promise.resolve([]);if(!GH.toke
   var list=folders().map(linkOf).concat([ghRepo()],$('bghr').value.split(',')).map(function(x){return String(x||'').trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/+$/,'')}).filter(function(x,i,a){return x&&a.indexOf(x)===i}),out=[];
   return list.reduce(function(c,full){return c.then(function(){say('Reading '+full+'…');return ghx('GET','/repos/'+full).then(function(i){return ghx('GET','/repos/'+full+'/git/trees/'+encodeURIComponent(i.default_branch)+'?recursive=1')}).then(function(t){
     return t.tree.filter(function(x){return x.type==='blob'&&x.size<5e6&&!/\.(keystore|jks|pem|key|apk)$/i.test(x.path)}).slice(0,200).reduce(function(c2,x){return c2.then(function(){return ghGetBlob(full,x.sha)}).then(function(b){var bl=new Blob([b],{type:mime(x.path)});return b64(bl).then(function(d){out.push({name:'GitHub - '+full.replace('/','_')+'/'+x.path,type:bl.type,added:Date.now(),data:d})})})},Promise.resolve())})})},Promise.resolve()).then(function(){return out})}
-function backup(){return dbAll().then(function(l){return Promise.all(l.map(function(f){return b64(f.blob).then(function(d){return{name:f.name,type:f.type,added:f.added,data:d}})}))}).then(function(fs){return repoFiles().then(function(g){return fs.concat(g)})}).then(function(fs){return new Blob([JSON.stringify({app:'aibox',v:1,date:new Date().toISOString(),prompts:presets,skills:skCustom(),skillson:skOn(),inc:incData(),ideas:jget("aibox_ideas")||{},dprepos:jget("aibox_dprepos")||[],sel:sel,prefs:{syncmain:SM(),syncauto:LS.get('aibox_syncauto','1'),lastshare:LS.get('aibox_lastshare',''),lastfold:LS.get('aibox_lastfold','')},files:fs})],{type:'application/json'})})}
+function backup(){return dbAll().then(function(l){return Promise.all(l.map(function(f){return b64(f.blob).then(function(d){return{name:f.name,type:f.type,added:f.added,data:d}})}))}).then(function(fs){return repoFiles().then(function(g){return fs.concat(g)})}).then(function(fs){return new Blob([JSON.stringify({app:'aibox',v:1,date:new Date().toISOString(),prompts:presets,skills:skCustom(),skillson:skOn(),inc:incData(),ideas:jget("aibox_ideas")||{},sel:sel,prefs:{syncmain:SM(),syncauto:LS.get('aibox_syncauto','1'),lastshare:LS.get('aibox_lastshare',''),lastfold:LS.get('aibox_lastfold','')},files:fs})],{type:'application/json'})})}
 function bname(){return 'ai-box-backup-'+new Date().toISOString().slice(0,10)+'.json'}
 $('bexp').onclick=function(){backup().then(function(b){dl(b,bname());say('Backup ready ('+kb(b.size)+').')}).catch(function(e){say('Export failed: '+(e&&e.message||e),true)})};
 $('bshare').onclick=function(){backup().then(function(b){var f=new File([b],bname(),{type:'application/json'});if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[f]})))return navigator.share({files:[f],title:'AI Handover Box backup'});dl(b,bname())}).catch(function(e){if(e&&e.name!=='AbortError')say('Share failed.',true)})};
 $('bimp').addEventListener('change',function(){var f=this.files&&this.files[0],me=this;if(!f)return;
   f.text().then(function(t){var o=JSON.parse(t);if(!o||o.app!=='aibox'||!Array.isArray(o.files))throw new Error('This is not an AI Handover Box backup.');
-    (o.prompts||[]).forEach(function(p){var i=presets.findIndex(function(x){return x.title===p.title});if(i<0)presets.push(p);else presets[i]=p});savePresets();renderPresets(0);if(o.prefs){if(o.prefs.syncmain)LS.set('aibox_syncmain',o.prefs.syncmain);if(o.prefs.syncauto)LS.set('aibox_syncauto',o.prefs.syncauto);if(o.prefs.lastshare)LS.set('aibox_lastshare',o.prefs.lastshare);if(o.prefs.lastfold)LS.set('aibox_lastfold',o.prefs.lastfold);fsInit()}if(o.inc){LS.set('aibox_incl',JSON.stringify(o.inc));incDraw()}if(o.ideas){var cur=jget('aibox_ideas')||{};Object.keys(o.ideas).forEach(function(k){var a=cur[k]||[],ids={};a.forEach(function(x){ids[x.id]=1});(o.ideas[k]||[]).forEach(function(x){if(!ids[x.id])a.push(x)});cur[k]=a});LS.set('aibox_ideas',JSON.stringify(cur))}if(o.dprepos){var dq=jget('aibox_dprepos')||[];o.dprepos.forEach(function(k){if(dq.indexOf(k)<0)dq.push(k)});LS.set('aibox_dprepos',JSON.stringify(dq))}if(o.skills){var cs=skCustom();o.skills.forEach(function(k){if(!cs.some(function(c){return c.id===k.id}))cs.push(k)});LS.set('aibox_skills',JSON.stringify(cs));if(o.skillson)LS.set('aibox_skillson',JSON.stringify(o.skillson));skRender()}
+    (o.prompts||[]).forEach(function(p){var i=presets.findIndex(function(x){return x.title===p.title});if(i<0)presets.push(p);else presets[i]=p});savePresets();renderPresets(0);if(o.prefs){if(o.prefs.syncmain)LS.set('aibox_syncmain',o.prefs.syncmain);if(o.prefs.syncauto)LS.set('aibox_syncauto',o.prefs.syncauto);if(o.prefs.lastshare)LS.set('aibox_lastshare',o.prefs.lastshare);if(o.prefs.lastfold)LS.set('aibox_lastfold',o.prefs.lastfold);fsInit()}if(o.inc){LS.set('aibox_incl',JSON.stringify(o.inc));incDraw()}if(o.ideas){var cur=jget('aibox_ideas')||{};Object.keys(o.ideas).forEach(function(k){var a=cur[k]||[],ids={};a.forEach(function(x){ids[x.id]=1});(o.ideas[k]||[]).forEach(function(x){if(!ids[x.id])a.push(x)});cur[k]=a});LS.set('aibox_ideas',JSON.stringify(cur))}if(o.skills){var cs=skCustom();o.skills.forEach(function(k){if(!cs.some(function(c){return c.id===k.id}))cs.push(k)});LS.set('aibox_skills',JSON.stringify(cs));if(o.skillson)LS.set('aibox_skillson',JSON.stringify(o.skillson));skRender()}
     return Promise.all(o.files.map(function(x){var s=atob(x.data),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);var b=new Blob([u],{type:x.type||''});return dbPut({name:x.name,type:x.type,size:b.size,added:x.added||Date.now(),blob:b})})).then(function(){saveSel();return renderFiles()}).then(function(){say('Imported '+o.files.length+' file(s) and '+(o.prompts||[]).length+' prompt(s).')})})
   .catch(function(e){say('Import failed: '+(e&&e.message||e),true)}).then(function(){me.value=''})});
 /* token-saving prompts, added once */
@@ -527,21 +486,19 @@ map:['Make an app map','Write APP-MAP.md under 80 lines: purpose, screens, featu
 hand:['Write a handover prompt','Write APP-HANDOVER-PROMPT.md so a new AI chat can continue this app: purpose, my rules, files, features, data formats to keep, update steps. Change no code.'],
 way:['Change the build method','Keep every feature and all saved data exactly as they are. Move the app to the build method and device chosen below. Change only what the new method needs, and name each file you add or remove. In-app updates must keep working: if the new method is not Capacitor, rebuild the Settings update card (same ids, same behaviour) with that method’s own code and say what replaces capacitor-bridge.js. Keep the same signing key.']};
 $('atask').innerHTML=opts(Object.keys(TASKS).map(function(k){return[k,'Task: '+TASKS[k][0]]}),'add');
-var picked={},shown='',AF='';
+var picked={},shown='';
 function hands(){try{return JSON.parse(LS.get('aibox_hand','{}'))||{}}catch(e){return{}}}
 function setHand(app,n){var h=hands();h[app]=n;LS.set('aibox_hand',JSON.stringify(h))}
 function appFiles(){var a=$('asel').value;return a?FL.filter(function(f){return dirOf(f.name)===a&&!/\.(keystore|jks|pem|key)$/i.test(f.name)}):[]}
-function chosen(html){var fs=appFiles(),h=$('ahand').value,code=[];if(html){var cv=$('acode').value;if(cv==='*')code=fs.filter(function(f){return KIND.html.test(f.name)||KIND.code.test(f.name)});else if(cv)code=fs.filter(function(f){return f.name===cv});if(!code.length){code=fs.filter(function(f){return leaf(f.name).toLowerCase()==='index.html'});if(!code.length)code=fs.filter(function(f){return /\.html?$/i.test(f.name)})}}
-  return{code:code,all:fs.filter(function(f){return f.name===h||picked[f.name]||code.indexOf(f)>-1}).concat(FL.filter(function(f){return picked[f.name]&&fs.indexOf(f)<0&&!/\.(keystore|jks|pem|key)$/i.test(f.name)}))}}
+function chosen(html){var fs=appFiles(),h=$('ahand').value,code=[];if(html){code=fs.filter(function(f){return leaf(f.name).toLowerCase()==='index.html'});if(!code.length)code=fs.filter(function(f){return /\.html?$/i.test(f.name)})}
+  return{code:code,all:fs.filter(function(f){return f.name===h||picked[f.name]||code.indexOf(f)>-1})}}
 function renderApp(){var app=$('asel').value;if(app!==shown){picked={};shown=app;hidePre()}
   var all=appFiles(),fs=all,docs=fs.filter(function(f){return /\.(md|txt)$/i.test(f.name)}),h=hands()[app];if(h===undefined){var d=docs.filter(function(f){return /handover/i.test(f.name)})[0];h=d?d.name:''}
   aibCheck(app);
-  $('aapp').innerHTML=opts([].concat(app?[]:[['','Choose an app…']],[['*','🗂 All apps']],folders().map(function(d){return[d,'📁 '+d]})),AF==='*'?'*':app);
   $('ahand').innerHTML=opts([['','Prompt: automatic only']].concat(docs.map(function(f){return[f.name,'File: '+base(f.name)]}),presets.map(function(p){return['p:'+p.title,'Saved: '+p.title]})),h);
-  var cf=all.filter(function(f){return KIND.html.test(f.name)||KIND.code.test(f.name)});$('acode').innerHTML=opts([['','Code file: auto (main page)'],['*','Code file: all ('+cf.length+')']].concat(cf.map(function(f){return[f.name,'Code file: '+base(f.name)+' · '+kb(f.size)]})),$('acode').value);
-  $('afiles').innerHTML=srt((AF==='*'?FL.filter(function(f){return dirOf(f.name)&&!/\.(keystore|jks|pem|key)$/i.test(f.name)}):fs).filter(function(f){return ofType(f,$('atype').value)}),$('asort').value).map(function(f){return '<div class="f"><label style="flex:1;min-width:0;display:flex;gap:10px;align-items:center"><input type="checkbox" data-p="'+esc(f.name)+'"'+(picked[f.name]?' checked':'')+'><span class="n"><b>'+esc(AF==='*'?f.name:base(f.name))+'</b><small>'+kb(f.size)+'</small></span></label>'+(isText(f)?'<button type="button" data-ed="'+esc(f.name)+'" aria-label="Edit" style="padding:4px 9px">✏️</button>':'')+'<button type="button" class="bad" data-rm="'+esc(f.name)+'" aria-label="Delete" style="padding:4px 9px">🗑</button></div>'}).join('')||'<div class="empty">No files.</div>';size()}
-function size(){var n=chosen(true).all.reduce(function(t,f){return t+(/\.(png|jpe?g|webp|zip|apk)$/i.test(f.name)?0:f.size)},0);$('asize').textContent=$('asel').value?'Code + prompt sends about '+Math.round(n/4000)+'k tokens of text if the AI reads it all.':''}
-$('asel').onchange=function(){AF='';renderApp()};$('aapp').onchange=function(){var v=this.value;if(v==='*'){AF='*';return renderApp()}AF='';if(v)$('asel').value=v;renderApp()};$('asort').onchange=$('atype').onchange=renderApp;
+  $('afiles').innerHTML=srt(fs.filter(function(f){return ofType(f,$('atype').value)}),$('asort').value).map(function(f){return '<div class="f"><label style="flex:1;min-width:0;display:flex;gap:10px;align-items:center"><input type="checkbox" data-p="'+esc(f.name)+'"'+(picked[f.name]?' checked':'')+'><span class="n"><b>'+esc(base(f.name))+'</b><small>'+kb(f.size)+'</small></span></label>'+(isText(f)?'<button type="button" data-ed="'+esc(f.name)+'" aria-label="Edit" style="padding:4px 9px">✏️</button>':'')+'<button type="button" class="bad" data-rm="'+esc(f.name)+'" aria-label="Delete" style="padding:4px 9px">🗑</button></div>'}).join('')||'<div class="empty">No files.</div>';size()}
+function size(){var n=chosen(true).all.reduce(function(t,f){return t+(/\.(png|jpe?g|webp|zip|apk)$/i.test(f.name)?0:f.size)},0);$('asize').textContent=$('asel').value?'HTML + prompt sends about '+Math.round(n/4000)+'k tokens of text if the AI reads it all.':''}
+$('asel').onchange=renderApp;$('asort').onchange=$('atype').onchange=renderApp;
 $('amore').onclick=function(){this.textContent=$('awrap').classList.toggle('hidden')?'Add more files ▾':'Add more files ▴'};
 $('aself').onclick=function(){$('anew').onclick()};
 $('ahand').onchange=function(){setHand($('asel').value,this.value);size();if(!$('adv').classList.contains('hidden'))edLoad()};
@@ -577,12 +534,12 @@ function selfText(x){var keys=(x.match(/aibox_[a-z0-9_]+/gi)||[]).filter(functio
   '','### Update steps to give me','Share index.html into AI box > GitHub > My repositories > AI box repo > replace index.html > Run workflow (higher version) > Settings > App updates.',
   '','### Saved keys in use',keys.join(' ')].join('\n')}
 var OUT='\n\n## Output rules\n- Work only from the attached files. If one you need is missing, name it and stop. Never guess ids, functions or line numbers.\n- Say in one line what you will change, then do it.\n- Never write "rest unchanged" or "..." in code. Never cut a file off.\n- Never rename or remove ids, functions, saved keys or script tags.\n- Every new id must exist once in the HTML and be used in the JS. Every function you call must exist.\n- If you cannot give a download, give patches only: FILE, FIND (exact, once in the file), REPLACE WITH. Never paste a whole file in chat.\n- If you cannot run a syntax check, say "Not run" and check brackets, quotes and backticks by hand.\n- End with: the new version number (higher), short GitHub update steps, and a 3-line test list (tap this, see that).';
-function howTo(app,fs,req){var k=TASKS[$('atask').value],h=$('ahand').value;var t='# How to read this app: '+app+'\nMade: '+new Date().toLocaleString()+'\n\n## Task: '+k[0]+'\n'+k[1]+(/^(apk|way)$/.test($('atask').value)?buildText('a'):'')+'\nRequest: '+(req||'(I will tell you next)')+'\n\n## Save tokens\n1. Read this file'+(h&&h.slice(0,2)!=='p:'?' and '+leaf(h):'')+' first.\n2. Never read or print a whole code file. Use the map, then grep -n and sed -n A,Bp to open only the needed lines.\n3. No unrelated review or explanation.\n4. Keep saved user data working.\n5. Return changed files as downloads, not code in chat.\n6. Edit with small find-and-replace patches. Do not re-read a file after editing; run the syntax check only.'+OUT+incText()+skillsText()+'\n\n## Files attached\n'+fs.map(function(f){return '- '+base(f.name)+' ('+kb(f.size)+')'}).join('\n');
+function howTo(app,fs,req){var k=TASKS[$('atask').value],h=$('ahand').value;var t='# How to read this app: '+app+'\nMade: '+new Date().toLocaleString()+'\n\n## Task: '+k[0]+'\n'+k[1]+(/^(apk|way)$/.test($('atask').value)?buildText('a'):'')+'\nRequest: '+(req||'(I will tell you next)')+'\n\n## Save tokens\n1. Read this file'+(h&&h.slice(0,2)!=='p:'?' and '+leaf(h):'')+' first.\n2. Do not read or print whole code files. Search the names in the map and open only those lines.\n3. No unrelated review or explanation.\n4. Keep saved user data working.\n5. Return changed files as downloads, not code in chat.'+OUT+incText()+skillsText()+'\n\n## Files attached\n'+fs.map(function(f){return '- '+base(f.name)+' ('+kb(f.size)+')'}).join('\n');
   var own='';
   return Promise.all(fs.filter(function(f){return /\.html?$/i.test(f.name)}).sort(function(a,b){return b.size-a.size}).filter(function(f,i,a){return a.map(function(g){return leaf(g.name)}).indexOf(leaf(f.name))===i}).map(function(f){return f.blob.text().then(function(x){var map=[],me=isAib(x);if(me)own=selfText(x);x.split('\n').forEach(function(l,i){if(l.length>2000){map.push((i+1)+': LONG DATA LINE ('+kb(l.length)+'), never print or read it');return}var hit=[],m,re=/function\s+([\w$]+)|<(?:section|div|dialog)[^>]*\sid="([^"]+)"|<h2[^>]*>([^<]+)</g;while((m=re.exec(l)))hit.push(m[1]?m[1]+'()':m[2]?'#'+m[2]:'"'+m[3]+'"');if(hit.length)map.push((i+1)+': '+hit.join(' '))});return '\n\n## Map of '+base(f.name)+' (line: names)\n'+(me?map:map.slice(0,250)).join('\n')})})).then(function(maps){var sp=presets.filter(function(p){return 'p:'+p.title===h})[0];return t+(sp?'\n\n## Extra instructions\n'+sp.text.replace(/\{request\}/g,req):'')+own+maps.join('')+'\n'})}
 function newText(){return '# Build a new app\nMade: '+new Date().toLocaleString()+'\n\n## What I want\n'+($('areq').value.trim()||'(Ask me what the app should do before building.)')+'\n\n## Rules\nCreate it from scratch using the build method below. Work offline and keep saved data in the app. Return files as downloads with short steps.'+OUT+incText()+skillsText()+buildText('a')}
 function sendApp(withHtml){if(needBuild())return;if($('atask').value==='new'){var t=newText(),to=APPS.filter(function(x){return x.id===$('sendto').value})[0];if(to)return openAI(to,t);copy(t);if(navigator.share)return navigator.share({text:t}).catch(function(){});return say('Prompt copied. Paste it into any AI app.')}var app=$('asel').value;if(!app)return say('Choose an app first. Add one in the Files tab.',true);
-  var c=chosen(withHtml),req=$('areq').value.trim();if(withHtml&&!c.code.length)return say('This app has no code file yet.',true);
+  var c=chosen(withHtml),req=$('areq').value.trim();if(withHtml&&!c.code.length)return say('This app has no HTML file yet.',true);
   howTo(app,c.all,req).then(function(md){var to=APPS.filter(function(x){return x.id===$('sendto').value})[0];
   if(to){var ask='Request: '+(req||'wait for my next message.');
     if(!c.all.length){openAI(to,md+'\n\n'+ask);return}
@@ -732,10 +689,8 @@ function tplFiles(o){return[['.github/workflows/build.yml',TPL_BUILD],['package.
   ['capacitor.config.json',JSON.stringify({appId:o.id,appName:o.title,webDir:'www',backgroundColor:'#0f1417',server:{androidScheme:'https'},plugins:{CapacitorUpdater:{autoUpdate:false},StatusBar:{style:'DARK',backgroundColor:'#0f1417',overlaysWebView:false}}},null,2)],
   ['app-config.js','// The workflow overwrites version and updateUrl at build time.\nwindow.APP_CONFIG = {\n  version: "1.0.0",\n  updateUrl: "https://github.com/'+o.repo+'/releases/latest/download/version.json"\n};\n']]}
 function pubVers(){try{return JSON.parse(LS.get('aibox_pubv','{}'))||{}}catch(e){return{}}}
-function vcmp(a,b){var x=String(a).replace(/^v/,'').split('.').map(Number),y=String(b).replace(/^v/,'').split('.').map(Number);for(var i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)-(y[i]||0)}return 0}
-function pubLatest(n){var v='';RL.list.forEach(function(r){if(r.full.split('/')[1].toLowerCase()===String(n).toLowerCase()&&/^v?\d+\.\d+\.\d+$/.test(r.tag)&&(!v||vcmp(r.tag,v)>0))v=r.tag.replace(/^v/,'')});return v}
-function pubVerFor(n){var v=pubVers()[n]||'',l=pubLatest(n);if(l&&(!v||vcmp(l,v)>0))v=l;if(!v)return'1.0.0';var a=v.split('.');a[2]=(+a[2]||0)+1;return a.join('.')}
-function openPub(){dbAll().then(function(l){FL=l;$('pubapp').innerHTML=opts([['','Choose an app…']].concat(folders().map(function(d){return[d,'📁 '+d]})),cur_dir());pubFill();if(!$('pubd').open)$('pubd').showModal();if(GH.token&&!RL.at)relScan(true).then(function(){if($('pubd').open)pubFill()},function(){})})}
+function pubVerFor(n){var v=pubVers()[n];if(!v)return'1.0.0';var a=v.split('.');a[2]=(+a[2]||0)+1;return a.join('.')}
+function openPub(){dbAll().then(function(l){FL=l;$('pubapp').innerHTML=opts([['','Choose an app…']].concat(folders().map(function(d){return[d,'📁 '+d]})),cur_dir());pubFill();if(!$('pubd').open)$('pubd').showModal()})}
 function pubFill(){var a=$('pubapp').value;if(!a)return;$('pubname').value=slug(a);$('pubtitle').value=a;$('pubver').value=pubVerFor($('pubname').value)}
 $('pubapp').onchange=pubFill;$('pubname').onchange=function(){$('pubver').value=pubVerFor(slug(this.value))};
 $('pubgo').onclick=openPub;$('fpub').onclick=openPub;$('pubclose').onclick=function(){$('pubd').close()};
@@ -766,11 +721,11 @@ function pubWatch(repo,prev){var n=0;function poll(){return ghx('GET','/repos/'+
   if(r.conclusion!=='success')throw new Error('Build failed. Tap Open Actions and open the red step, or send me a screenshot.');return r})}
   return poll()}
 function pubRun(){var btn=$('pubrun'),app=$('pubapp').value,name=slug($('pubname').value),title=$('pubtitle').value.trim()||app,ver=$('pubver').value.trim();
-  if(!GH.token)return say('Paste the token in Settings > GitHub first.',true);if(!app)return say('Choose an app.',true);if(!/^\d+\.\d+\.\d+$/.test(ver))return say('Version must look like 1.0.0',true);var _lt=pubLatest(name);if(_lt&&vcmp(ver,_lt)<=0)return say('Version must be higher than the latest release '+_lt+'.',true);
+  if(!GH.token)return say('Paste the token in Settings > GitHub first.',true);if(!app)return say('Choose an app.',true);if(!/^\d+\.\d+\.\d+$/.test(ver))return say('Version must look like 1.0.0',true);
   var files=FL.filter(function(f){return dirOf(f.name)===app&&!KEYF.test(f.name)&&!/(^|\/)\.git\//.test(base(f.name))});
-  if(!files.length)return say('This app has no files.',true);var hasIdx=files.some(function(f){return base(f.name)==='index.html'});
+  if(!files.some(function(f){return base(f.name)==='index.html'}))return say('The app needs an index.html at its top level.',true);
   btn.disabled=true;$('publog').textContent='';$('pubstat').textContent='';$('pubapk').classList.add('hidden');PUBAPK='';
-  var login,repo,br,head,treeOld,paths={},entries=[],prev=0;function noBuild(){var y='.github/workflows/build.yml';return !hasIdx&&!paths[y]&&!entries.some(function(e){return e.path===y})}plog('Checking your GitHub account…');
+  var login,repo,br,head,treeOld,paths={},entries=[],prev=0;plog('Checking your GitHub account…');
   ghx('GET','/user').then(function(u){login=u.login;repo=login+'/'+name;return ghx('GET','/repos/'+repo).then(function(r){plog('Using existing repo '+repo+'.');return r},function(e){if(e.status!==404)throw e;plog('Creating repo '+repo+'…');return ghx('POST','/user/repos',{name:name,private:false,auto_init:true})})})
   .then(function(r){br=r.default_branch||'main';GH.repo=repo;GH.branch=br;LS.set('aibox_gh',JSON.stringify(GH));$('ghrepo').value=repo;$('ghbranch').value=br;setLink(app,repo);
     function tryRef(k){return ghx('GET','/repos/'+repo+'/git/ref/heads/'+encodeURIComponent(br)).catch(function(e){if(k<=0)throw e;return wait(1500).then(function(){return tryRef(k-1)})})}return tryRef(6)})
@@ -778,19 +733,32 @@ function pubRun(){var btn=$('pubrun'),app=$('pubapp').value,name=slug($('pubname
   .then(function(c){treeOld=c.tree.sha;return ghx('GET','/repos/'+repo+'/git/trees/'+treeOld+'?recursive=1')})
   .then(function(t){(t.tree||[]).forEach(function(x){paths[x.path]=x.sha||1});
     return Promise.all(files.map(function(f){var p=base(f.name);if(p!=='index.html')return{path:p,blob:f.blob};return f.blob.text().then(function(tx){if(tx.indexOf('capacitor-bridge.js')<0)tx=tx.replace(/<head[^>]*>/i,function(m){return m+'\n<script src="app-config.js"><\/script>\n<script src="capacitor-bridge.js"><\/script>'});return{path:p,blob:new Blob([tx],{type:'text/html'})}})}))})
-  .then(function(es){entries=es;if(!hasIdx)return[];var have={};es.forEach(function(e){have[e.path]=1});
+  .then(function(es){entries=es;var have={};es.forEach(function(e){have[e.path]=1});
     var o={slug:name,title:title,repo:repo,id:'com.app.'+(/^[a-z]/.test(name.toLowerCase().replace(/[^a-z0-9]/g,''))?'':'a')+(name.toLowerCase().replace(/[^a-z0-9]/g,'')||'app')};
     var add=tplFiles(o).filter(function(t){return !have[t[0]]&&!paths[t[0]]}).map(function(t){return{path:t[0],blob:new Blob([t[1]],{type:'text/plain'})}});
     return Promise.all([(!have['capacitor-bridge.js']&&!paths['capacitor-bridge.js'])?fetch('capacitor-bridge.js').then(function(r){return r.blob()}).then(function(b){add.push({path:'capacitor-bridge.js',blob:b})}):0,(!have['icon.png']&&!paths['icon.png'])?pubIcon(title).then(function(b){add.push({path:'icon.png',blob:b})}):0]).then(function(){return add})})
   .then(function(add){var y='.github/workflows/build.yml';if(!paths[y]||entries.some(function(e){return e.path===y}))return add;
     return ghGetBlob(repo,paths[y]).then(function(b){return b.text()}).then(function(tx){if(tx.indexOf('REPO: ')>-1&&tx.indexOf('Tank-Sounding-Calculator.apk')>-1)add.push({path:y,blob:new Blob([tx.split('Tank-Sounding-Calculator.apk').join('"${REPO#*/}.apk"')],{type:'text/plain'})});return add})})
   .then(function(add){plog('Pushing '+entries.length+' app file(s)'+(add.length?' and '+add.length+' build file(s)':'')+'…');return pubCommit(repo,br,head,treeOld,entries.concat(add),'Publish from app')})
-  .then(function(ch){plog(ch?'Pushed.':'Nothing changed in the files.');if(noBuild())return;return ghx('GET','/repos/'+repo+'/actions/runs?event=workflow_dispatch&per_page=1').then(function(j){prev=((j.workflow_runs||[])[0]||{}).id||0},function(){prev=0})})
-  .then(function(){if(noBuild())return;plog('Starting the build for '+ver+'…');function disp(k){return ghx('POST','/repos/'+repo+'/actions/workflows/build.yml/dispatches',{ref:br,inputs:{version:ver,notes:'Published from AI box'}}).catch(function(e){if(k<=0||(e.status!==404&&e.status!==422))throw e;$('pubstat').textContent='Waiting for GitHub to see the workflow…';return wait(4000).then(function(){return disp(k-1)})})}return disp(8)})
-  .then(function(){if(noBuild())return;var v=pubVers();v[name]=ver;LS.set('aibox_pubv',JSON.stringify(v));return pubWatch(repo,prev)})
-  .then(function(){if(noBuild())return null;return ghx('GET','/repos/'+repo+'/releases/latest')})
-  .then(function(j){if(!j){$('pubstat').textContent='';plog('Done. Files are on GitHub. No index.html and no .github/workflows/build.yml here, so no build was started. Add your own build.yml to build.');say('Pushed to GitHub.');return}var a=(j.assets||[]).filter(function(x){return /\.apk$/i.test(x.name)})[0];if(!a)throw new Error('Build finished but no APK was found in the release.');PUBAPK=a.browser_download_url;$('pubstat').textContent='';plog('Done. '+j.tag_name+' is ready.');$('pubapk').classList.remove('hidden');say('Build finished.')})
+  .then(function(ch){plog(ch?'Pushed.':'Nothing changed in the files.');return ghx('GET','/repos/'+repo+'/actions/runs?event=workflow_dispatch&per_page=1').then(function(j){prev=((j.workflow_runs||[])[0]||{}).id||0},function(){prev=0})})
+  .then(function(){plog('Starting the build for '+ver+'…');function disp(k){return ghx('POST','/repos/'+repo+'/actions/workflows/build.yml/dispatches',{ref:br,inputs:{version:ver,notes:'Published from AI box'}}).catch(function(e){if(k<=0||(e.status!==404&&e.status!==422))throw e;$('pubstat').textContent='Waiting for GitHub to see the workflow…';return wait(4000).then(function(){return disp(k-1)})})}return disp(8)})
+  .then(function(){var v=pubVers();v[name]=ver;LS.set('aibox_pubv',JSON.stringify(v));return pubWatch(repo,prev)})
+  .then(function(){return ghx('GET','/repos/'+repo+'/releases/latest')})
+  .then(function(j){var a=(j.assets||[]).filter(function(x){return /\.apk$/i.test(x.name)})[0];if(!a)throw new Error('Build finished but no APK was found in the release.');PUBAPK=a.browser_download_url;$('pubstat').textContent='';plog('Done. '+j.tag_name+' is ready.');$('pubapk').classList.remove('hidden');say('Build finished.');apkReady(PUBAPK)})
   .catch(function(e){$('pubstat').textContent='';plog('Stopped: '+(e&&e.message||e));say('Publish stopped.',true)}).then(function(){btn.disabled=false})}
+function apkReady(url){var m=LS.get('aibox_apkdl','');if(!url)return;if(m==='auto')dlApk(url);else if(m==='browser')openWeb(url,'_blank')}
+function pubBuild(){var btn=$('pubbuild'),name=slug($('pubname').value),ver=$('pubver').value.trim();
+  if(!GH.token)return say('Paste the token in Settings > GitHub first.',true);if(!name)return say('Type the repository name.',true);if(!/^\d+\.\d+\.\d+$/.test(ver))return say('Version must look like 1.0.0',true);
+  btn.disabled=true;$('pubrun').disabled=true;$('publog').textContent='';$('pubstat').textContent='';$('pubapk').classList.add('hidden');PUBAPK='';PS='pubstat';
+  var repo,br,prev=0;plog('Checking your GitHub account…');
+  ghx('GET','/user').then(function(u){repo=u.login+'/'+name;return ghx('GET','/repos/'+repo).catch(function(e){if(e.status===404)throw new Error('Repo '+repo+' not found. Use Create, push & build first.');throw e})})
+  .then(function(r){br=r.default_branch||'main';plog('Building '+repo+' as it is on GitHub (no files pushed).');return ghx('GET','/repos/'+repo+'/actions/runs?event=workflow_dispatch&per_page=1').then(function(j){prev=((j.workflow_runs||[])[0]||{}).id||0},function(){prev=0})})
+  .then(function(){plog('Starting the build for '+ver+'…');return ghx('POST','/repos/'+repo+'/actions/workflows/build.yml/dispatches',{ref:br,inputs:{version:ver,notes:'Built from AI box'}}).catch(function(e){if(e.status===404||e.status===422)throw new Error('This repo has no build workflow (.github/workflows/build.yml). Use Create, push & build first.');throw e})})
+  .then(function(){var v=pubVers();v[name]=ver;LS.set('aibox_pubv',JSON.stringify(v));return pubWatch(repo,prev)})
+  .then(function(){return ghx('GET','/repos/'+repo+'/releases/latest')})
+  .then(function(j){var a=(j.assets||[]).filter(function(x){return /\.apk$/i.test(x.name)})[0];if(!a)throw new Error('Build finished but no APK was found in the release.');PUBAPK=a.browser_download_url;$('pubstat').textContent='';plog('Done. '+j.tag_name+' is ready.');$('pubapk').classList.remove('hidden');say('Build finished.');apkReady(PUBAPK)})
+  .catch(function(e){$('pubstat').textContent='';plog('Stopped: '+(e&&e.message||e));say('Build stopped.',true)}).then(function(){btn.disabled=false;$('pubrun').disabled=false})}
+$('pubbuild').onclick=pubBuild;
 $('pubrun').onclick=pubRun;
 $('ghapk').onclick=function(){var r=ghRepo();if(!/^[^\/\s]+\/[^\/\s]+$/.test(r))return say('Type the repo first, like owner/name.',true);ghx('GET','/repos/'+r+'/releases/latest').then(function(j){var a=(j.assets||[]).filter(function(x){return /\.apk$/i.test(x.name)})[0];if(!a)throw new Error('No APK in the latest release.');say('Downloading '+j.tag_name+'…');dlApk(a.browser_download_url)}).catch(function(e){say(e&&e.message||'Could not find the release.',true)})};
 /* repositories manager */
@@ -851,7 +819,7 @@ $('rprun').onclick=function(){var btn=this,v=$('rpver').value.trim();if(!/^\d+\.
   ghx('GET','/repos/'+repo+'/actions/runs?event=workflow_dispatch&per_page=1').then(function(j){prev=((j.workflow_runs||[])[0]||{}).id||0},function(){prev=0})
   .then(function(){return ghx('POST','/repos/'+repo+'/actions/workflows/build.yml/dispatches',{ref:br,inputs:{version:v,notes:$('rpnotes').value.trim()||'Update from app'}}).catch(function(e){if(e.status===404||e.status===422)throw new Error('This repo has no build workflow (.github/workflows/build.yml) that can be run.');throw e})})
   .then(function(){return pubWatch(repo,prev)}).then(function(){return ghx('GET','/repos/'+repo+'/releases/latest')})
-  .then(function(j){var a=(j.assets||[]).filter(function(x){return /\.apk$/i.test(x.name)})[0];RPAPK=a?a.browser_download_url:'';$('rpstat').textContent='Build finished: '+(j.tag_name||v);$('rpapk').classList.toggle('hidden',!RPAPK);$('rpver').value=v.split('.').slice(0,2).join('.')+'.'+((+v.split('.')[2]||0)+1);say('Build finished.')})
+  .then(function(j){var a=(j.assets||[]).filter(function(x){return /\.apk$/i.test(x.name)})[0];RPAPK=a?a.browser_download_url:'';$('rpstat').textContent='Build finished: '+(j.tag_name||v);$('rpapk').classList.toggle('hidden',!RPAPK);$('rpver').value=v.split('.').slice(0,2).join('.')+'.'+((+v.split('.')[2]||0)+1);say('Build finished.');apkReady(RPAPK)})
   .catch(function(e){$('rpstat').textContent='Stopped: '+(e&&e.message||e)}).then(function(){PS='pubstat';btn.disabled=false})};
 $('rpapk').onclick=function(){if(RPAPK)dlApk(RPAPK)};
 $('rpgo').onclick=openRp;$('rpclose').onclick=function(){$('rpd').close()};
@@ -885,12 +853,11 @@ function relScan(deep){if(RL.busy||!GH.token)return Promise.resolve();RL.busy=tr
     var out=[],i=0;function nxt(){if(i>=names.length)return;var n=names[i++];return ghx('GET','/repos/'+n+'/releases/latest').then(function(r){out.push(relOf(r,n))},function(){}).then(nxt)}
     return Promise.all([nxt(),nxt(),nxt(),nxt()]).then(function(){out.sort(function(a,b){return Date.parse(b.date)-Date.parse(a.date)});RL.list=out;RL.at=Date.now();RL.busy=false;relBell();relRender();favRender()})
   }).catch(function(e){RL.busy=false;RL.err=(e&&e.message)||'Could not load.';relRender()})}
-function relFolderNew(d){var want=String(linkOf(d)||'').toLowerCase();return relNew().some(function(r){var n=r.full.toLowerCase();return d==='*'||(want?n===want:n.split('/')[1]===String(d).toLowerCase().replace(/\s+/g,'-'))})}
 function relRender(){var el=$('relbox');if(!GH.token){el.innerHTML='<div class="empty">Add your GitHub token in Settings to see releases.</div>';$('relinfo').textContent='';return}
   var nw=relNew().map(function(r){return r.full+'|'+r.tag});
-  var sa=$('relapp'),ds=folders(),av=sa.value||LS.get('aibox_relapp','')||ds[0]||'*';sa.innerHTML=opts(ds.map(function(d){return[d,'📁 '+d]}).concat([['*','All repositories']]),av);av=sa.value;[].forEach.call(sa.options,function(o){if(relFolderNew(o.value)){o.textContent='🟢 '+o.textContent;o.style.color='#18874a';o.style.fontWeight='700'}});
+  var sa=$('relapp'),ds=folders(),av=sa.value||LS.get('aibox_relapp','')||ds[0]||'*';sa.innerHTML=opts(ds.map(function(d){return[d,'📁 '+d]}).concat([['*','All repositories']]),av);av=sa.value;
   var want=String(linkOf(av)||'').toLowerCase(),mine=function(r){var n=r.full.toLowerCase();return av==='*'||(want?n===want:n.split('/')[1]===av.toLowerCase().replace(/\s+/g,'-'))};
-  el.innerHTML=RL.list.map(function(r,i){if(!mine(r))return '';var fv=favs().indexOf(r.full)>-1,isn=nw.indexOf(r.full+'|'+r.tag)>-1;return '<div class="rel'+(isn?' isnew':'')+'"><b>'+(fv?'★ ':'')+esc(r.full.split('/')[1])+(isn?'<span class="tagn g">NEW</span>':'')+'</b><small>'+esc(r.full.split('/')[0])+' · '+esc(r.tag)+' · '+fmtD(r.date)+'</small>'+(r.body?'<div class="note">'+esc(r.body)+'</div>':'')+'<div class="row">'+(r.apk?'<button data-ra="'+i+'" type="button">Download APK</button>':'')+'<button data-ro="'+i+'" type="button">Open</button></div></div>'}).join('')||'<div class="empty">No release for this folder. Push it to GitHub once to link its repository.</div>';
+  el.innerHTML=RL.list.map(function(r,i){if(!mine(r))return '';var fv=favs().indexOf(r.full)>-1;return '<div class="rel"><b>'+(fv?'★ ':'')+esc(r.full.split('/')[1])+(nw.indexOf(r.full+'|'+r.tag)>-1?'<span class="tagn">NEW</span>':'')+'</b><small>'+esc(r.full.split('/')[0])+' · '+esc(r.tag)+' · '+fmtD(r.date)+'</small>'+(r.body?'<div class="note">'+esc(r.body)+'</div>':'')+'<div class="row">'+(r.apk?'<button data-ra="'+i+'" type="button">Download APK</button>':'')+'<button data-ro="'+i+'" type="button">Open</button></div></div>'}).join('')||'<div class="empty">No release for this folder. Push it to GitHub once to link its repository.</div>';
   $('relinfo').textContent=RL.busy?'Checking GitHub…':(RL.at?'Updated '+new Date(RL.at).toLocaleTimeString()+' · '+RL.list.length+' repositories with releases':'');wfRender()}
 function relEnter(){relRender();var st=Date.now()-RL.at>60000;(st?relScan(true):Promise.resolve()).then(function(){relMark()})}
 $('relbox').addEventListener('click',function(e){var a=e.target.closest('[data-ra]'),o=e.target.closest('[data-ro]');if(a)dlApk(RL.list[+a.dataset.ra].apk);if(o)openWeb(RL.list[+o.dataset.ro].url,'_blank')});
@@ -1016,7 +983,7 @@ $('prompt').value=LS.get('aibox_draft',presets[0].text);$('ptitle').value=preset
 TASKS.apk=['Add a new feature and build APK','Add the requested feature, then set up the APK build as described below.'];
 (function(){var t=$('atask'),v=t.value;t.insertAdjacentHTML('afterbegin','<option value="apk">Build APK (new feature)</option>');t.value=v;buildPick('a',t);buildPick('c',$('req'));
   t.options[0].text='Task: Build APK (new feature)';t.insertAdjacentHTML('afterbegin','<option value="new">Task: Build a new app</option>');t.value=v;
-  var show=function(){var n=t.value==='new';$('abuild').classList.toggle('hidden',!n&&t.value!=='apk'&&t.value!=='way');$('asel').classList.toggle('hidden',n);$('ahtml').textContent=n?'Send new app prompt':'Send code + prompt';['aprompt','anew','ahand','amore','acode'].forEach(function(i){$(i).classList.toggle('hidden',n)});aibShow();if(n){$('awrap').classList.add('hidden');$('amore').textContent='Add more files ▾'}hidePre()};
+  var show=function(){var n=t.value==='new';$('abuild').classList.toggle('hidden',!n&&t.value!=='apk'&&t.value!=='way');$('asel').classList.toggle('hidden',n);$('ahtml').textContent=n?'Send new app prompt':'Send HTML + prompt';['aprompt','anew','ahand','amore'].forEach(function(i){$(i).classList.toggle('hidden',n)});aibShow();if(n){$('awrap').classList.add('hidden');$('amore').textContent='Add more files ▾'}hidePre()};
   t.addEventListener('change',show);$('away').onchange=$('adev').onchange=hidePre;show()})();
 $('sendto').innerHTML=opts([['','Share list (attaches files)']].concat(APPS.map(function(a){return[a.id,a.n]})),LS.get('aibox_sendto',LS.get('aibox_app','')));
 $('sendto').onchange=function(){LS.set('aibox_sendto',this.value)};
@@ -1208,9 +1175,9 @@ function hintDraw(){$('atnote').textContent=TH[$('atask').value]||'';var h=$('ah
 $('atask').addEventListener('change',hintDraw);$('ahand').addEventListener('change',hintDraw);new MutationObserver(hintDraw).observe($('ahand'),{childList:true});hintDraw();
 var DLC=null,DLF=0,DLR='';
 function dlMB(n){return (n/1048576).toFixed(n>=104857600?0:1)+' MB'}
-function dlApk(url){var m=/^https:\/\/github\.com\/([^\/]+\/[^\/]+)\/releases\/download\/([^\/]+)\/([^?#]+)/.exec(url||'');if(!m||!GH.token){openWeb(url);return}
+function dlApk(url){var m=/^https:\/\/github\.com\/([^\/]+\/[^\/]+)\/releases\/download\/([^\/]+)\/([^?#]+)/.exec(url||'');if(!m){openWeb(url,'_blank');return}
   var full=m[1],tag=decodeURIComponent(m[2]),name=decodeURIComponent(m[3]);if(DLC)return say('A download is already running.',true);DLR=url;
-  var ctl=new AbortController();DLC=ctl;$('dlt').textContent=name;$('dlb').style.width='0';$('dls').textContent='Starting…';$('dlc').textContent='Cancel';$('dlc').dataset.m='cancel';$('dlc').className='big';$('dlw').classList.remove('hidden');if(!$('dld').open)$('dld').showModal();
+  var ctl=new AbortController();DLC=ctl;$('dlt').textContent=name;$('dlb').style.width='0';$('dls').textContent='Starting…';$('dlc').textContent='Cancel';$('dlc').dataset.m='cancel';$('dlc').className='big';$('dlw').classList.add('hidden');if(!$('dld').open)$('dld').showModal();
   function fail(e){DLC=null;var ab=e&&e.name==='AbortError';$('dls').textContent=ab?'Cancelled.':'Could not download here: '+((e&&e.message)||e);if(!ab){DLF++;if(DLF>=2){DLF=0;$('dls').textContent+=' Failed twice, so it opens as a normal browser download.';openWeb(url,'_blank')}$('dlw').classList.remove('hidden')}$('dlc').textContent='Retry';$('dlc').dataset.m='retry';$('dlc').className='big pri'}
   ghx('GET','/repos/'+full+'/releases/tags/'+encodeURIComponent(tag)).then(function(r){var a=(r.assets||[]).filter(function(x){return x.name===name})[0];if(!a)throw new Error('File not found in the release.');
     var h={'Accept':'application/octet-stream'};if(GH.token)h.Authorization='Bearer '+GH.token;return fetch(a.url,{headers:h,signal:ctl.signal}).then(function(res){if(!res.ok)throw new Error('GitHub error '+res.status);
@@ -1218,8 +1185,6 @@ function dlApk(url){var m=/^https:\/\/github\.com\/([^\/]+\/[^\/]+)\/releases\/d
       function draw(){var eta=sp>0&&total?Math.max(0,Math.round((total-got)/sp)):0;$('dlb').style.width=(total?Math.min(100,got*100/total):0)+'%';$('dls').textContent=dlMB(got)+(total?' of '+dlMB(total)+' · '+Math.round(got*100/total)+'%':'')+' · '+(sp/1048576).toFixed(2)+' MB/s'+(eta?' · '+eta+' s left':'')}
       if(!res.body||!res.body.getReader)return res.blob();
       var rd=res.body.getReader();function pump(){return rd.read().then(function(x){if(x.done)return new Blob(chunks,{type:'application/vnd.android.package-archive'});chunks.push(x.value);got+=x.value.length;var now=Date.now();if(now-last>=400){sp=(got-lg)/((now-last)/1000);lg=got;last=now;draw()}return pump()})}return pump()})})
-  .catch(function(e){if(e&&e.name==='AbortError')throw e;var H=nat('CapacitorHttp');if(!H||!H.request)throw e;$('dls').textContent='Trying the phone network instead…';
-    return H.request({url:url,method:'GET',responseType:'blob',connectTimeout:30000,readTimeout:300000}).then(function(r){if(!r||r.status>=400)throw new Error('GitHub error '+(r&&r.status));var c=atob(String(r.data).replace(/\s/g,'')),u=new Uint8Array(c.length);for(var i=0;i<c.length;i++)u[i]=c.charCodeAt(i);return new Blob([u],{type:'application/vnd.android.package-archive'})}).catch(function(x){throw new Error(((e&&e.message)||e)+' / '+((x&&x.message)||x))})})
   .then(function(bl){DLC=null;$('dlb').style.width='100%';$('dls').textContent='Done · '+dlMB(bl.size)+'. Saving…';$('dlc').textContent='Close';$('dlc').dataset.m='close';$('dlc').className='big';DLF=0;dl(bl,name);setTimeout(function(){$('dls').textContent='Downloaded '+dlMB(bl.size)+'. Open it from your Downloads or the notification and tap Install.'},600)}).catch(fail);
   $('dlw').onclick=function(){$('dld').close();openWeb(url,'_blank')}}
 $('dlc').onclick=function(){if(DLC){DLC.abort();DLC=null;$('dld').close();return}if($('dlc').dataset.m==='retry'&&DLR){dlApk(DLR);return}DLF=0;$('dld').close()};$('dlx').onclick=function(){if(DLC){DLC.abort();DLC=null}DLF=0;$('dld').close()};$('dld').addEventListener('cancel',function(e){e.preventDefault();$('dlx').click()});
@@ -1300,7 +1265,7 @@ function ntDraw(){var el=$('ntlist');if(!el)return;var a=ntAll();
   el.innerHTML=a.length?a.slice(0,15).map(function(x){return '<div class="ntr'+(x.n?' nw':'')+'"><div class="f" style="border:0;padding:0"><div class="n"><b>'+esc(x.t)+'</b><small>'+fmtT(x.ts)+' · '+agoT(x.ts)+'</small></div>'+(x.u?'<button type="button" class="sm" data-nu="'+esc(x.u)+'" aria-label="Open in browser">🌐</button>':'')+'</div></div>'}).join(''):'<div class="empty">Nothing yet. Builds, new updates and failed uploads show here.</div>';
   $('ntinfo').textContent=!GH.token?'Add your GitHub token in Settings to watch GitHub.':'Watching GitHub'+(NT.at?' · checked '+new Date(NT.at).toLocaleTimeString():'')+'.'}
 function ntSeen(){var a=ntAll();if(!a.some(function(x){return x.n}))return;a.forEach(function(x){x.n=0});LS.set('aibox_notes',JSON.stringify(a));ntBell()}
-$('ntclr').onclick=function(){var old=ntAll();if(old.length)binAdd({name:'Activity cleared '+ixStamp()+'.txt',type:'text/plain',size:old.length*40,added:Date.now(),blob:new Blob([old.map(function(x){return fmtT(x.ts)+' '+x.t+(x.u?' '+x.u:'')}).join('\n')+'\n'],{type:'text/plain'})}).then(renderBin);LS.set('aibox_notes','[]');ntDraw();ntBell()};
+$('ntclr').onclick=function(){LS.set('aibox_notes','[]');ntDraw();ntBell()};
 var NT={at:0,busy:false};
 function agoT(t){var s=(Date.now()-t)/1000;if(s<60)return'just now';if(s<3600)return Math.floor(s/60)+' min ago';if(s<86400)return Math.floor(s/3600)+' h ago';if(s<2592000)return Math.floor(s/86400)+' d ago';return fmtD(t)}
 function ntPoll(){if(NT.busy||!GH.token||document.hidden)return;NT.busy=true;
@@ -1330,32 +1295,19 @@ function ixDraw(){var el=$('ixicons');if(!el)return;var ds=folders();if(!ds.leng
   var info={},best=0;ds.forEach(function(a){info[a]=appInfo(a);best=Math.max(best,info[a].act)});
   el.innerHTML=ds.map(function(a){var u=ixIcon(a),i=info[a];return '<button type="button" class="ixi'+(IX.app===a?' on':'')+'" data-ix="'+esc(a)+'">'+(u?'<img alt="" src="'+u+'">':'<span class="av">'+esc((a.charAt(0)||'?').toUpperCase())+'</span>')+'<small>'+esc(a)+'</small><small>'+(i.act?agoT(i.act):'')+(i.n?' · 💡'+i.n:'')+'</small>'+(i.act&&i.act===best&&ds.length>1?'<span class="tagn">NEW</span>':'')+(i.un?'<span class="tagu" style="position:absolute;top:-2px;left:-2px;margin:0;font-size:.6rem;padding:0 5px">untouched</span>':'')+'</button>'}).join('');
   if(IX.app&&ds.indexOf(IX.app)<0){IX.app='';$('ixbox').classList.add('hidden')}}
-function ixOpen(a){IX.app=a;IXQ=[];ixBox();ixDraw();$('ixbox').classList.remove('hidden')}
+function ixOpen(a){IX.app=a;ixBox();ixDraw();$('ixbox').classList.remove('hidden')}
 function ixBox(){var a=IX.app,it=ixAll()[a]||[];
-  $('ixbox').innerHTML='<div class="rel" style="border-top:0"><div class="sech"><b>💡 '+esc(a)+'</b><button type="button" class="mini" data-ixc="1" aria-label="Close">✕</button></div><textarea id="ixin" placeholder="Write a feature idea for '+esc(a)+'…" style="min-height:64px"></textarea><div class="btnrow"><label class="btn" style="margin:0;flex:none;display:flex;align-items:center;min-height:38px;padding:6px 10px">📷 Screenshot<input id="ixshot" type="file" accept="image/*" multiple hidden></label><input id="ixsn" type="text" placeholder="File name (optional), e.g. home-screen" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:0;flex:1;min-width:0"></div><div id="ixq" class="chips">'+IXQ.map(function(f,i){return '<span data-ixqx="'+i+'">'+esc(f.name)+' ✕</span>'}).join('')+'</div><button id="ixadd" type="button" class="pri" style="width:100%">＋ Add idea</button>'
-   +'<div id="ixl">'+(it.length?it.slice().reverse().map(function(x){return '<div class="f"><input type="checkbox" data-ixd="'+esc(x.id)+'"'+(x.done?' checked':'')+' aria-label="Done"><div class="n"><b'+(x.done?' style="text-decoration:line-through;opacity:.6"':'')+'>'+esc(x.t)+'</b><small>'+fmtT(x.at)+' · '+agoT(x.at)+(x.shots&&x.shots.length?' · 📷 '+x.shots.length:'')+'</small></div><label class="btn" style="margin:0;flex:none;padding:2px 8px;min-height:32px;display:flex;align-items:center" aria-label="Add screenshot">📷<input type="file" accept="image/*" multiple hidden data-ixs="'+esc(x.id)+'"></label><button type="button" class="sm bad" data-ixx="'+esc(x.id)+'" aria-label="Delete">✕</button></div>'}).join(''):'<div class="empty">No ideas yet.</div>')+'</div>'
-   +'<div class="btnrow"><button type="button" data-ixsend="1" class="pri">➡ Send tab</button></div><div class="btnrow"><button type="button" data-ixcp="1">📋 Copy</button><button type="button" data-ixdl="1">⬇ Download</button></div><p class="note">Tick an idea when it is done. Copy takes only the ideas not ticked. Download saves all of them.</p></div>'}
-var IXQ=[];
-function ixQDraw(){var el=$('ixq');if(el)el.innerHTML=IXQ.map(function(f,i){return '<span data-ixqx="'+i+'">'+esc(f.name)+' ✕</span>'}).join('')}
-function ixStamp(){var d=new Date();function z(n){return('0'+n).slice(-2)}return d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds())}
-function ixSaveShots(a,files,base0){var ts=ixStamp(),stem=clean(String(base0||'')).replace(/\.[^.]*$/,'')||('idea-'+ts),names=[],used=FL.map(function(f){return f.name});
-  return files.reduce(function(c,f,i){return c.then(function(){var ext=((String(f.name).match(/\.(png|jpe?g|webp|gif)$/i)||[])[0]||'.png').toLowerCase(),n=stem+(files.length>1?'-'+(i+1):'')+ext,full=a+'/screenshots/'+n,k=2;while(used.indexOf(full)>-1){n=stem+'-'+(k++)+ext;full=a+'/screenshots/'+n}used.push(full);
-    return dbPut({name:full,type:f.type||mime(n),size:f.size,added:Date.now(),blob:f}).then(function(){names.push(full)})})},Promise.resolve()).then(function(){addFolder(a);return names})}
-function axShots(a,items){var ch=false;items.forEach(function(x){(x.shots||[]).forEach(function(n){if(!picked[n]&&FL.some(function(f){return f.name===n})){picked[n]=true;ch=true}})});if(ch&&$('asel').value===a)renderApp()}
-$('ixbox').addEventListener('change',function(e){var c=e.target;
-  if(c.id==='ixshot'){IXQ=IXQ.concat([].slice.call(c.files||[]));c.value='';ixQDraw();return}
-  if(c.dataset&&c.dataset.ixs){var a=IX.app,id=c.dataset.ixs,fs=[].slice.call(c.files||[]);c.value='';if(!fs.length)return;
-    ixSaveShots(a,fs,'').then(function(names){var o=ixAll();(o[a]||[]).forEach(function(x){if(x.id===id){x.shots=(x.shots||[]).concat(names);x.at=Date.now()}});ixSave(o);touchApp(a);ixBox();ixDraw();return renderFiles()}).then(function(){axSync(true);say('Screenshot saved in '+a+'/screenshots.')}).catch(function(x){say('Could not save: '+((x&&x.message)||x),true)})}});
-function ixText(a,all){var it=(ixAll()[a]||[]).filter(function(x){return all||!x.done});return it.map(function(x,i){return (all?(x.done?'[x] ':'[ ] '):(i+1)+'. ')+x.t+(x.shots&&x.shots.length?' (screenshot: '+x.shots.map(function(q){return q.split('/').pop()}).join(', ')+')':'')}).join('\n')}
+  $('ixbox').innerHTML='<div class="rel" style="border-top:0"><div class="sech"><b>💡 '+esc(a)+'</b><button type="button" class="mini" data-ixc="1" aria-label="Close">✕</button></div><textarea id="ixin" placeholder="Write a feature idea for '+esc(a)+'…" style="min-height:64px"></textarea><button id="ixadd" type="button" class="pri" style="width:100%">＋ Add idea</button>'
+   +'<div id="ixl">'+(it.length?it.slice().reverse().map(function(x){return '<div class="f"><input type="checkbox" data-ixd="'+esc(x.id)+'"'+(x.done?' checked':'')+' aria-label="Done"><div class="n"><b'+(x.done?' style="text-decoration:line-through;opacity:.6"':'')+'>'+esc(x.t)+'</b><small>'+fmtT(x.at)+' · '+agoT(x.at)+'</small></div><button type="button" class="sm bad" data-ixx="'+esc(x.id)+'" aria-label="Delete">✕</button></div>'}).join(''):'<div class="empty">No ideas yet.</div>')+'</div>'
+   +'<div class="btnrow"><button type="button" data-ixcp="1">📋 Copy</button><button type="button" data-ixdl="1">⬇ Download</button></div><p class="note">Tick an idea when it is done. Copy takes only the ideas not ticked. Download saves all of them.</p></div>'}
+function ixText(a,all){var it=(ixAll()[a]||[]).filter(function(x){return all||!x.done});return it.map(function(x,i){return (all?(x.done?'[x] ':'[ ] '):(i+1)+'. ')+x.t}).join('\n')}
 $('ixicons').addEventListener('click',function(e){var b=e.target.closest('[data-ix]');if(!b)return;if(IX.app===b.dataset.ix&&!$('ixbox').classList.contains('hidden')){IX.app='';$('ixbox').classList.add('hidden');return ixDraw()}ixOpen(b.dataset.ix)});
 $('ixbox').addEventListener('click',function(e){var a=IX.app,o=ixAll(),it=o[a]||[],t;
   if(e.target.closest('[data-ixc]')){IX.app='';$('ixbox').classList.add('hidden');return ixDraw()}
-  if(e.target.id==='ixadd'){var v=$('ixin').value.trim();if(!v)return say('Write the idea first.',true);var q=IXQ.slice(),nm0=$('ixsn').value;return (q.length?ixSaveShots(a,q,nm0):Promise.resolve([])).then(function(names){var o2=ixAll(),it2=o2[a]||[];it2.push({id:Date.now()+'-'+Math.floor(Math.random()*1000),t:v,at:Date.now(),done:0,shots:names});o2[a]=it2;ixSave(o2);touchApp(a);IXQ=[];ixBox();ixDraw();return renderFiles()}).then(function(){axSync(true);say('Idea added.')}).catch(function(x){say('Could not save: '+((x&&x.message)||x),true)})}
-  if(t=e.target.closest('[data-ixqx]')){IXQ.splice(+t.dataset.ixqx,1);return ixQDraw()}
-  if(t=e.target.closest('[data-ixx]')){var id=t.dataset.ixx;return twice('ixx'+id,t,'✕',function(){var gone=it.filter(function(x){return x.id===id})[0];o[a]=it.filter(function(x){return x.id!==id});ixSave(o);ixBox();ixDraw();axSync(true);if(gone)binAdd({name:a+'/ideas/idea-'+ixStamp()+'.txt',type:'text/plain',size:gone.t.length,added:gone.at||Date.now(),blob:new Blob([gone.t+(gone.shots&&gone.shots.length?'\n(screenshots: '+gone.shots.join(', ')+')':'')+'\n'],{type:'text/plain'})}).then(renderBin)})}
-  if(e.target.closest('[data-ixsend]')){var as=$('asel');if(![].some.call(as.options,function(q){return q.value===a}))return say('This app is not in the Send list yet.',true);as.value=a;as.dispatchEvent(new Event('change'));$('atask').value='add';$('atask').dispatchEvent(new Event('change'));var rq=$('areq'),ot=ixText(a,false);if(ot&&rq.value.indexOf(ot)<0){rq.value=(rq.value.trim()?rq.value.replace(/\s+$/,'')+'\n':'')+'My feature ideas for '+a+':\n'+ot;AX.last=''}show('send');return say('Ideas are in the Send tab.')}
+  if(e.target.id==='ixadd'){var v=$('ixin').value.trim();if(!v)return say('Write the idea first.',true);it.push({id:Date.now()+'-'+Math.floor(Math.random()*1000),t:v,at:Date.now(),done:0});o[a]=it;ixSave(o);touchApp(a);ixBox();ixDraw();axSync(true);return say('Idea added.')}
+  if(t=e.target.closest('[data-ixx]')){var id=t.dataset.ixx;return twice('ixx'+id,t,'✕',function(){o[a]=it.filter(function(x){return x.id!==id});ixSave(o);ixBox();ixDraw();axSync(true)})}
   if(e.target.closest('[data-ixcp]')){var tx=ixText(a,false);if(!tx)return say('No open ideas to copy.',true);copy(tx);return say('Ideas copied.')}
-  if(e.target.closest('[data-ixdl]')){var tx2=ixText(a,true);if(!tx2)return say('No ideas to save.',true);var nm2=a.replace(/[^\w\-]+/g,'_')+'-ideas',shots=[],seen={};it.forEach(function(x){(x.shots||[]).forEach(function(q){FL.forEach(function(f){if(f.name===q&&!seen[q]){seen[q]=1;shots.push(f)}})})});var tf=new File([a+' - ideas\n\n'+tx2+'\n'],nm2+'.txt',{type:'text/plain'});if(!shots.length)return dl(tf,nm2+'.txt');return zipFiles([tf].concat(uniq(shots)),nm2).then(function(z){dl(z,z.name)}).catch(function(x){say('Download failed: '+((x&&x.message)||x),true)})}});
+  if(e.target.closest('[data-ixdl]')){var tx2=ixText(a,true);if(!tx2)return say('No ideas to save.',true);return dl(new Blob([a+' - ideas\n\n'+tx2+'\n'],{type:'text/plain'}),a.replace(/[^\w\-]+/g,'_')+'-ideas.txt')}});
 $('ixbox').addEventListener('change',function(e){var c=e.target.closest('[data-ixd]');if(!c)return;var a=IX.app,o=ixAll();(o[a]||[]).forEach(function(x){if(x.id===c.dataset.ixd){x.done=c.checked?1:0;x.at=Date.now()}});ixSave(o);touchApp(a);ixBox();ixDraw();axSync(true)});
 /* time + tags on app cards and files */
 function fxDecor(){var box=$('files');if(!box)return;var ft=ftMap(),apps=box.querySelectorAll('.appc[data-app]'),mx=0,info={};
@@ -1369,15 +1321,9 @@ function fxDecor(){var box=$('files');if(!box)return;var ft=ftMap(),apps=box.que
 try{new MutationObserver(function(){try{fxDecor();ixDraw()}catch(e){}}).observe($('files'),{childList:true})}catch(e){}
 $('files').addEventListener('click',function(e){var n=e.target.closest('[data-v],[data-ed],input[data-c]');if(!n)return;var nm=n.dataset.v||n.dataset.ed||n.dataset.c,m=ftMap();if(nm&&!m[nm]){m[nm]=1;LS.set('aibox_ftouch',JSON.stringify(m))}},true);
 /* ---- Send tab: ideas auto-fill, paste idea, files only ---- */
-
-$('acode').onchange=size;
-function axAdd(files,shot){var a=$('asel').value;files=[].slice.call(files||[]);if(!files.length)return;if(!a)return say('Choose an app first. Add one in the Files tab.',true);
-  var job=shot?ixSaveShots(a,files,''):files.reduce(function(c,f){return c.then(function(l){var n=a+'/'+clean(f.name),k=2;while(FL.some(function(x){return x.name===n})||l.indexOf(n)>-1)n=a+'/'+clean(f.name).replace(/(\.[^.]*)?$/,'-'+(k++)+'$1');return dbPut({name:n,type:f.type||mime(n),size:f.size,added:Date.now(),blob:f}).then(function(){l.push(n);return l})})},Promise.resolve([]));
-  job.then(function(names){names.forEach(function(n){picked[n]=true});touchApp(a);return renderFiles().then(function(){renderApp();say(names.length+' file(s) added and ticked.')})}).catch(function(x){say('Could not save: '+((x&&x.message)||x),true)})}
-$('ashot').onchange=function(){axAdd(this.files,true);this.value=''};$('afadd').onchange=function(){axAdd(this.files,false);this.value=''};
 var AX={last:''};
 function axSync(force){var a=$('asel').value,t=$('atask').value,it=((ixAll()[a])||[]).filter(function(x){return !x.done}),row=$('aidea'),r=$('areq');
-  axShots(a,it);row.classList.toggle('hidden',!a||t==='new'||!it.length);
+  row.classList.toggle('hidden',!a||t==='new'||!it.length);
   $('aideasel').innerHTML='<option value="">All open ideas ('+it.length+')</option>'+it.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.t.length>50?x.t.slice(0,50)+'…':x.t)+'</option>'}).join('');
   if(t==='add'&&a&&(!r.value.trim()||r.value===AX.last)){var tx=it.length?'My feature ideas for '+a+':\n'+ixText(a,false):'';r.value=tx;AX.last=tx}
   else if(r.value===AX.last&&t!=='add'){r.value='';AX.last=''}}
@@ -1392,19 +1338,20 @@ $('afonly').onclick=function(){var app=$('asel').value;if(!app)return say('Choos
     if(navigator.canShare&&!navigator.canShare({files:files}))files=files.map(function(f){return new File([f],f.name+'.txt',{type:'text/plain'})});return navigator.share({files:files}).then(function(){say('Files shared.')})}).catch(function(e){if(e&&e.name!=='AbortError')say('Sharing failed: '+(e.message||e.name),true)})};
 ['ahtml','aprompt','aponly'].forEach(function(i){$(i).addEventListener('click',function(){touchApp($('asel').value)})});
 var _us=usSync;usSync=function(r){return _us(r).then(function(x){if(x)touchApp(r.app);return x})};
-var _th3=tabHook;tabHook=function(t){_th3(t);if(t==='send')axSync();if(t==='upd'){ntDraw();setTimeout(ntSeen,3000)}if(t==='files'){try{ixDraw()}catch(e){}try{$('dpopen').onclick()}catch(e){}}};
+var _th3=tabHook;tabHook=function(t){_th3(t);if(t==='send')axSync();if(t==='upd'){ntDraw();setTimeout(ntSeen,3000)}if(t==='files')try{ixDraw()}catch(e){}};
 $('afonly').classList.toggle('hidden',$('atask').value==='new');axSync();
 [['ghd','ghclose'],['pubd','pubclose'],['rpd','rpclose'],['gcd','gcx'],['gsd','gsx'],['gact','gax'],['viewer','vclose'],['inbox','icancel']].forEach(function(p){var d=$(p[0]),b=$(p[1]);if(!d||!b)return;d.insertAdjacentHTML('afterbegin','<button type="button" class="ico dx" aria-label="Close">✕</button>');d.firstChild.onclick=function(){b.click()};b.classList.add('hidden')});
-$('brsel').innerHTML=opts(BROWSERS,brMode());
-function brNote(){$('brnote').textContent=brMode()==='ext'?'Links open in your phone’s default browser. To use Chrome, Firefox or another one, set it in Android Settings > Apps > Default apps > Browser app.':'Links open in a Chrome tab inside this app, and you stay in the app.'}
-$('brsel').onchange=function(){LS.set('aibox_browser',this.value);brNote()};brNote();
+$('brsel').innerHTML=opts(BROWSERS,LS.get('aibox_browser',''));$('brpkg').value=LS.get('aibox_browserpkg','');$('brpkg').classList.toggle('hidden',$('brsel').value!=='*');
+$('apkdlsel').value=LS.get('aibox_apkdl','');$('apkdlsel').onchange=function(){LS.set('aibox_apkdl',this.value)};
+$('brsel').onchange=function(){LS.set('aibox_browser',this.value);$('brpkg').classList.toggle('hidden',this.value!=='*')};
+$('brpkg').addEventListener('input',function(){LS.set('aibox_browserpkg',this.value.trim())});
 $('brtest').onclick=function(){openWeb('https://github.com/')};
 $('ntlist').addEventListener('click',function(e){var b=e.target.closest('[data-nu]');if(b)openWeb(b.dataset.nu)});
 
 /* Available apps tab: built apps with releases or APK */
 function avaRender(){var el=$('avalist');if(!el)return;if(!GH.token){el.innerHTML='<div class="empty">Add your GitHub token in Settings first.</div>';$('avanote').textContent='';return}
-  var l=RL.list.slice().sort(function(a,b){return Date.parse(b.date)-Date.parse(a.date)}),nw=relNew().map(function(r){return r.full+'|'+r.tag});
-  el.innerHTML=l.map(function(r){var i=RL.list.indexOf(r),nm=r.full.split('/')[1],isn=nw.indexOf(r.full+'|'+r.tag)>-1;return '<div class="f">'+avIcon(r.full,nm)+'<div class="n"><b'+(isn?' class="isnew"':'')+'>'+esc(nm)+(isn?'<span class="tagn g">NEW</span>':'')+'</b><small>'+esc(r.tag)+' · '+fmtD(r.date)+(r.apk?' · APK':'')+'</small></div>'+(r.apk?'<button type="button" data-aa="'+i+'" aria-label="Download APK">⬇</button>':'')+'<button type="button" data-ao="'+i+'" aria-label="Open releases">🌐</button></div>'}).join('')||'<div class="empty">'+(RL.busy?'Checking GitHub…':'No built apps yet. Tap Refresh from GitHub.')+'</div>';
+  var l=RL.list.slice().sort(function(a,b){return Date.parse(b.date)-Date.parse(a.date)});
+  el.innerHTML=l.map(function(r){var i=RL.list.indexOf(r),nm=r.full.split('/')[1];return '<div class="f">'+avIcon(r.full,nm)+'<div class="n"><b>'+esc(nm)+'</b><small>'+esc(r.tag)+' · '+fmtD(r.date)+(r.apk?' · APK':'')+'</small></div>'+(r.apk?'<button type="button" data-aa="'+i+'" aria-label="Download APK">⬇</button>':'')+'<button type="button" data-ao="'+i+'" aria-label="Open releases">🌐</button></div>'}).join('')||'<div class="empty">'+(RL.busy?'Checking GitHub…':'No built apps yet. Tap Refresh from GitHub.')+'</div>';
   $('avanote').textContent=l.length?l.length+' app(s) with a release'+(RL.at?' · updated '+new Date(RL.at).toLocaleTimeString():''):''}
 $('avalist').addEventListener('click',function(e){var a=e.target.closest('[data-aa]'),o=e.target.closest('[data-ao]');if(a)dlApk(RL.list[+a.dataset.aa].apk);if(o)openWeb(RL.list[+o.dataset.ao].url)});
 $('avarefresh').onclick=function(){if(!GH.token)return say('Add your GitHub token in Settings first.',true);relScan(true).then(avaRender)};
@@ -1412,193 +1359,6 @@ function avTab(h){$('avpA').classList.toggle('hidden',h);$('avpH').classList.tog
 $('avtA').onclick=function(){avTab(false)};$('avtH').onclick=function(){avTab(true)};
 var _rr=relRender;relRender=function(){_rr();try{avaRender()}catch(e){}};
 var _th4=tabHook;tabHook=function(t){_th4(t);if(t==='gh')avTab(LS.get('aibox_avtab','a')==='h')};
-
-/* ---- Dual view: phone storage <-> GitHub ---- */
-var DP={L:{app:'',dir:'',sel:{},items:[]},R:{repo:'',br:'',dir:'',sel:{},items:[],tree:[]},act:'L',busy:false};
-function dpIcon(n,d){if(d)return'📁';return /\.html?$/i.test(n)?'🌐':/\.json$/i.test(n)?'{ }':/\.(md|txt)$/i.test(n)?'📝':/\.(png|jpe?g|webp|gif)$/i.test(n)?'🖼':/\.ya?ml$/i.test(n)?'⚙️':'📄'}
-function dpList(paths,dir){var pre=dir?dir+'/':'',ds={},fl=[];paths.forEach(function(p){if(pre&&p.rel.indexOf(pre)!==0)return;var r=p.rel.slice(pre.length);if(!r)return;var i=r.indexOf('/');if(i>0)ds[r.slice(0,i)]=1;else fl.push({n:r,rel:p.rel,size:p.size,ref:p.ref})});
-  fl.sort(function(a,b){return a.n.localeCompare(b.n,undefined,{sensitivity:'base',numeric:true})});
-  return Object.keys(ds).sort(function(a,b){return a.localeCompare(b,undefined,{sensitivity:'base'})}).map(function(d){return{d:1,n:d,rel:pre+d}}).concat(fl)}
-function dpAll(P){var s=DP[P];return P==='L'?(s.app?FL.filter(function(f){return dirOf(f.name)===s.app}).map(function(f){return{rel:base(f.name),size:f.size,ref:f.name}}):FL.filter(function(f){return dirOf(f.name)}).map(function(f){return{rel:f.name,size:f.size,ref:f.name}})):s.tree.map(function(t){return{rel:t.path,size:t.size,ref:t.sha}})}
-function dpBuild(P){var s=DP[P];
-  if(P==='L'){if(!s.app){s.items=folders().map(function(a){return{d:1,root:1,n:a,rel:a}});return}}
-  else if(!s.repo){var rs=G.repos.slice();dpExtra().forEach(function(f){if(!rs.some(function(r){return r.full_name===f}))rs.push({name:f.split('/')[1],full_name:f,private:false,default_branch:'',stub:1})});s.items=rs.map(function(r){return{d:1,root:1,n:r.name,rel:r.full_name,repo:r}});return}
-  s.items=dpList(dpAll(P),s.dir)}
-function dpSum(){$('dpsum').textContent='Ticked: phone '+Object.keys(DP.L.sel).length+' · GitHub '+Object.keys(DP.R.sel).length}
-function dpActive(P){DP.act=P;$('dpL').classList.toggle('act',P==='L');$('dpR').classList.toggle('act',P==='R');$('dpact').textContent='Active side: '+(P==='L'?'phone':'GitHub')+'. Delete works on the active side.'}
-function dpDraw(P){var s=DP[P],el=$(P==='L'?'dpLl':'dpRl'),t;dpBuild(P);
-  t=P==='L'?'📱 Phone'+(s.app?' / '+s.app+(s.dir?' / '+s.dir:''):''):'🐙 GitHub'+(s.repo?' / '+s.repo.split('/')[1]+(s.dir?' / '+s.dir:''):'');$(P==='L'?'dpLt':'dpRt').textContent=t;
-  el.innerHTML=s.items.map(function(x,i){return '<div class="f dpr">'+'<input type="checkbox" data-pc="'+P+'" data-i="'+i+'"'+(s.sel[x.rel]?' checked':'')+' aria-label="Tick">'+'<div class="n" data-pn="'+P+'" data-i="'+i+'"><b>'+dpIcon(x.n,x.d)+' '+esc(x.n)+'</b><small>'+(x.d?(x.root&&x.repo?(x.repo.private?'private':'public'):'folder'):kb(x.size||0))+'</small></div>'+(P==='R'&&!x.d?'<button type="button" data-pw="'+i+'" aria-label="Open in browser">🌐</button>':'')+'</div>'}).join('')||'<div class="empty">'+(P==='R'&&!GH.token?'Add your GitHub token in Settings.':P==='R'&&!s.repo?'Loading repositories…':'Empty.')+'</div>';
-  dpSum()}
-function dpFiles(P){var s=DP[P],out=[],seen={},pre=s.dir?s.dir.length+1:0,all=dpAll(P);
-  Object.keys(s.sel).forEach(function(k){var it=s.sel[k];all.forEach(function(f){if((it.d?f.rel.indexOf(k+'/')===0:f.rel===k)&&!seen[f.rel]){seen[f.rel]=1;out.push({rel:f.rel,name:f.rel.slice(pre),size:f.size,ref:f.ref})}})});return out}
-function dpReload(){return dbAll().then(function(l){FL=l;var R=DP.R;return R.repo?treeOf(R.repo,R.br,true).then(function(t){R.tree=t}):0}).then(function(){dpDraw('L');dpDraw('R')}).catch(function(e){say('Could not refresh: '+((e&&e.message)||e),true)})}
-function dpOpenRepo(x){if(x.repo&&x.repo.stub&&!x.repo.default_branch)return ghx('GET','/repos/'+x.rel).then(function(j){x.repo.default_branch=j.default_branch||'main';x.repo.private=!!j.private;dpOpenRepo(x)}).catch(function(e){say('GitHub: '+((e&&e.message)||e),true)});var R=DP.R;R.repo=x.rel;R.br=(x.repo&&x.repo.default_branch)||'main';R.dir='';R.sel={};R.tree=[];$('dpRl').innerHTML='<div class="empty">Loading files…</div>';
-  treeOf(R.repo,R.br,true).then(function(l){R.tree=l;dpDraw('R')}).catch(function(e){say('GitHub: '+((e&&e.message)||e),true);R.repo='';dpDraw('R')})}
-function dpOpenItem(P,x,i){var s=DP[P];
-  if(x.d){if(x.root){if(P==='L'){s.app=x.n;s.dir='';s.sel={};dpDraw('L')}else dpOpenRepo(x);return}s.dir=x.rel;s.sel={};dpDraw(P);return}
-  if(P==='L')openViewer(x.ref);else{if(dpEdit(x))return;var cb=$('dpRl').querySelector('input[data-i="'+i+'"]');if(cb)cb.click()}}
-function dpUp(P){var s=DP[P];if(s.dir)s.dir=s.dir.indexOf('/')>-1?s.dir.slice(0,s.dir.lastIndexOf('/')):'';else if(P==='L')s.app='';else{s.repo='';s.tree=[]}s.sel={};dpDraw(P)}
-function dpDone(msg){DP.L.sel={};DP.R.sel={};say(msg);return dpReload()}
-function dpFail(e){say('Failed: '+((e&&e.message)||e),true)}
-function dpToGh(move){var L=DP.L,R=DP.R;if(!GH.token)return say('Add your GitHub token in Settings first.',true);if(!L.app&&!Object.keys(L.sel).length)return say('Tick an app folder on the phone side first.',true);if(!R.repo)return dpAutoRepo(move);
-  var fs=dpFiles('L').filter(function(f){return !KEYF.test(f.name)});if(!fs.length)return say('Tick files or folders on the phone side first.',true);if(DP.busy)return;DP.busy=true;var pre=R.dir?R.dir+'/':'';say('Uploading '+fs.length+' file(s)…');
-  Promise.all(fs.map(function(f){return dbGet(f.ref).then(function(r){return{path:pre+f.name,blob:r.blob}})})).then(function(items){return ghPutFiles(R.repo,R.br,items,'Copy '+items.length+' file(s) from phone')})
-  .then(function(){G.tree[R.repo]=null;if(!move)return;return fs.reduce(function(c,f){return c.then(function(){return trash(f.ref)})},Promise.resolve()).then(function(){return renderFiles()})})
-  .then(function(){return dpDone((move?'Moved ':'Copied ')+fs.length+' file(s) to GitHub.')}).catch(dpFail).then(function(){DP.busy=false})}
-function dpToPhone(move){var L=DP.L,R=DP.R;if(!R.repo){if(Object.keys(R.sel).length)return move?say('Moving a whole repository is not supported. Use Copy → Phone.',true):dpRepoToPhone();return say('Tick a repository, or open one, on the GitHub side first.',true)}var fs=dpFiles('R').filter(function(f){return !KEYF.test(f.name)});if(!fs.length)return say('Tick files or folders on the GitHub side first.',true);
-  var big=fs.filter(function(f){return f.size>8388608}).length;fs=fs.filter(function(f){return f.size<=8388608});if(!fs.length)return say('Files over 8 MB are skipped.',true);if(DP.busy)return;DP.busy=true;
-  var app=L.app||clean(R.repo.split('/')[1]),pre=L.dir?L.dir+'/':'',n=0;addFolder(app);if(!L.app)setLink(app,R.repo);
-  fs.reduce(function(c,f){return c.then(function(){say('Copying '+(++n)+' of '+fs.length+'…');return ghGetBlob(R.repo,f.ref).then(function(b){var nm=app+'/'+pre+f.name,t=new Blob([b],{type:mime(nm)});return dbPut({name:nm,type:t.type,size:t.size,added:Date.now(),blob:t})})})},Promise.resolve())
-  .then(function(){if(!move)return;return gqRun(function(){return commitItems(R.repo,R.br,fs.map(function(f){return{path:f.rel,mode:'100644',type:'blob',sha:null}}),'Move '+fs.length+' file(s) to phone')}).then(function(){G.tree[R.repo]=null})})
-  .then(function(){return renderFiles()}).then(function(){return dpDone((move?'Moved ':'Copied ')+fs.length+' file(s) to the phone.'+(big?' '+big+' over 8 MB skipped.':''))}).catch(dpFail).then(function(){DP.busy=false})}
-function dpDel(){var P=DP.act,s=DP[P],fs=dpFiles(P);if(!fs.length)return say('Tick files or folders on the '+(P==='L'?'phone':'GitHub')+' side first.',true);if(DP.busy)return;
-  twice('dpdel',$('dpdel'),'🗑 Delete ticked',function(){DP.busy=true;var job=P==='L'?fs.reduce(function(c,f){return c.then(function(){return trash(f.ref)})},Promise.resolve()).then(function(){return renderFiles()}):gqRun(function(){return commitItems(s.repo,s.br,fs.map(function(f){return{path:f.rel,mode:'100644',type:'blob',sha:null}}),'Delete '+fs.length+' file(s) from app')}).then(function(){G.tree[s.repo]=null});
-    job.then(function(){return dpDone('Deleted '+fs.length+' file(s)'+(P==='L'?' (moved to the bin).':'.'))}).catch(dpFail).then(function(){DP.busy=false})})}
-$('dpopen').onclick=function(){dbAll().then(function(l){FL=l;DP.L.sel={};DP.R.sel={};if(!DP.L.app&&fold!=='*'&&fold&&folders().indexOf(fold)>-1)DP.L.app=fold;dpActive(DP.act);dpDraw('L');dpDraw('R');
-  if(GH.token&&!G.repos.length)ghx('GET','/user/repos?per_page=100&sort=pushed&affiliation=owner').then(function(r){G.repos=r;if(!DP.R.repo)dpDraw('R')}).catch(function(e){say('GitHub: '+((e&&e.message)||e),true)})})};
-$('dpx').onclick=function(){};
-$('dpd').addEventListener('click',function(e){var t;
-  if(t=e.target.closest('[data-pn]')){var P=t.dataset.pn,i=+t.dataset.i,x=DP[P].items[i];dpActive(P);if(x)dpOpenItem(P,x,i);return}
-  if(t=e.target.closest('[data-pw]')){var y=DP.R.items[+t.dataset.pw];if(y)openWeb('https://github.com/'+DP.R.repo+'/blob/'+DP.R.br+'/'+encPath(y.rel));return}
-  if(t=e.target.closest('[data-pup]')){dpActive(t.dataset.pup);dpUp(t.dataset.pup);return}
-  if(t=e.target.closest('[data-pref]')){dpActive(t.dataset.pref);dpReload();return}
-  if(t=e.target.closest('[data-pall]')){var Q=t.dataset.pall,sl=DP[Q],it=sl.items.filter(function(z){return !z.root}),all=it.length&&it.every(function(z){return sl.sel[z.rel]});dpActive(Q);sl.sel={};if(!all)it.forEach(function(z){sl.sel[z.rel]=z});dpDraw(Q);return}
-  if(t=e.target.closest('.dph')){dpActive(t.dataset.hp)}});
-$('dpd').addEventListener('change',function(e){var c=e.target.closest('[data-pc]');if(!c)return;var P=c.dataset.pc,x=DP[P].items[+c.dataset.i];if(!x)return;dpActive(P);if(c.checked)DP[P].sel[x.rel]=x;else delete DP[P].sel[x.rel];dpSum()});
-$('dpcg').onclick=function(){dpToGh(false)};$('dpcp').onclick=function(){dpToPhone(false)};
-$('dpmg').onclick=function(){var b=this;twice('dpmg',b,'Move → GitHub',function(){dpToGh(true)})};
-$('dpmp').onclick=function(){var b=this;twice('dpmp',b,'Move → Phone',function(){dpToPhone(true)})};
-$('dpdel').onclick=dpDel;
-var _ab=window.appBack;window.appBack=function(){if($('dpd').open){$('dpd').close();return true}return _ab?_ab():false};
-
-
-/* ---- Dual view: edit GitHub files, add repositories ---- */
-var GED={repo:'',br:'',path:''};
-function dpEdit(x){if(!GH.token||x.d)return false;var R=DP.R;if(x.size>1500000||!(/\.(html?|js|mjs|jsx|ts|css|json|ya?ml|md|txt|xml|kt|java|py|gradle|properties|sh|csv|log|toml)$/i.test(x.n)||/^\.[\w.\-]+$/.test(x.n)))return false;
-  GED={repo:R.repo,br:R.br,path:x.rel};$('gedt').textContent=x.rel;$('gedtext').value='Loading…';$('gedmsg').value='';$('ged').showModal();
-  ghGetBlob(R.repo,x.ref).then(function(b){return b.text()}).then(function(s){$('gedtext').value=s}).catch(function(e){$('ged').close();say('Could not open: '+((e&&e.message)||e),true)});return true}
-$('gedx').onclick=function(){$('ged').close()};
-$('gedsave').onclick=function(){var b=this,g=GED,s=$('gedtext').value;if(!g.repo)return;b.disabled=true;b.textContent='Saving…';
-  ghPutFiles(g.repo,g.br,[{path:g.path,blob:new Blob([s],{type:'text/plain'})}],$('gedmsg').value.trim()||'Edit '+g.path.split('/').pop()+' from AI box')
-  .then(function(){G.tree[g.repo]=null;$('ged').close();say('Saved to GitHub.');return dpReload()}).catch(function(e){say('Save failed: '+((e&&e.message)||e),true)}).then(function(){b.disabled=false;b.textContent='Save to GitHub'})};
-function dpExtra(){return jget('aibox_dprepos')||[]}
-$('dpadd').onclick=function(){if(!GH.token)return say('Add your GitHub token in Settings first.',true);$('dpadn').value='';$('dpad').showModal()};
-$('dpadx').onclick=function(){$('dpad').close()};
-$('dpadgo').onclick=function(){var b=this,v=$('dpadn').value.trim().replace(/^https?:\/\/github\.com\//i,'').replace(/\.git$/i,'').replace(/\/+$/,'');if(!v)return say('Type owner/name or a new name.',true);b.disabled=true;
-  var job;if(v.indexOf('/')>-1){job=ghx('GET','/repos/'+v).then(function(r){if(!G.repos.some(function(x){return x.full_name===r.full_name}))G.repos.push(r);var a=dpExtra();if(a.indexOf(r.full_name)<0){a.push(r.full_name);LS.set('aibox_dprepos',JSON.stringify(a))}return 'Added '+r.full_name})}
-  else{job=ghx('POST','/user/repos',{name:v.replace(/\s+/g,'-'),private:$('dpadp').checked,auto_init:true}).then(function(r){G.repos.unshift(r);return 'Created '+r.full_name})}
-  job.then(function(m){$('dpad').close();DP.R.repo='';DP.R.tree=[];dpDraw('R');say(m)}).catch(function(e){say('Failed: '+((e&&e.message)||e),true)}).then(function(){b.disabled=false})};
-
-/* ---- delete a whole repository ---- */
-function rdFill(sel){var l=G.repos.slice().sort(function(a,b){return a.full_name.localeCompare(b.full_name)});$('rdsel').innerHTML=opts([['','Choose a repository…']].concat(l.map(function(r){return[r.full_name,(r.private?'🔒 ':'')+r.full_name]})),sel||'')}
-function rdOpen(sel){if(!GH.token)return say('Paste the token in Settings > GitHub first.',true);$('rdname').value='';var go=function(){rdFill(sel);if(!$('rdd').open)$('rdd').showModal()};
-  if(G.repos.length)return go();ghx('GET','/user/repos?per_page=100&sort=pushed&affiliation=owner').then(function(r){G.repos=r;go()}).catch(function(e){say('GitHub: '+((e&&e.message)||e),true)})}
-$('ghdelopen').onclick=function(){rdOpen('')};$('rpdelrepo').onclick=function(){rdOpen(RP.cur?RP.cur.full_name:'')};$('rdx').onclick=function(){$('rdd').close()};
-$('rdgo').onclick=function(){var full=$('rdsel').value,b=this;if(!full)return say('Choose a repository.',true);var nm=full.split('/')[1];if($('rdname').value.trim()!==nm)return say('Type the exact name to confirm: '+nm,true);b.disabled=true;
-  ghx('DELETE','/repos/'+full).then(function(){G.repos=G.repos.filter(function(r){return r.full_name!==full});RP.repos=RP.repos.filter(function(r){return r.full_name!==full});delete G.tree[full];RL.list=RL.list.filter(function(r){return r.full!==full});
-    var m=jget('aibox_link')||{};Object.keys(m).forEach(function(k){if(m[k]===full)delete m[k]});LS.set('aibox_link',JSON.stringify(m));
-    if(GH.repo===full){GH.repo='';GH.branch='';saveGH();$('ghrepo').value='';$('ghbranch').value=''}
-    return Promise.all(AV.list.filter(function(a){return a.repo===full}).map(function(a){return avDb('readwrite',function(st){return st.delete(a.id)})})).then(avLoad)}).then(function(){
-    $('rdd').close();if($('rpd').open&&RP.cur&&RP.cur.full_name===full)$('rpback').click();if(G.sel&&G.sel.full_name===full)$('gmback').click();
-    try{rpList();gmRender();relRender();favRender()}catch(e){}ntAdd('up','🗑 Deleted repository '+nm);say('Repository '+nm+' deleted.')})
-  .catch(function(e){say(e&&(e.status===403||e.status===404)?'Cannot delete. The token needs the delete_repo permission, and you must own the repository.':('Delete failed: '+((e&&e.message)||e)),true)}).then(function(){b.disabled=false})};
-
-/* v-next: GitHub status light, phone/GitHub source, all-apps filter, msg only */
-var GHON=null;
-function ghDot(){function set(v,t){GHON=v;[].forEach.call(document.querySelectorAll('.ghdot'),function(e){e.className='ghdot '+(v?'on':'off');e.title=t})}
-  if(navigator.onLine===false)return set(false,'Offline');
-  if(!GH.token)return set(false,'GitHub token missing (Settings)');
-  var c=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(c)c.abort()},8000);
-  fetch('https://api.github.com/user',{headers:{'Authorization':'Bearer '+GH.token,'Accept':'application/vnd.github+json'},cache:'no-store',signal:c?c.signal:undefined}).then(function(r){clearTimeout(tm);set(r.ok,r.ok?'Connected to GitHub':r.status===401?'Token rejected':'GitHub error '+r.status)}).catch(function(){clearTimeout(tm);set(false,'Cannot reach GitHub')})}
-window.addEventListener('online',ghDot);window.addEventListener('offline',ghDot);
-document.addEventListener('visibilitychange',function(){if(!document.hidden)ghDot()});
-setInterval(function(){if(!document.hidden)ghDot()},30000);
-$('ghtoken').addEventListener('change',function(){setTimeout(ghDot,100)});
-$('nav').addEventListener('click',function(){setTimeout(ghDot,100)});
-ghDot();
-var ASRC=LS.get('aibox_asrc','phone')==='gh'?'gh':'phone',AG={repo:'',br:'main',list:[],sel:{},busy:false};
-function asrcDraw(){$('asrcP').classList.toggle('on',ASRC==='phone');$('asrcG').classList.toggle('on',ASRC==='gh');$('asrcn').textContent=ASRC==='gh'?'Add files lists your GitHub repository files.':'Add files opens your phone storage.'}
-$('asrcP').onclick=function(){ASRC='phone';LS.set('aibox_asrc','phone');asrcDraw()};
-$('asrcG').onclick=function(){ASRC='gh';LS.set('aibox_asrc','gh');asrcDraw();ghDot()};
-asrcDraw();
-$('afadd').addEventListener('click',function(e){if(ASRC==='gh'){e.preventDefault();agOpen()}});
-function agNote(){$('agn').textContent=(AG.repo||'')+' · '+Object.keys(AG.sel).length+' ticked'}
-function agDraw(){var q=$('agq').value.trim().toLowerCase(),l=AG.list.filter(function(x){return !q||x.path.toLowerCase().indexOf(q)>-1}),more=l.length>300;l=l.slice(0,300);
-  $('agl').innerHTML=l.map(function(x){return '<label class="f" style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-ag="'+esc(x.path)+'"'+(AG.sel[x.path]?' checked':'')+'><span class="n"><b style="overflow-wrap:anywhere">'+esc(x.path)+'</b><small>'+kb(x.size)+'</small></span></label>'}).join('')||'<div class="empty">No files.</div>';
-  agNote();if(more)$('agn').textContent+=' · first 300 shown, use search'}
-function agLoad(){var r=$('agrepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/+$/,'');if(!/^[^\/\s]+\/[^\/\s]+$/.test(r))return say('Type the repo like owner/name.',true);
-  AG.repo=r;AG.sel={};$('agl').innerHTML='<div class="empty">Loading files…</div>';
-  ghx('GET','/repos/'+r).then(function(j){AG.br=j.default_branch||'main';return treeOf(r,AG.br,true)}).then(function(l){AG.list=l.filter(function(x){return !KEYF.test(x.path)&&x.size<=8388608});agDraw()}).catch(function(e){AG.list=[];$('agl').innerHTML='<div class="empty">Could not load: '+esc((e&&e.message)||String(e))+'</div>'})}
-function agOpen(){var app=$('asel').value;if(!app)return say('Choose an app first. Add one in the Files tab.',true);if(!GH.token)return say('Add your GitHub token in Settings first.',true);
-  var r=linkOf(app)||ghRepo();$('agrepo').value=r||'';AG.sel={};AG.list=[];$('agq').value='';$('agl').innerHTML='';$('agn').textContent='';$('agd').showModal();ghDot();if(r)agLoad()}
-$('agload').onclick=agLoad;$('agq').oninput=agDraw;$('agclose').onclick=function(){$('agd').close()};
-$('agl').onchange=function(e){var c=e.target.closest('[data-ag]');if(c){if(c.checked)AG.sel[c.dataset.ag]=1;else delete AG.sel[c.dataset.ag];agNote()}};
-$('agadd').onclick=function(){var app=$('asel').value,ps=Object.keys(AG.sel),map={},names=[],n=0;if(!ps.length)return say('Tick files first.',true);if(AG.busy)return;AG.busy=true;AG.list.forEach(function(x){map[x.path]=x});
-  ps.reduce(function(c,p){return c.then(function(){say('Adding '+(++n)+' of '+ps.length+'…');return ghGetBlob(AG.repo,map[p].sha).then(function(b){var nm=app+'/'+p,t=new Blob([b],{type:mime(nm)});return dbPut({name:nm,type:t.type,size:t.size,added:Date.now(),blob:t}).then(function(){names.push(nm)})})})},Promise.resolve())
-  .then(function(){names.forEach(function(nm){picked[nm]=true});touchApp(app);return renderFiles()}).then(function(){renderApp();$('agd').close();say(names.length+' file(s) added and ticked.')}).catch(function(e){say('Failed: '+((e&&e.message)||e),true)}).then(function(){AG.busy=false})};
-/* send text only: exactly what is typed in the request box, nothing else added */
-$('atxt').onclick=function(){var t=$('areq').value.trim();if(!t)return say('Type your text in the box first.',true);
-  var to=APPS.filter(function(x){return x.id===$('sendto').value})[0];
-  if(to)return openAI(to,t);copy(t);
-  if(navigator.share)return navigator.share({text:t}).then(function(){say('Text shared. It is also copied.')}).catch(function(e){if(e&&e.name!=='AbortError')say('Could not send: '+(e.message||e.name),true)});
-  say('Text copied. Paste it into any AI app.')};
-
-/* auto-create repositories when copying/moving phone folders to GitHub with no repo open */
-$('askrepo').checked=LS.get('aibox_askrepo','')==='1';
-$('askrepo').onchange=function(){LS.set('aibox_askrepo',this.checked?'1':'0')};
-function dpRepoSlug(n){n=String(n||'').replace(/[^A-Za-z0-9._-]+/g,'-').replace(/^[-.]+|-+$/g,'');return n||'repo'}
-function dpAskVis(names){if(LS.get('aibox_askrepo','')!=='1')return Promise.resolve('public');
-  return new Promise(function(res){var d=$('dpcd'),done=false;function fin(v){if(done)return;done=true;try{d.close()}catch(e){}res(v)}
-    $('dpcdn').textContent='Creating: '+names.join(', ');d.querySelector('input[value=public]').checked=true;
-    $('dpcdgo').onclick=function(){fin(d.querySelector('input[name=dpcv]:checked').value)};$('dpcdx').onclick=function(){fin(null)};d.oncancel=function(){fin(null)};d.showModal()})}
-function dpAllRepoNames(){var out=[];function pg(n){return ghx('GET','/user/repos?per_page=100&affiliation=owner&page='+n).then(function(l){l.forEach(function(r){out.push(String(r.name).toLowerCase())});return l.length===100&&n<20?pg(n+1):out})}return pg(1)}
-function dpPutRetry(full,br,items,msg,n){return ghPutFiles(full,br,items,msg).catch(function(e){if(n>=5)throw e;return new Promise(function(r){setTimeout(r,1500)}).then(function(){return dpPutRetry(full,br,items,msg,n+1)})})}
-function dpAutoRepo(move){var L=DP.L,fs=dpFiles('L').filter(function(f){return !KEYF.test(f.name)});
-  if(!fs.length)return say('Tick files or folders on the phone side first.',true);if(DP.busy)return;
-  var groups=[],loose={name:L.app,items:[]};
-  Object.keys(L.sel).forEach(function(k){var it=L.sel[k];
-    if(it.d){var g={name:k.slice(k.lastIndexOf('/')+1),items:[]};fs.forEach(function(f){if(f.rel.indexOf(k+'/')===0)g.items.push({f:f,path:f.rel.slice(k.length+1)})});groups.push(g)}
-    else fs.forEach(function(f){if(f.rel===k)loose.items.push({f:f,path:f.rel.slice(f.rel.lastIndexOf('/')+1)})})});
-  if(loose.items.length)groups.push(loose);groups=groups.filter(function(g){return g.items.length});
-  if(!groups.length)return say('Tick files or folders on the phone side first.',true);
-  DP.busy=true;var made=[];
-  dpAskVis(groups.map(function(g){return dpRepoSlug(g.name)})).then(function(vis){if(!vis)return say('Cancelled. Nothing was created.');
-    return dpAllRepoNames().then(function(taken){
-      return groups.reduce(function(c,g){return c.then(function(){
-        var base=dpRepoSlug(g.name),nm=base,v=1;while(taken.indexOf(nm.toLowerCase())>-1){v++;nm=base+'-version-'+v}taken.push(nm.toLowerCase());
-        say('Creating '+nm+'…');
-        return ghx('POST','/user/repos',{name:nm,private:vis==='private',auto_init:true}).then(function(r){G.repos.unshift(r);made.push(r.full_name);
-          return Promise.all(g.items.map(function(it){return dbGet(it.f.ref).then(function(x){return{path:it.path,blob:x.blob}})})).then(function(items){say('Uploading '+items.length+' file(s) to '+r.name+'…');return dpPutRetry(r.full_name,r.default_branch||'main',items,'Copy '+items.length+' file(s) from phone',0)}).then(function(){G.tree[r.full_name]=null})})
-      })},Promise.resolve()).then(function(){
-        if(!move)return;return fs.reduce(function(c,f){return c.then(function(){return trash(f.ref)})},Promise.resolve()).then(function(){return renderFiles()})
-      }).then(function(){return dpDone((move?'Moved ':'Copied ')+fs.length+' file(s) to new repo'+(made.length>1?'s ':' ')+made.join(', ')+'.')})})
-  }).catch(function(e){dpFail(e);if(made.length)dpReload()}).then(function(){DP.busy=false})}
-
-/* copy whole ticked repositories to the phone as new app folders */
-function dpRepoToPhone(){var R=DP.R,ks=Object.keys(R.sel);if(!ks.length)return say('Tick a repository on the GitHub side first.',true);if(DP.busy)return;DP.busy=true;var made=[],total=0;
-  ks.reduce(function(c,k){return c.then(function(){var it=R.sel[k],full=k,br=(it.repo&&it.repo.default_branch)||'';
-    var getBr=br?Promise.resolve(br):ghx('GET','/repos/'+full).then(function(j){return j.default_branch||'main'});
-    return getBr.then(function(b){return treeOf(full,b,true)}).then(function(tr){var fs=tr.filter(function(t){return !KEYF.test(t.path)&&t.size<=8388608});
-      var b0=clean(full.split('/')[1])||'repo',app=b0,v=1,have=folders().map(function(a){return a.toLowerCase()});while(have.indexOf(app.toLowerCase())>-1){v++;app=b0+'-version-'+v}
-      addFolder(app);setLink(app,full);var n=0;
-      return fs.reduce(function(c2,f){return c2.then(function(){say('Copying '+full.split('/')[1]+' '+(++n)+' of '+fs.length+'…');return ghGetBlob(full,f.sha).then(function(bl){var nm=app+'/'+f.path,t=new Blob([bl],{type:mime(nm)});return dbPut({name:nm,type:t.type,size:t.size,added:Date.now(),blob:t})})})},Promise.resolve()).then(function(){made.push(app);total+=fs.length})})})},Promise.resolve())
-  .then(function(){return renderFiles()}).then(function(){return dpDone('Copied '+total+' file(s) into new app folder'+(made.length>1?'s ':' ')+made.join(', ')+'.')}).catch(dpFail).then(function(){DP.busy=false})}
-
-
-/* long press a row in the dual view to tick or untick it */
-(function(){var t=null,sx=0,sy=0,fired=false,box=$('dpd');
-  function clr(){if(t){clearTimeout(t);t=null}}
-  box.addEventListener('pointerdown',function(e){var n=e.target.closest('[data-pn]');fired=false;clr();if(!n)return;sx=e.clientX;sy=e.clientY;
-    t=setTimeout(function(){t=null;var P=n.dataset.pn,x=DP[P].items[+n.dataset.i];if(!x)return;fired=true;dpActive(P);
-      var c=box.querySelector('input[data-pc="'+P+'"][data-i="'+n.dataset.i+'"]');
-      if(DP[P].sel[x.rel]){delete DP[P].sel[x.rel];if(c)c.checked=false}else{DP[P].sel[x.rel]=x;if(c)c.checked=true}
-      dpSum();try{if(navigator.vibrate)navigator.vibrate(25)}catch(_){}},450)});
-  box.addEventListener('pointermove',function(e){if(t&&(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10))clr()});
-  ['pointerup','pointercancel'].forEach(function(n){box.addEventListener(n,clr)});
-  box.addEventListener('click',function(e){if(fired&&e.target.closest('[data-pn]')){e.preventDefault();e.stopPropagation();fired=false}},true);
-  box.addEventListener('contextmenu',function(e){if(e.target.closest('[data-pn]'))e.preventDefault()});
-})();
 
 })();
 </script>
