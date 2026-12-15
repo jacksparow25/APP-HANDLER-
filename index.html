@@ -231,6 +231,7 @@ nav{box-shadow:0 -2px 12px rgba(0,0,0,.06)}nav button{font-size:.78rem;line-heig
 <details><summary>Show bin</summary><div id="bin"></div><button id="bempty" class="bad" style="width:100%;margin-top:8px">Empty bin</button></details></section>
 <section id="ghCard"><h2>GitHub account</h2><p class="note" style="margin-top:0">Used by the GitHub tab. The token is saved once on this phone and stays after updates.</p>
 <input type="text" id="ghrepo" placeholder="Repo: owner/name" autocomplete="off" autocapitalize="off" spellcheck="false"><input type="text" id="ghbranch" placeholder="Branch (main)" autocomplete="off" autocapitalize="off" spellcheck="false"><input type="text" id="ghprefix" placeholder="Folder inside repo (leave empty for repo root)" autocomplete="off" autocapitalize="off" spellcheck="false"><input type="password" id="ghtoken" placeholder="GitHub token" autocomplete="off" autocapitalize="off" spellcheck="false">
+<label class="chk"><input type="checkbox" id="askrepo"> Ask before creating a repository (public or private)</label><p class="note" style="margin-top:0">Off: new repositories are created public.</p>
 <details><summary>How to get a token (phone steps)</summary><p class="note">GitHub website > profile photo > Settings > Developer settings > Personal access tokens > Tokens (classic) > Generate new token (classic). Note: AI box. Expiration: No expiration. Tick <b>repo</b> and <b>workflow</b> (and <b>delete_repo</b> if you want to delete repositories). Generate, copy the token (starts with ghp_) and paste it above. It can create repos, push files and run builds for all your repositories. Repos are public, so never push secrets. Key files (.keystore, .jks, .pem, .key, .env) are skipped.</p></details></section>
 <section id="updCard"><h2>App updates</h2><p class="note" id="updVer" style="margin-top:0"></p>
 <p class="note" id="updMsg">Tap “Check for updates”. New versions download here inside the app.</p>
@@ -297,6 +298,7 @@ nav{box-shadow:0 -2px 12px rgba(0,0,0,.06)}nav button{font-size:.78rem;line-heig
 <textarea id="gedtext" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" style="flex:1;min-height:0;resize:none;font-family:monospace;font-size:13px"></textarea>
 <input id="gedmsg" type="text" placeholder="Commit message (optional)" autocomplete="off" style="margin-top:0">
 <button id="gedsave" type="button" class="pri" style="margin-top:0">Save to GitHub</button></div></dialog>
+<dialog id="dpcd"><h2>New repositories</h2><p class="note" id="dpcdn" style="margin-top:0"></p><label class="chk"><input type="radio" name="dpcv" value="public" checked> Public</label><label class="chk"><input type="radio" name="dpcv" value="private"> Private (in-app updates need public)</label><button id="dpcdgo" type="button" class="pri">Create and upload</button><button id="dpcdx" type="button" style="width:100%;margin-top:8px">Cancel</button></dialog>
 <dialog id="dpad"><h2>Add repository</h2><p class="note" style="margin-top:0">Type owner/name to add one that already exists, or a new name to create it.</p><input id="dpadn" type="text" placeholder="owner/name or new name" autocomplete="off" autocapitalize="off" spellcheck="false"><label class="chk"><input type="checkbox" id="dpadp"> Private (only when creating)</label><button id="dpadgo" type="button" class="pri">Add / create</button><button id="dpadx" type="button" style="width:100%;margin-top:8px">Cancel</button></dialog>
 <dialog id="viewer">
 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><h2 id="vt" style="overflow-wrap:anywhere;margin:0"></h2><button id="vpen" class="ico" type="button" aria-label="Edit text">✏️</button></div><div class="note" id="vm" style="margin-top:0"></div><div id="vbody"></div>
@@ -1438,7 +1440,7 @@ function dpOpenItem(P,x,i){var s=DP[P];
 function dpUp(P){var s=DP[P];if(s.dir)s.dir=s.dir.indexOf('/')>-1?s.dir.slice(0,s.dir.lastIndexOf('/')):'';else if(P==='L')s.app='';else{s.repo='';s.tree=[]}s.sel={};dpDraw(P)}
 function dpDone(msg){DP.L.sel={};DP.R.sel={};say(msg);return dpReload()}
 function dpFail(e){say('Failed: '+((e&&e.message)||e),true)}
-function dpToGh(move){var L=DP.L,R=DP.R;if(!GH.token)return say('Add your GitHub token in Settings first.',true);if(!L.app)return say('Open an app on the phone side first.',true);if(!R.repo)return say('Open a repository on the GitHub side first.',true);
+function dpToGh(move){var L=DP.L,R=DP.R;if(!GH.token)return say('Add your GitHub token in Settings first.',true);if(!L.app)return say('Open an app on the phone side first.',true);if(!R.repo)return dpAutoRepo(move);
   var fs=dpFiles('L').filter(function(f){return !KEYF.test(f.name)});if(!fs.length)return say('Tick files or folders on the phone side first.',true);if(DP.busy)return;DP.busy=true;var pre=R.dir?R.dir+'/':'';say('Uploading '+fs.length+' file(s)…');
   Promise.all(fs.map(function(f){return dbGet(f.ref).then(function(r){return{path:pre+f.name,blob:r.blob}})})).then(function(items){return ghPutFiles(R.repo,R.br,items,'Copy '+items.length+' file(s) from phone')})
   .then(function(){G.tree[R.repo]=null;if(!move)return;return fs.reduce(function(c,f){return c.then(function(){return trash(f.ref)})},Promise.resolve()).then(function(){return renderFiles()})})
@@ -1542,6 +1544,37 @@ $('atxt').onclick=function(){var t=$('areq').value.trim();if(!t)return say('Type
   if(to)return openAI(to,t);copy(t);
   if(navigator.share)return navigator.share({text:t}).then(function(){say('Text shared. It is also copied.')}).catch(function(e){if(e&&e.name!=='AbortError')say('Could not send: '+(e.message||e.name),true)});
   say('Text copied. Paste it into any AI app.')};
+
+/* auto-create repositories when copying/moving phone folders to GitHub with no repo open */
+$('askrepo').checked=LS.get('aibox_askrepo','')==='1';
+$('askrepo').onchange=function(){LS.set('aibox_askrepo',this.checked?'1':'0')};
+function dpRepoSlug(n){n=String(n||'').replace(/[^A-Za-z0-9._-]+/g,'-').replace(/^[-.]+|-+$/g,'');return n||'repo'}
+function dpAskVis(names){if(LS.get('aibox_askrepo','')!=='1')return Promise.resolve('public');
+  return new Promise(function(res){var d=$('dpcd'),done=false;function fin(v){if(done)return;done=true;try{d.close()}catch(e){}res(v)}
+    $('dpcdn').textContent='Creating: '+names.join(', ');d.querySelector('input[value=public]').checked=true;
+    $('dpcdgo').onclick=function(){fin(d.querySelector('input[name=dpcv]:checked').value)};$('dpcdx').onclick=function(){fin(null)};d.oncancel=function(){fin(null)};d.showModal()})}
+function dpAllRepoNames(){var out=[];function pg(n){return ghx('GET','/user/repos?per_page=100&affiliation=owner&page='+n).then(function(l){l.forEach(function(r){out.push(String(r.name).toLowerCase())});return l.length===100&&n<20?pg(n+1):out})}return pg(1)}
+function dpPutRetry(full,br,items,msg,n){return ghPutFiles(full,br,items,msg).catch(function(e){if(n>=5)throw e;return new Promise(function(r){setTimeout(r,1500)}).then(function(){return dpPutRetry(full,br,items,msg,n+1)})})}
+function dpAutoRepo(move){var L=DP.L,fs=dpFiles('L').filter(function(f){return !KEYF.test(f.name)});
+  if(!fs.length)return say('Tick files or folders on the phone side first.',true);if(DP.busy)return;
+  var groups=[],loose={name:L.app,items:[]};
+  Object.keys(L.sel).forEach(function(k){var it=L.sel[k];
+    if(it.d){var g={name:k.slice(k.lastIndexOf('/')+1),items:[]};fs.forEach(function(f){if(f.rel.indexOf(k+'/')===0)g.items.push({f:f,path:f.rel.slice(k.length+1)})});groups.push(g)}
+    else fs.forEach(function(f){if(f.rel===k)loose.items.push({f:f,path:f.rel.slice(f.rel.lastIndexOf('/')+1)})})});
+  if(loose.items.length)groups.push(loose);groups=groups.filter(function(g){return g.items.length});
+  if(!groups.length)return say('Tick files or folders on the phone side first.',true);
+  DP.busy=true;var made=[];
+  dpAskVis(groups.map(function(g){return dpRepoSlug(g.name)})).then(function(vis){if(!vis)return say('Cancelled. Nothing was created.');
+    return dpAllRepoNames().then(function(taken){
+      return groups.reduce(function(c,g){return c.then(function(){
+        var base=dpRepoSlug(g.name),nm=base,v=1;while(taken.indexOf(nm.toLowerCase())>-1){v++;nm=base+'-version-'+v}taken.push(nm.toLowerCase());
+        say('Creating '+nm+'…');
+        return ghx('POST','/user/repos',{name:nm,private:vis==='private',auto_init:true}).then(function(r){G.repos.unshift(r);made.push(r.full_name);
+          return Promise.all(g.items.map(function(it){return dbGet(it.f.ref).then(function(x){return{path:it.path,blob:x.blob}})})).then(function(items){say('Uploading '+items.length+' file(s) to '+r.name+'…');return dpPutRetry(r.full_name,r.default_branch||'main',items,'Copy '+items.length+' file(s) from phone',0)}).then(function(){G.tree[r.full_name]=null})})
+      })},Promise.resolve()).then(function(){
+        if(!move)return;return fs.reduce(function(c,f){return c.then(function(){return trash(f.ref)})},Promise.resolve()).then(function(){return renderFiles()})
+      }).then(function(){return dpDone((move?'Moved ':'Copied ')+fs.length+' file(s) to new repo'+(made.length>1?'s ':' ')+made.join(', ')+'.')})})
+  }).catch(function(e){dpFail(e);if(made.length)dpReload()}).then(function(){DP.busy=false})}
 </script>
 </body>
 </html>
