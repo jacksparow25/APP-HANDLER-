@@ -105,6 +105,7 @@ nav{box-shadow:0 -2px 12px rgba(0,0,0,.06)}nav button{font-size:.78rem;line-heig
 nav .ghdot{margin-left:6px;padding:0;font-size:0}.ghdot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#888;vertical-align:middle;flex:none;margin:0 2px}.ghdot.on{background:#22c55e;box-shadow:0 0 6px #22c55e}.ghdot.off{background:#ef4444;box-shadow:0 0 6px #ef4444}
 #asrcrow button.on{background:#1d4ed8;color:#fff;border-color:#3b82f6}
 #agd{max-width:94vw;width:480px}#agd .f{padding:6px 0}
+#dpd .dpr .n{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style>
 </head>
 <body>
@@ -1418,7 +1419,7 @@ function dpIcon(n,d){if(d)return'📁';return /\.html?$/i.test(n)?'🌐':/\.json
 function dpList(paths,dir){var pre=dir?dir+'/':'',ds={},fl=[];paths.forEach(function(p){if(pre&&p.rel.indexOf(pre)!==0)return;var r=p.rel.slice(pre.length);if(!r)return;var i=r.indexOf('/');if(i>0)ds[r.slice(0,i)]=1;else fl.push({n:r,rel:p.rel,size:p.size,ref:p.ref})});
   fl.sort(function(a,b){return a.n.localeCompare(b.n,undefined,{sensitivity:'base',numeric:true})});
   return Object.keys(ds).sort(function(a,b){return a.localeCompare(b,undefined,{sensitivity:'base'})}).map(function(d){return{d:1,n:d,rel:pre+d}}).concat(fl)}
-function dpAll(P){var s=DP[P];return P==='L'?FL.filter(function(f){return dirOf(f.name)===s.app}).map(function(f){return{rel:base(f.name),size:f.size,ref:f.name}}):s.tree.map(function(t){return{rel:t.path,size:t.size,ref:t.sha}})}
+function dpAll(P){var s=DP[P];return P==='L'?(s.app?FL.filter(function(f){return dirOf(f.name)===s.app}).map(function(f){return{rel:base(f.name),size:f.size,ref:f.name}}):FL.filter(function(f){return dirOf(f.name)}).map(function(f){return{rel:f.name,size:f.size,ref:f.name}})):s.tree.map(function(t){return{rel:t.path,size:t.size,ref:t.sha}})}
 function dpBuild(P){var s=DP[P];
   if(P==='L'){if(!s.app){s.items=folders().map(function(a){return{d:1,root:1,n:a,rel:a}});return}}
   else if(!s.repo){var rs=G.repos.slice();dpExtra().forEach(function(f){if(!rs.some(function(r){return r.full_name===f}))rs.push({name:f.split('/')[1],full_name:f,private:false,default_branch:'',stub:1})});s.items=rs.map(function(r){return{d:1,root:1,n:r.name,rel:r.full_name,repo:r}});return}
@@ -1427,7 +1428,7 @@ function dpSum(){$('dpsum').textContent='Ticked: phone '+Object.keys(DP.L.sel).l
 function dpActive(P){DP.act=P;$('dpL').classList.toggle('act',P==='L');$('dpR').classList.toggle('act',P==='R');$('dpact').textContent='Active side: '+(P==='L'?'phone':'GitHub')+'. Delete works on the active side.'}
 function dpDraw(P){var s=DP[P],el=$(P==='L'?'dpLl':'dpRl'),t;dpBuild(P);
   t=P==='L'?'📱 Phone'+(s.app?' / '+s.app+(s.dir?' / '+s.dir:''):''):'🐙 GitHub'+(s.repo?' / '+s.repo.split('/')[1]+(s.dir?' / '+s.dir:''):'');$(P==='L'?'dpLt':'dpRt').textContent=t;
-  el.innerHTML=s.items.map(function(x,i){return '<div class="f dpr">'+(x.root?'<span style="width:18px;flex:none"></span>':'<input type="checkbox" data-pc="'+P+'" data-i="'+i+'"'+(s.sel[x.rel]?' checked':'')+' aria-label="Tick">')+'<div class="n" data-pn="'+P+'" data-i="'+i+'"><b>'+dpIcon(x.n,x.d)+' '+esc(x.n)+'</b><small>'+(x.d?(x.root&&x.repo?(x.repo.private?'private':'public'):'folder'):kb(x.size||0))+'</small></div>'+(P==='R'&&!x.d?'<button type="button" data-pw="'+i+'" aria-label="Open in browser">🌐</button>':'')+'</div>'}).join('')||'<div class="empty">'+(P==='R'&&!GH.token?'Add your GitHub token in Settings.':P==='R'&&!s.repo?'Loading repositories…':'Empty.')+'</div>';
+  el.innerHTML=s.items.map(function(x,i){return '<div class="f dpr">'+'<input type="checkbox" data-pc="'+P+'" data-i="'+i+'"'+(s.sel[x.rel]?' checked':'')+' aria-label="Tick">'+'<div class="n" data-pn="'+P+'" data-i="'+i+'"><b>'+dpIcon(x.n,x.d)+' '+esc(x.n)+'</b><small>'+(x.d?(x.root&&x.repo?(x.repo.private?'private':'public'):'folder'):kb(x.size||0))+'</small></div>'+(P==='R'&&!x.d?'<button type="button" data-pw="'+i+'" aria-label="Open in browser">🌐</button>':'')+'</div>'}).join('')||'<div class="empty">'+(P==='R'&&!GH.token?'Add your GitHub token in Settings.':P==='R'&&!s.repo?'Loading repositories…':'Empty.')+'</div>';
   dpSum()}
 function dpFiles(P){var s=DP[P],out=[],seen={},pre=s.dir?s.dir.length+1:0,all=dpAll(P);
   Object.keys(s.sel).forEach(function(k){var it=s.sel[k];all.forEach(function(f){if((it.d?f.rel.indexOf(k+'/')===0:f.rel===k)&&!seen[f.rel]){seen[f.rel]=1;out.push({rel:f.rel,name:f.rel.slice(pre),size:f.size,ref:f.ref})}})});return out}
@@ -1440,12 +1441,12 @@ function dpOpenItem(P,x,i){var s=DP[P];
 function dpUp(P){var s=DP[P];if(s.dir)s.dir=s.dir.indexOf('/')>-1?s.dir.slice(0,s.dir.lastIndexOf('/')):'';else if(P==='L')s.app='';else{s.repo='';s.tree=[]}s.sel={};dpDraw(P)}
 function dpDone(msg){DP.L.sel={};DP.R.sel={};say(msg);return dpReload()}
 function dpFail(e){say('Failed: '+((e&&e.message)||e),true)}
-function dpToGh(move){var L=DP.L,R=DP.R;if(!GH.token)return say('Add your GitHub token in Settings first.',true);if(!L.app)return say('Open an app on the phone side first.',true);if(!R.repo)return dpAutoRepo(move);
+function dpToGh(move){var L=DP.L,R=DP.R;if(!GH.token)return say('Add your GitHub token in Settings first.',true);if(!L.app&&!Object.keys(L.sel).length)return say('Tick an app folder on the phone side first.',true);if(!R.repo)return dpAutoRepo(move);
   var fs=dpFiles('L').filter(function(f){return !KEYF.test(f.name)});if(!fs.length)return say('Tick files or folders on the phone side first.',true);if(DP.busy)return;DP.busy=true;var pre=R.dir?R.dir+'/':'';say('Uploading '+fs.length+' file(s)…');
   Promise.all(fs.map(function(f){return dbGet(f.ref).then(function(r){return{path:pre+f.name,blob:r.blob}})})).then(function(items){return ghPutFiles(R.repo,R.br,items,'Copy '+items.length+' file(s) from phone')})
   .then(function(){G.tree[R.repo]=null;if(!move)return;return fs.reduce(function(c,f){return c.then(function(){return trash(f.ref)})},Promise.resolve()).then(function(){return renderFiles()})})
   .then(function(){return dpDone((move?'Moved ':'Copied ')+fs.length+' file(s) to GitHub.')}).catch(dpFail).then(function(){DP.busy=false})}
-function dpToPhone(move){var L=DP.L,R=DP.R;if(!R.repo)return say('Open a repository on the GitHub side first.',true);var fs=dpFiles('R').filter(function(f){return !KEYF.test(f.name)});if(!fs.length)return say('Tick files or folders on the GitHub side first.',true);
+function dpToPhone(move){var L=DP.L,R=DP.R;if(!R.repo){if(Object.keys(R.sel).length)return move?say('Moving a whole repository is not supported. Use Copy → Phone.',true):dpRepoToPhone();return say('Tick a repository, or open one, on the GitHub side first.',true)}var fs=dpFiles('R').filter(function(f){return !KEYF.test(f.name)});if(!fs.length)return say('Tick files or folders on the GitHub side first.',true);
   var big=fs.filter(function(f){return f.size>8388608}).length;fs=fs.filter(function(f){return f.size<=8388608});if(!fs.length)return say('Files over 8 MB are skipped.',true);if(DP.busy)return;DP.busy=true;
   var app=L.app||clean(R.repo.split('/')[1]),pre=L.dir?L.dir+'/':'',n=0;addFolder(app);if(!L.app)setLink(app,R.repo);
   fs.reduce(function(c,f){return c.then(function(){say('Copying '+(++n)+' of '+fs.length+'…');return ghGetBlob(R.repo,f.ref).then(function(b){var nm=app+'/'+pre+f.name,t=new Blob([b],{type:mime(nm)});return dbPut({name:nm,type:t.type,size:t.size,added:Date.now(),blob:t})})})},Promise.resolve())
@@ -1573,6 +1574,32 @@ function dpAutoRepo(move){var L=DP.L,fs=dpFiles('L').filter(function(f){return !
         if(!move)return;return fs.reduce(function(c,f){return c.then(function(){return trash(f.ref)})},Promise.resolve()).then(function(){return renderFiles()})
       }).then(function(){return dpDone((move?'Moved ':'Copied ')+fs.length+' file(s) to new repo'+(made.length>1?'s ':' ')+made.join(', ')+'.')})})
   }).catch(function(e){dpFail(e);if(made.length)dpReload()}).then(function(){DP.busy=false})}
+
+/* copy whole ticked repositories to the phone as new app folders */
+function dpRepoToPhone(){var R=DP.R,ks=Object.keys(R.sel);if(!ks.length)return say('Tick a repository on the GitHub side first.',true);if(DP.busy)return;DP.busy=true;var made=[],total=0;
+  ks.reduce(function(c,k){return c.then(function(){var it=R.sel[k],full=k,br=(it.repo&&it.repo.default_branch)||'';
+    var getBr=br?Promise.resolve(br):ghx('GET','/repos/'+full).then(function(j){return j.default_branch||'main'});
+    return getBr.then(function(b){return treeOf(full,b,true)}).then(function(tr){var fs=tr.filter(function(t){return !KEYF.test(t.path)&&t.size<=8388608});
+      var b0=clean(full.split('/')[1])||'repo',app=b0,v=1,have=folders().map(function(a){return a.toLowerCase()});while(have.indexOf(app.toLowerCase())>-1){v++;app=b0+'-version-'+v}
+      addFolder(app);setLink(app,full);var n=0;
+      return fs.reduce(function(c2,f){return c2.then(function(){say('Copying '+full.split('/')[1]+' '+(++n)+' of '+fs.length+'…');return ghGetBlob(full,f.sha).then(function(bl){var nm=app+'/'+f.path,t=new Blob([bl],{type:mime(nm)});return dbPut({name:nm,type:t.type,size:t.size,added:Date.now(),blob:t})})})},Promise.resolve()).then(function(){made.push(app);total+=fs.length})})})},Promise.resolve())
+  .then(function(){return renderFiles()}).then(function(){return dpDone('Copied '+total+' file(s) into new app folder'+(made.length>1?'s ':' ')+made.join(', ')+'.')}).catch(dpFail).then(function(){DP.busy=false})}
+
+
+/* long press a row in the dual view to tick or untick it */
+(function(){var t=null,sx=0,sy=0,fired=false,box=$('dpd');
+  function clr(){if(t){clearTimeout(t);t=null}}
+  box.addEventListener('pointerdown',function(e){var n=e.target.closest('[data-pn]');fired=false;clr();if(!n)return;sx=e.clientX;sy=e.clientY;
+    t=setTimeout(function(){t=null;var P=n.dataset.pn,x=DP[P].items[+n.dataset.i];if(!x)return;fired=true;dpActive(P);
+      var c=box.querySelector('input[data-pc="'+P+'"][data-i="'+n.dataset.i+'"]');
+      if(DP[P].sel[x.rel]){delete DP[P].sel[x.rel];if(c)c.checked=false}else{DP[P].sel[x.rel]=x;if(c)c.checked=true}
+      dpSum();try{if(navigator.vibrate)navigator.vibrate(25)}catch(_){}},450)});
+  box.addEventListener('pointermove',function(e){if(t&&(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10))clr()});
+  ['pointerup','pointercancel'].forEach(function(n){box.addEventListener(n,clr)});
+  box.addEventListener('click',function(e){if(fired&&e.target.closest('[data-pn]')){e.preventDefault();e.stopPropagation();fired=false}},true);
+  box.addEventListener('contextmenu',function(e){if(e.target.closest('[data-pn]'))e.preventDefault()});
+})();
+
 })();
 </script>
 </body>
