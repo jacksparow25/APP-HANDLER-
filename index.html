@@ -106,6 +106,14 @@ nav .ghdot{margin-left:6px;padding:0;font-size:0}.ghdot{display:inline-block;wid
 #asrcrow button.on{background:#1d4ed8;color:#fff;border-color:#3b82f6}
 #agd{max-width:94vw;width:480px}#agd .f{padding:6px 0}
 #dpd .dpr .n{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* v5.0.6 */
+#dpd{height:auto;min-height:0}.dpw{height:auto}.dpp,.dp{min-width:0}.dpw .dpp{flex:none;flex-direction:row;gap:6px;height:56dvh;min-height:320px}
+.dp{padding:4px}.dph{flex-wrap:wrap}.dph>b,.dph>div{width:100%}.dph span{flex-wrap:wrap}.dph .sm{padding:2px 6px !important}
+.dpr{gap:4px}.dpr .n b{white-space:normal;overflow-wrap:anywhere;font-size:12.5px;line-height:1.25}.dpr button{padding:0 2px !important;min-width:0;border:0;background:none}
+.dfm{display:block;font-style:normal;font-size:11px;font-weight:700;color:var(--bad)}
+details.oai summary{color:var(--ink);font-size:.98rem;font-weight:700;margin:0}
+.fsmap{display:flex;align-items:stretch;gap:8px;margin-top:4px}.fsmap>div{flex:1;border:1px solid var(--line);background:var(--chip);border-radius:12px;padding:10px;text-align:center}.fsmap b{display:block;font-size:.9rem}.fsmap small{color:var(--dim);font-size:.72rem}.fsmap>span{align-self:center;font-size:1.3rem;color:var(--acc)}
+#bin .f input,#uslist .f input,#ntlist .f input{width:22px;height:22px;flex:none}
 </style>
 </head>
 <body>
@@ -150,35 +158,40 @@ nav .ghdot{margin-left:6px;padding:0;font-size:0}.ghdot{display:inline-block;wid
 <button id="atxt" type="button" style="width:100%;margin-top:8px">📝 Send text only</button>
 <pre id="aout" class="hidden"></pre>
 </section>
-<section><h2>Open an AI app</h2><div id="apps" class="grid"></div>
+<section><details class="oai"><summary>Open an AI app</summary><div id="apps" class="grid"></div>
 <select id="mode" aria-label="Open in"><option value="app">Open the installed app</option><option value="web">Open the website</option></select>
-<p class="note">Copies your prompt, then opens the AI. Links can’t attach files, so use the button above for files.</p></section>
+<p class="note">Copies your prompt, then opens the AI. Links can’t attach files, so use the button above for files.</p></details></section>
 </div>
 <div id="t-files" class="hidden">
+<section id="ix"><h2>💡 My apps &amp; update ideas</h2><p class="note" style="margin-top:0">Tap an app icon to write your feature ideas for it.</p><div id="ixicons" class="ixr"></div><div id="ixbox" class="hidden"></div></section>
 <section id="dpd">
-<div class="dpw"><div class="dpt"><b>⇄ Phone ⇄ GitHub</b><button id="dpx" type="button" class="ico hidden" aria-label="Close">✕</button></div>
+<div class="dpw"><div class="dpt"><b>Files: Phone ⇄ GitHub</b><button id="dpx" type="button" class="ico hidden" aria-label="Close">✕</button></div>
+<div style="display:flex;gap:8px;align-items:center"><input id="q" type="search" placeholder="Search files" style="margin-top:8px;flex:1"><button id="fsortb" type="button" class="ico" aria-label="Sort and filter" style="margin-top:8px">⇅</button></div>
+<div id="fpanel" class="hidden"><div class="row"><select id="fsort" aria-label="Sort"><option value="az">Name A → Z</option><option value="za">Name Z → A</option><option value="new">Newest first</option><option value="old">Oldest first</option><option value="big">Largest first</option><option value="small">Smallest first</option></select><select id="ftype" aria-label="File type"><option value="all">All types</option><option value="html">HTML</option><option value="code">Code (js, json, yml)</option><option value="note">Notes (md, txt)</option><option value="img">Images</option><option value="other">Other</option></select></div></div>
 <div class="dpp">
 <div class="dp" id="dpL"><div class="dph" data-hp="L"><b id="dpLt"></b><span><button type="button" class="sm" data-pall="L" aria-label="Tick all">☑</button><button type="button" class="sm" data-pref="L" aria-label="Refresh">🔄</button><button type="button" class="sm" data-pup="L" aria-label="Up">⬆</button></span></div><div class="dpl" id="dpLl"></div></div>
 <div class="dp" id="dpR"><div class="dph" data-hp="R"><div style="display:flex;align-items:center;gap:6px;min-width:0"><span class="ghdot"></span><b id="dpRt"></b></div><span><button type="button" class="sm" data-pall="R" aria-label="Tick all">☑</button><button type="button" class="sm" data-pref="R" aria-label="Refresh">🔄</button><button type="button" class="sm" data-pup="R" aria-label="Up">⬆</button><button type="button" class="sm" id="dpadd" aria-label="Add repository">＋</button></span></div><div class="dpl" id="dpRl"></div></div>
 </div>
+<div id="dfbar" class="hidden"><div class="note" id="dftext" style="margin:0"></div><div class="btnrow"><button id="dfgh" type="button">Differences → GitHub</button><button id="dfph" type="button">Differences → Phone</button></div></div>
 <div class="note" id="dpsum" style="margin:0"></div>
 <div class="btnrow"><button id="dpcg" type="button">Copy → GitHub</button><button id="dpcp" type="button">Copy → Phone</button></div>
 <div class="btnrow"><button id="dpmg" type="button">Move → GitHub</button><button id="dpmp" type="button">Move → Phone</button></div>
 <button id="dpdel" type="button" class="bad" style="width:100%">🗑 Delete ticked</button>
-<div class="note" id="dpact" style="margin:0"></div></div></section>
-<section id="ix"><h2>💡 My apps &amp; update ideas</h2><p class="note" style="margin-top:0">Tap an app icon to write your feature ideas for it.</p><div id="ixicons" class="ixr"></div><div id="ixbox" class="hidden"></div></section>
-<section><h2>Stored files</h2>
-<button id="dpopen" type="button" class="hidden">⇄ Dual view</button>
-<button id="fback" class="big hidden">‹ All apps</button><h2 id="fname"></h2><select id="fsel" class="hidden" aria-label="Folder"></select>
-<div style="display:flex;gap:8px;align-items:center"><input id="q" type="search" placeholder="Search files" style="margin-top:8px;flex:1"><button id="fsortb" type="button" class="ico" aria-label="Sort and filter" style="margin-top:8px">⇅</button></div>
-<div id="fpanel" class="hidden"><div class="row"><select id="fsort" aria-label="Sort"><option value="az">Name A → Z</option><option value="za">Name Z → A</option><option value="new">Newest first</option><option value="old">Oldest first</option><option value="big">Largest first</option><option value="small">Smallest first</option></select><select id="ftype" aria-label="File type"><option value="all">All types</option><option value="html">HTML</option><option value="code">Code (js, json, yml)</option><option value="note">Notes (md, txt)</option><option value="img">Images</option><option value="other">Other</option></select></div></div>
-<div id="files"><div class="empty">Loading…</div></div>
-<div class="row"><button id="all">Select all</button><button id="none">Select none</button></div>
+<div class="note" id="dpact" style="margin:0"></div>
+<div class="row" id="fact"><button id="fuse">Send this app…</button><button id="fgh">Push to GitHub</button><button id="fpub">Publish &amp; build</button><button id="fpin">☆ Pin app</button><button id="fdel" class="bad">Delete folder</button></div>
+<details class="card"><summary>＋ Add files or app</summary><div class="in">
 <div class="row"><label class="btn">Upload files<input id="add" type="file" multiple hidden></label><label class="btn">Upload ZIP<input id="zip" type="file" accept=".zip,application/zip" hidden></label></div>
 <div class="row"><button id="updir" style="margin-top:8px">Upload app folder</button><button id="dirref" type="button" class="ico" aria-label="Refresh from the chosen folder" style="margin-top:8px;flex:none">🔄</button></div>
 <div class="row"><button id="fnew">New app folder</button><button id="fnote">New note / spec</button></div>
-<div class="row" id="fact"><button id="fuse">Send this app…</button><button id="fgh">Push to GitHub</button><button id="fpub">Publish &amp; build</button><button id="fpin">☆ Pin app</button><button id="fdel" class="bad">Delete folder</button></div>
+</div></details>
+<button id="dpclassic" type="button">☰ Full list with send ticks</button></div></section>
+<section id="filesec" class="hidden"><h2>Stored files</h2>
+<button id="dpopen" type="button" class="hidden">⇄ Dual view</button>
+<button id="fback" class="big hidden">‹ All apps</button><h2 id="fname"></h2><select id="fsel" class="hidden" aria-label="Folder"></select>
+<div id="files"><div class="empty">Loading…</div></div>
+<div class="row"><button id="all">Select all</button><button id="none">Select none</button></div>
 <p class="note">Tap a file to view, share, save, rename or replace it. Same name replaces the old copy.</p></section>
+<section id="usync"><div class="sech"><h2>Sync</h2><button id="usref" type="button" class="mini" aria-label="Check">🔄</button></div><p class="note" id="usinfo" style="margin-top:0">Phone storage → GitHub. Only new and different files are uploaded.</p><label class="chk"><input type="checkbox" id="usbuild"> Build the app after syncing</label><button id="usall" type="button" class="pri" style="width:100%;margin-top:8px">⇅ Sync all apps</button><div id="uslist"></div><button id="ustick" type="button" style="width:100%;margin-top:8px">Sync ticked apps</button></section>
 <section id="pxsec"><h2>🩹 Apply patches</h2><p class="note" style="margin-top:0">Apply an AI's patch file (JSON) to a stored file. The old copy goes to the Recycle bin. Nothing is saved if one patch fails or the code has a syntax error.</p>
 <select id="pxapp" aria-label="App"></select><select id="pxfile" aria-label="Patch file"></select>
 <textarea id="pxtext" placeholder="Or paste the patch JSON here" style="min-height:80px"></textarea>
@@ -187,7 +200,7 @@ nav .ghdot{margin-left:6px;padding:0;font-size:0}.ghdot{display:inline-block;wid
 <section id="gmon" class="hidden"><div class="sech"><h2>GitHub files (live)</h2><button id="gmref" type="button" class="mini" aria-label="Refresh">🔄</button></div>
 <div class="note" id="gmnote" style="margin-top:0">Your GitHub repositories, like stored apps. Tap one to see its files and whether they match your stored copy.</div>
 <div id="gmlist"></div><div id="gmview" class="hidden"><button id="gmback" class="big" type="button">‹ All repositories</button><h2 id="gmname" style="margin-top:10px"></h2><select id="gmlnk" aria-label="Linked stored app"></select><div class="note" id="gminfo"></div><div id="gmfiles"></div></div></section>
-<section id="gdiff"><div class="sech"><h2>Differences</h2><button id="gdref" type="button" class="mini" aria-label="Refresh">🔄</button></div>
+<section id="gdiff" class="hidden"><div class="sech"><h2>Differences</h2><button id="gdref" type="button" class="mini" aria-label="Refresh">🔄</button></div>
 <div id="gdbody"><div class="empty">Open this tab with the token set to compare stored apps with GitHub.</div></div></section>
 </div>
 <div id="t-gh" class="hidden">
@@ -224,27 +237,32 @@ nav .ghdot{margin-left:6px;padding:0;font-size:0}.ghdot{display:inline-block;wid
 <div id="hdcatl"></div>
 <div class="btnrow"><button id="hdcatpub" type="button" class="pri">Publish app list</button></div><p class="note" id="hdcatnote"></p></details>
 <p class="note">Only people on an older version than the one you announce see it, once, with Update now or Later. Nothing blocks the app. Changes can take up to 5 minutes to appear. This is not a server push, so a closed app does not wake up.</p></section>
-<section id="ntsec"><div class="sech"><h2>🔔 Activity</h2><button id="ntclr" type="button" class="mini" aria-label="Clear">🧹</button></div><p class="note" id="ntinfo" style="margin-top:0"></p><div id="ntlist"></div></section><section id="usync"><div class="sech"><h2>Sync</h2><button id="usref" type="button" class="mini" aria-label="Check">🔄</button></div><p class="note" id="usinfo" style="margin-top:0">Phone storage → GitHub. Only new and different files are uploaded.</p><label class="chk"><input type="checkbox" id="usbuild"> Build the app after syncing</label><button id="usall" type="button" class="pri" style="width:100%;margin-top:8px">⇅ Sync all apps</button><div id="uslist"></div></section><section><div class="sech"><h2>Other app updates</h2><button id="relref" type="button" class="mini" aria-label="Refresh">🔄</button></div><p class="note" id="relinfo" style="margin-top:0"></p><div id="pendbox"></div><select id="relapp" aria-label="App folder"></select><div id="wfbox"></div><div id="relbox"></div></section></div>
+<section><div class="sech"><h2>Other app updates</h2><button id="relref" type="button" class="mini" aria-label="Refresh">🔄</button></div><p class="note" id="relinfo" style="margin-top:0"></p><div id="pendbox"></div><select id="relapp" aria-label="App folder"></select><div id="wfbox"></div><div id="relbox"></div></section></div>
 <div id="t-set" class="hidden">
 <section><h2>Send an app to</h2><select id="sendto" aria-label="Send an app to"></select><p class="note">With an AI app chosen, files are saved to your phone and the app opens. Attach the saved file there.</p></section>
 <section><h2>Appearance</h2><select id="theme" aria-label="Theme" style="margin-top:0"><option value="auto">Automatic (phone setting)</option><option value="dark">Dark</option><option value="light">Light</option></select><div id="sw" class="sw"></div></section>
 <section id="brsec"><h2>Open web links in</h2><p class="note" style="margin-top:0">Where 🌐 links, GitHub pages and “Open in browser” go.</p><select id="brsel" aria-label="Open links in" style="margin-top:0"></select><p class="note" id="brnote"></p><button id="brtest" type="button" style="width:100%;margin-top:8px">Test link</button></section>
 <section id="apkdlSec"><h2>Default APK download</h2><p class="note" style="margin-top:0">What happens when a build finishes.</p><select id="apkdlsel" aria-label="Default APK download" style="margin-top:0"><option value="">Show Download APK button</option><option value="auto">Download here automatically</option><option value="browser">Open in browser to download</option></select></section>
-<section><h2>Auto-load folder</h2><p class="note" id="rootmsg" style="margin-top:0"></p>
-<div class="row"><button id="rootpick">Choose folder</button><button id="rootsync">Sync now</button><button id="rootoff" class="bad">Stop</button></div>
-<p class="note">Each sub-folder becomes an app. New and changed files load when you open this app. Folders chosen with Upload app folder are synced too.</p></section>
-<section id="fsync"><h2>Folder sync</h2><p class="note" style="margin-top:0"><b>Phone folder</b> = the folder you see in File Explorer. <b>Stored files</b> = the copies kept inside this app. Sync keeps them the same.</p>
+<section id="fsync"><h2>🔁 Folder sync</h2>
+<div class="fsmap"><div><b>📱 Phone folder</b><small>What File Explorer shows</small></div><span>⇄</span><div><b>🗂 Stored files</b><small>Copies inside AI box</small></div></div>
+<button id="fsnow" type="button" class="pri">Sync all now</button>
+<div class="btnrow"><button id="fscheck" type="button">Check folders</button></div>
+<div id="fslist" style="margin-top:6px"></div>
+<p class="note" id="fsnote"></p>
+<details class="card"><summary>⚙️ Sync rules</summary><div class="in">
+<div class="gh3">Which copy wins</div>
 <select id="fsmain" aria-label="Main copy"><option value="newest">Newest change wins</option><option value="folder">Phone folder is main (stored files follow it, extras are removed)</option><option value="app">Stored files are main (folder only adds new files)</option></select>
 <label class="chk"><input type="checkbox" id="fsauto"> Sync automatically when the app opens</label>
-<div id="fslist" style="margin-top:6px"></div>
+<div class="gh3">Auto-load folder</div><p class="note" id="rootmsg" style="margin-top:0"></p>
+<div class="btnrow"><button id="rootpick" type="button">Choose folder</button><button id="rootsync" type="button">Sync now</button><button id="rootoff" type="button" class="bad">Stop</button></div>
+<p class="note">Each sub-folder becomes an app.</p></div></details>
+<details class="card"><summary>💾 Copy or export files</summary><div class="in">
 <button id="fsgh" type="button" style="width:100%;margin-top:8px">⬇ Copy all files from GitHub repositories…</button>
 <div class="gh3">Save app files to the phone</div>
 <select id="fsapp" aria-label="App" style="margin-top:0"></select>
 <select id="fsout" aria-label="How to copy"><option value="add">Only add files the phone folder does not have</option><option value="rep">Replace the files in the phone folder</option></select>
 <div class="btnrow"><button id="fsput" type="button" class="pri">💾 Copy to phone folder</button><button id="fszip" type="button">📦 Save as ZIP</button></div>
-<p class="note">Copy to phone folder writes this app's stored files into its phone folder. If this app version cannot write there yet, it saves a ZIP to Downloads instead, so nothing is lost. Replaced and overwritten files always go to the Recycle bin first.</p>
-<div class="btnrow"><button id="fscheck" type="button">Check folders</button><button id="fsnow" type="button" class="pri">Sync all now</button></div>
-<p class="note" id="fsnote"></p></section>
+<p class="note">Replaced files go to the Recycle bin first. If this app version cannot write to the folder, a ZIP is saved to Downloads.</p></div></details></section>
 <section><h2>Backup, export and import</h2>
 <label class="chk"><input type="checkbox" id="bgh"> Include GitHub repository files</label><input type="text" id="bghr" placeholder="Other repos: owner/name, owner/name" autocapitalize="off" spellcheck="false">
 <button id="bexp" class="pri" style="margin-top:0">Export backup (save)</button>
@@ -252,7 +270,7 @@ nav .ghdot{margin-left:6px;padding:0;font-size:0}.ghdot{display:inline-block;wid
 <label class="btn">Import backup<input id="bimp" type="file" accept=".json,application/json" hidden></label>
 <p class="note">One file holds all stored files and prompts. Importing adds to what you have; same names are replaced.</p></section>
 <section><h2>Recycle bin <span id="bcount"></span></h2><p class="note" style="margin-top:0">Deleted and replaced files stay 30 days, then are removed when you open the app.</p>
-<details><summary>Show bin</summary><div id="bin"></div><button id="bempty" class="bad" style="width:100%;margin-top:8px">Empty bin</button></details></section>
+<details><summary>Show bin</summary><div id="bin"></div><div class="btnrow"><button id="bkall" type="button">Select all</button><button id="bkres" type="button">Restore ticked</button><button id="bkdel" type="button" class="bad">Delete ticked</button></div><button id="bempty" class="bad" style="width:100%;margin-top:8px">Empty bin</button></details></section>
 <section id="ghCard"><h2>GitHub account</h2><p class="note" style="margin-top:0">Used by the GitHub tab. The token is saved once on this phone and stays after updates.</p>
 <input type="text" id="ghrepo" placeholder="Repo: owner/name" autocomplete="off" autocapitalize="off" spellcheck="false"><input type="text" id="ghbranch" placeholder="Branch (main)" autocomplete="off" autocapitalize="off" spellcheck="false"><input type="text" id="ghprefix" placeholder="Folder inside repo (leave empty for repo root)" autocomplete="off" autocapitalize="off" spellcheck="false"><input type="password" id="ghtoken" placeholder="GitHub token" autocomplete="off" autocapitalize="off" spellcheck="false">
 <label class="chk"><input type="checkbox" id="askrepo"> Ask before creating a repository (public or private)</label><p class="note" style="margin-top:0">Off: new repositories are created public.</p>
@@ -269,7 +287,7 @@ nav .ghdot{margin-left:6px;padding:0;font-size:0}.ghdot{display:inline-block;wid
 </div>
 </main>
 <div id="msg" class="hidden" role="status"></div>
-<nav id="nav"><button data-t="send" class="on">Send</button><button data-t="files">Files<i id="cnt" class="hidden"></i></button><button data-t="gh">GitHub <span class="ghdot"></span></button><button data-t="upd">Updates &amp; Sync</button><button data-t="set">Settings</button></nav>
+<nav id="nav"><button data-t="send" class="on">Send</button><button data-t="files">Files<i id="cnt" class="hidden"></i></button><button data-t="gh">GitHub <span class="ghdot"></span></button><button data-t="upd">Updates</button><button data-t="set">Settings</button></nav>
 <dialog id="drawer"><div id="dtop"><div class="dh"><b>Bookmarks</b><button id="dplus" aria-label="Add">＋</button></div>
 <div id="dmenu" class="hidden"><div class="note" id="dwhere"></div><button data-a="files">Upload files</button><button data-a="zip">Upload ZIP</button><button data-a="dir">Upload app folder</button><button data-a="app">New app</button><button data-a="gh">Push app to GitHub</button><button data-a="pub">Publish app &amp; build APK</button><button data-a="repos">My repositories</button></div>
 <div id="dpins"></div><div class="dsub">Handover files</div><div id="dhand"></div></div>
@@ -325,6 +343,8 @@ nav .ghdot{margin-left:6px;padding:0;font-size:0}.ghdot{display:inline-block;wid
 <dialog id="cfd"><h2>GitHub has a different version</h2><p class="note" style="margin-top:0">The file on GitHub is not the same as the copy you had before. Choose what to do.</p><div id="cfl"></div><button type="button" id="cfm" class="pri">⬆ Upload mine (replace GitHub)</button><button type="button" id="cft" style="width:100%;margin-top:8px">⬇ Keep GitHub's (replace my phone copy)</button><button type="button" id="cfs" style="width:100%;margin-top:8px">Skip these files</button></dialog>
 <dialog id="dpcd"><h2>New repositories</h2><p class="note" id="dpcdn" style="margin-top:0"></p><label class="chk"><input type="radio" name="dpcv" value="public" checked> Public</label><label class="chk"><input type="radio" name="dpcv" value="private"> Private (in-app updates need public)</label><button id="dpcdgo" type="button" class="pri">Create and upload</button><button id="dpcdx" type="button" style="width:100%;margin-top:8px">Cancel</button></dialog>
 <dialog id="dpad"><h2>Add repository</h2><p class="note" style="margin-top:0">Type owner/name to add one that already exists, or a new name to create it.</p><input id="dpadn" type="text" placeholder="owner/name or new name" autocomplete="off" autocapitalize="off" spellcheck="false"><label class="chk"><input type="checkbox" id="dpadp"> Private (only when creating)</label><button id="dpadgo" type="button" class="pri">Add / create</button><button id="dpadx" type="button" style="width:100%;margin-top:8px">Cancel</button></dialog>
+<dialog id="ntd"><button id="ntx" type="button" class="ico dx" aria-label="Close">✕</button><section id="ntsec"><div class="sech"><h2>🔔 Activity</h2><button id="ntclr" type="button" class="mini" aria-label="Clear">🧹</button></div><p class="note" id="ntinfo" style="margin-top:0"></p><div id="ntlist"></div></section><button id="ntdel" type="button" class="bad" style="width:100%">Delete ticked</button></dialog>
+<dialog id="gkd"><h2 id="gkt"></h2><div class="note" id="gkm" style="white-space:pre-wrap;overflow-wrap:anywhere"></div><button id="gkget" type="button" class="pri">Get latest from GitHub</button><button id="gksend" type="button" style="width:100%;margin-top:8px">Send anyway</button><button id="gkx" type="button" style="width:100%;margin-top:8px">Cancel</button></dialog>
 <dialog id="viewer">
 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><h2 id="vt" style="overflow-wrap:anywhere;margin:0"></h2><button id="vpen" class="ico" type="button" aria-label="Edit text">✏️</button></div><div class="note" id="vm" style="margin-top:0"></div><div id="vbody"></div>
 <div class="row"><button id="vcopy" type="button" aria-label="Copy text" title="Copy text">📋</button><button id="vsave" type="button" aria-label="Save" title="Save">💾</button><button id="vshare" type="button" aria-label="Share" title="Share">📤</button></div>
@@ -333,7 +353,7 @@ nav .ghdot{margin-left:6px;padding:0;font-size:0}.ghdot{display:inline-block;wid
 <input id="rn" type="text" autocomplete="off" aria-label="File name"><div class="row"><button id="vren">Rename</button><label class="btn" style="margin:0">Replace<input id="rep" type="file" hidden></label><button id="vdel" class="bad">Delete</button></div>
 <button id="vclose" class="pri">Close</button>
 </dialog>
-<dialog id="inbox"><h2 id="it"></h2><select id="ifold" aria-label="Save to folder"></select><input id="inew" type="text" placeholder="Or type a new app name" autocomplete="off"><div id="ilist"></div><div class="note hidden" id="irepnote">Pick which stored file each one replaces, then tap Replace now.</div><textarea id="itext" placeholder="Paste the specification or notes here"></textarea><div class="row"><button id="irep" type="button" class="hidden">Replace</button><button id="isave" class="pri" type="button">Save</button></div>
+<dialog id="inbox"><h2 id="it"></h2><select id="ifold" aria-label="Save to folder"></select><input id="inew" type="text" placeholder="Or type a new app name" autocomplete="off"><div id="ilist"></div><p class="note hidden" id="shhint">To update your app, tap <b>Replace</b>. “Save as new” keeps the old file as the current one. Only the copy inside AI box changes: your phone folder does not. Tick the box below to update GitHub too.</p><div class="note hidden" id="irepnote">Pick which stored file each one replaces, then tap Replace now.</div><textarea id="itext" placeholder="Paste the specification or notes here"></textarea><div class="row"><button id="irep" type="button" class="hidden">Replace</button><button id="isave" class="pri" type="button">Save</button></div>
 <label class="chk"><input type="checkbox" id="igh"> Also update on GitHub</label><label class="chk hidden" id="ighrl"><input type="checkbox" id="ighrun"> Then run the workflow</label><select id="ighrepo" class="hidden" aria-label="GitHub repository"></select><input id="ighver" type="text" class="hidden" placeholder="Version e.g. 1.0.1" autocomplete="off"><div class="note hidden" id="ighnote"></div>
 <button id="icancel" style="width:100%;margin-top:8px">Cancel</button></dialog>
 <script>
@@ -372,12 +392,11 @@ try{sel=JSON.parse(LS.get('aibox_sel','[]'))||[]}catch(e){}
 function saveSel(){LS.set('aibox_sel',JSON.stringify(sel))}
 function show(t){tab=t;['send','files','gh','upd','set'].forEach(function(x){$('t-'+x).classList.toggle('hidden',x!==t)});Array.prototype.forEach.call($('nav').children,function(b){b.classList.toggle('on',b.dataset.t===t)});window.scrollTo(0,0);if(typeof tabHook==='function')tabHook(t)}
 $('nav').addEventListener('click',function(e){var b=e.target.closest('button');if(b)show(b.dataset.t)});
-$('tofiles').onclick=function(){show('files')};
+$('tofiles').onclick=function(){$('filesec').classList.remove('hidden');show('files')};
 /* folders: a file in a folder is stored as "Folder/name" */
 function base(n){return n.slice(n.indexOf('/')+1)}
 function dirOf(n){var i=n.indexOf('/');return i<0?'':n.slice(0,i)}
 function leaf(n){return n.slice(n.lastIndexOf('/')+1)}
-function isBuildYml(lf){return /^build(?:[\s._\-]*\(?\d+\)?)?\.ya?ml$/i.test(lf)}
 function join(d,n){return d?d+'/'+n:n}
 function clean(n){return n.replace(/[\/\\]/g,'-').trim()}
 function folders(){var a=[];try{a=JSON.parse(LS.get('aibox_folders','[]'))||[]}catch(e){}FL.forEach(function(f){var d=dirOf(f.name);if(d&&a.indexOf(d)<0)a.push(d)});return a.sort()}
