@@ -113,7 +113,12 @@ nav .ghdot{margin-left:6px;padding:0;font-size:0}.ghdot{display:inline-block;wid
 .dfm{display:block;font-style:normal;font-size:11px;font-weight:700;color:var(--bad)}
 details.oai summary{color:var(--ink);font-size:.98rem;font-weight:700;margin:0}
 .fsmap{display:flex;align-items:stretch;gap:8px;margin-top:4px}.fsmap>div{flex:1;border:1px solid var(--line);background:var(--chip);border-radius:12px;padding:10px;text-align:center}.fsmap b{display:block;font-size:.9rem}.fsmap small{color:var(--dim);font-size:.72rem}.fsmap>span{align-self:center;font-size:1.3rem;color:var(--acc)}
-#bin .f input,#uslist .f input,#ntlist .f input{width:22px;height:22px;flex:none}
+#bin .f input,#ntlist .f input{width:22px;height:22px;flex:none}
+.dpops{border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.dpops .btnrow{margin:0}#dfbar .btnrow{margin-top:4px}.dpops button{min-height:34px !important;padding:4px 6px !important;font-size:.78rem !important}.dpops .note{font-size:.72rem}
+#usync{padding:8px;margin:0;box-shadow:none;border-radius:12px}#usync .sech{margin:0}#usync h2{font-size:.85rem;margin:0}#usync .note{font-size:.72rem;margin:2px 0}
+#usync>label,#usall,#ustick,#uslist [data-us]{display:none !important}#uslist{max-height:168px;overflow:auto}#uslist .f{padding:4px 0;gap:6px}#uslist .n b{font-size:.8rem}#uslist .n small{font-size:.7rem}#uslist button,#usref{min-height:30px !important;padding:2px 10px !important;font-size:.75rem !important}
+#fact button{font-size:.78rem;padding:4px 6px}
 </style>
 </head>
 <body>
@@ -172,12 +177,13 @@ details.oai summary{color:var(--ink);font-size:.98rem;font-weight:700;margin:0}
 <div class="dp" id="dpL"><div class="dph" data-hp="L"><b id="dpLt"></b><span><button type="button" class="sm" data-pall="L" aria-label="Tick all">☑</button><button type="button" class="sm" data-pref="L" aria-label="Refresh">🔄</button><button type="button" class="sm" data-pup="L" aria-label="Up">⬆</button></span></div><div class="dpl" id="dpLl"></div></div>
 <div class="dp" id="dpR"><div class="dph" data-hp="R"><div style="display:flex;align-items:center;gap:6px;min-width:0"><span class="ghdot"></span><b id="dpRt"></b></div><span><button type="button" class="sm" data-pall="R" aria-label="Tick all">☑</button><button type="button" class="sm" data-pref="R" aria-label="Refresh">🔄</button><button type="button" class="sm" data-pup="R" aria-label="Up">⬆</button><button type="button" class="sm" id="dpadd" aria-label="Add repository">＋</button></span></div><div class="dpl" id="dpRl"></div></div>
 </div>
-<div id="dfbar" class="hidden"><div class="note" id="dftext" style="margin:0"></div><div class="btnrow"><button id="dfgh" type="button">Differences → GitHub</button><button id="dfph" type="button">Differences → Phone</button></div></div>
+<div class="dpops"><div id="dfbar" class="hidden"><div class="note" id="dftext" style="margin:0"></div><div class="btnrow"><button id="dfgh" type="button">Differences → GitHub</button><button id="dfph" type="button">Differences → Phone</button></div></div>
 <div class="note" id="dpsum" style="margin:0"></div>
 <div class="btnrow"><button id="dpcg" type="button">Copy → GitHub</button><button id="dpcp" type="button">Copy → Phone</button></div>
 <div class="btnrow"><button id="dpmg" type="button">Move → GitHub</button><button id="dpmp" type="button">Move → Phone</button></div>
 <button id="dpdel" type="button" class="bad" style="width:100%">🗑 Delete ticked</button>
-<div class="note" id="dpact" style="margin:0"></div>
+<div class="note" id="dpact" style="margin:0"></div></div>
+<section id="usync"><div class="sech"><h2>🔨 Build</h2><button id="usref" type="button" class="mini" aria-label="Check">🔄</button></div><p class="note" id="usinfo" style="margin-top:0">Phone storage → GitHub. Only new and different files are uploaded.</p><label class="chk"><input type="checkbox" id="usbuild"> Build the app after syncing</label><button id="usall" type="button" class="pri" style="width:100%;margin-top:8px">⇅ Sync all apps</button><div id="uslist"></div><button id="ustick" type="button" style="width:100%;margin-top:8px">Sync ticked apps</button></section>
 <div class="row" id="fact"><button id="fuse">Send this app…</button><button id="fgh">Push to GitHub</button><button id="fpub">Publish &amp; build</button><button id="fpin">☆ Pin app</button><button id="fdel" class="bad">Delete folder</button></div>
 <details class="card"><summary>＋ Add files or app</summary><div class="in">
 <div class="row"><label class="btn">Upload files<input id="add" type="file" multiple hidden></label><label class="btn">Upload ZIP<input id="zip" type="file" accept=".zip,application/zip" hidden></label></div>
@@ -191,7 +197,6 @@ details.oai summary{color:var(--ink);font-size:.98rem;font-weight:700;margin:0}
 <div id="files"><div class="empty">Loading…</div></div>
 <div class="row"><button id="all">Select all</button><button id="none">Select none</button></div>
 <p class="note">Tap a file to view, share, save, rename or replace it. Same name replaces the old copy.</p></section>
-<section id="usync"><div class="sech"><h2>Sync</h2><button id="usref" type="button" class="mini" aria-label="Check">🔄</button></div><p class="note" id="usinfo" style="margin-top:0">Phone storage → GitHub. Only new and different files are uploaded.</p><label class="chk"><input type="checkbox" id="usbuild"> Build the app after syncing</label><button id="usall" type="button" class="pri" style="width:100%;margin-top:8px">⇅ Sync all apps</button><div id="uslist"></div><button id="ustick" type="button" style="width:100%;margin-top:8px">Sync ticked apps</button></section>
 <section id="pxsec"><h2>🩹 Apply patches</h2><p class="note" style="margin-top:0">Apply an AI's patch file (JSON) to a stored file. The old copy goes to the Recycle bin. Nothing is saved if one patch fails or the code has a syntax error.</p>
 <select id="pxapp" aria-label="App"></select><select id="pxfile" aria-label="Patch file"></select>
 <textarea id="pxtext" placeholder="Or paste the patch JSON here" style="min-height:80px"></textarea>
@@ -210,6 +215,7 @@ details.oai summary{color:var(--ink);font-size:.98rem;font-weight:700;margin:0}
 <button id="ghgo" type="button" style="width:100%;margin-top:8px">Push an app to GitHub…</button>
 <button id="ghapk" type="button" style="width:100%;margin-top:8px">Download latest APK</button>
 <div class="row"><button id="ghopen" type="button">Repo</button><button id="ghact" type="button">Actions</button><button id="ghrel" type="button">Releases</button></div>
+<div class="gh3">Desktop-style file access</div><div class="btnrow"><button id="gdev" type="button">🖥 Editor</button><button id="gfiles" type="button">📂 Files</button><button id="gupl" type="button">⬆ Upload</button></div><p class="note">Opens the chosen repository in your browser. For a desktop layout, tick “Desktop site” in Chrome’s ⋮ menu.</p>
 <button id="ghmkopen" type="button" style="width:100%;margin-top:8px">＋ Create repository ▾</button>
 <div id="ghmkbox"><input type="text" id="ghnew" placeholder="New repository name" autocomplete="off" autocapitalize="off" spellcheck="false"><label class="chk"><input type="checkbox" id="ghpriv"> Private (public is needed for in-app updates)</label><button class="pri" id="ghmk" type="button">Create repository</button></div>
 <button id="ghdelopen" type="button" class="bad" style="width:100%;margin-top:8px">🗑 Delete a repository…</button></section>
@@ -272,7 +278,7 @@ details.oai summary{color:var(--ink);font-size:.98rem;font-weight:700;margin:0}
 <section><h2>Recycle bin <span id="bcount"></span></h2><p class="note" style="margin-top:0">Deleted and replaced files stay 30 days, then are removed when you open the app.</p>
 <details><summary>Show bin</summary><div id="bin"></div><div class="btnrow"><button id="bkall" type="button">Select all</button><button id="bkres" type="button">Restore ticked</button><button id="bkdel" type="button" class="bad">Delete ticked</button></div><button id="bempty" class="bad" style="width:100%;margin-top:8px">Empty bin</button></details></section>
 <section id="ghCard"><h2>GitHub account</h2><p class="note" style="margin-top:0">Used by the GitHub tab. The token is saved once on this phone and stays after updates.</p>
-<input type="text" id="ghrepo" placeholder="Repo: owner/name" autocomplete="off" autocapitalize="off" spellcheck="false"><input type="text" id="ghbranch" placeholder="Branch (main)" autocomplete="off" autocapitalize="off" spellcheck="false"><input type="text" id="ghprefix" placeholder="Folder inside repo (leave empty for repo root)" autocomplete="off" autocapitalize="off" spellcheck="false"><input type="password" id="ghtoken" placeholder="GitHub token" autocomplete="off" autocapitalize="off" spellcheck="false">
+<input type="text" id="ghrepo" placeholder="Repo: owner/name" autocomplete="off" autocapitalize="off" spellcheck="false"><input type="text" id="ghbranch" placeholder="Branch (main)" autocomplete="off" autocapitalize="off" spellcheck="false"><input type="text" id="ghprefix" placeholder="Folder inside repo (leave empty for repo root)" autocomplete="off" autocapitalize="off" spellcheck="false"><input type="password" id="ghtoken" placeholder="GitHub token" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="btnrow"><button id="tknew" type="button">🔑 New token page</button><button id="tklist" type="button">My tokens</button></div><div class="btnrow"><button id="tkpaste" type="button">📋 Paste new token</button><button id="tkshow" type="button">👁 Show</button></div>
 <label class="chk"><input type="checkbox" id="askrepo"> Ask before creating a repository (public or private)</label><p class="note" style="margin-top:0">Off: new repositories are created public.</p>
 <details><summary>How to get a token (phone steps)</summary><p class="note">GitHub website > profile photo > Settings > Developer settings > Personal access tokens > Tokens (classic) > Generate new token (classic). Note: AI box. Expiration: No expiration. Tick <b>repo</b> and <b>workflow</b> (and <b>delete_repo</b> if you want to delete repositories). Generate, copy the token (starts with ghp_) and paste it above. It can create repos, push files and run builds for all your repositories. Repos are public, so never push secrets. Key files (.keystore, .jks, .pem, .key, .env) are skipped.</p></details></section>
 <section id="updCard"><h2>App updates</h2><p class="note" id="updVer" style="margin-top:0"></p>
@@ -2003,11 +2009,11 @@ $('dfph').onclick=function(){if(!DFD)return;var D=DFD;twice('dfph',this,'Differe
   l.reduce(function(c,x){return c.then(function(){return ghGetBlob(D.full,x.sha).then(function(b){var bl=new Blob([b],{type:mime(x.n)});return dbPut({name:x.n,type:bl.type,size:bl.size,added:Date.now(),blob:bl})})})},Promise.resolve()).then(renderFiles).then(function(){return dpDone('Updated '+l.length+' file(s) on the phone.')}).catch(dpFail)})};
 var _th506=tabHook;tabHook=function(t){_th506(t);if(t==='files')usRender(false)};
 
-/* tick several: sync list */
-var _usRender=usRender;usRender=function(force){return _usRender(force).then(function(){[].forEach.call($('uslist').querySelectorAll('[data-us]'),function(b){var f=b.parentNode;if(!b.disabled&&!f.querySelector('input'))f.insertAdjacentHTML('afterbegin','<input type="checkbox" data-ut="'+b.dataset.us+'" aria-label="Tick">')})})};
-$('ustick').onclick=function(){var L=US.list||[],pick=[].map.call($('uslist').querySelectorAll('[data-ut]:checked'),function(c){return L[+c.dataset.ut]}).filter(Boolean),b=this;if(!pick.length)return say('Tick apps in the list first.',true);
-  twice('ustick',b,'Sync ticked apps',function(){b.disabled=true;var ok=[],bad=[],bd=$('usbuild').checked;
-    pick.reduce(function(c,r){return c.then(function(){say('Uploading '+r.app+'…');return usSync(r).then(function(){ok.push(r)},function(){bad.push(r.app)})})},Promise.resolve()).then(function(){say(ok.length+' app(s) uploaded'+(bad.length?', failed: '+bad.join(', '):'')+'.',!!bad.length);if(bd)return Promise.all(ok.map(function(r){return usBuild(r)}))}).then(function(){b.disabled=false;return usRender(true)})})};
+/* build box: build only, no sync here */
+var _usRender=usRender;usRender=function(force){return _usRender(force).then(function(){var L=US.list||[];
+  [].forEach.call($('uslist').children,function(row,i){var r=L[i];if(!r||!row.querySelector('small'))return;row.classList.toggle('hidden',!!r.none);
+    if(!r.err&&r.up)row.querySelector('small').textContent=r.up.length?r.up.length+' file(s) differ':'✅ same as GitHub'});
+  if(L.length)$('usinfo').textContent='Builds what is on GitHub.'})};
 
 /* tick several: recycle bin */
 var _renderBin=renderBin;renderBin=function(){return _renderBin().then(function(){[].forEach.call($('bin').querySelectorAll('button[data-r]'),function(b){if(!b.parentNode.querySelector('input'))b.parentNode.insertAdjacentHTML('afterbegin','<input type="checkbox" data-bk="'+b.dataset.r+'" aria-label="Tick">')})})};
@@ -2024,6 +2030,7 @@ ntDraw=function(){var el=$('ntlist');if(!el)return;var a=ntAll(),rel=relNew();
   el.innerHTML=rel.map(function(r){return row('','⬇ New release: '+r.full.split('/')[1]+' '+r.tag,'Tap to open','https://github.com/'+r.full+'/releases',1)}).concat(a.slice(0,15).map(function(x){return row('<input type="checkbox" data-nk="'+esc(x.id)+'" aria-label="Tick">',x.t,fmtT(x.ts)+' · '+agoT(x.ts),x.u,x.n)})).join('')||'<div class="empty">Nothing yet. Builds, new updates and failed uploads show here.</div>';
   $('ntinfo').textContent=!GH.token?'Add your GitHub token in Settings to watch GitHub.':'Watching GitHub'+(NT.at?' · checked '+new Date(NT.at).toLocaleTimeString():'')+'.'};
 function ntGo(u){var m=/github\.com\/([^\/]+\/[^\/]+)/.exec(u||'');if(!u)return;$('ntd').close();if(!m||!GH.token)return openWeb(u);
+  if(/\/releases/.test(u))return ntAssets(m[1]);
   var r=repoInfo(m[1]);(r?Promise.resolve(r):ghx('GET','/repos/'+m[1])).then(function(x){openRp();rpOpen(x)}).catch(function(){openWeb(u)})}
 $('ntlist').addEventListener('click',function(e){var n=e.target.closest('[data-go]');if(n)ntGo(n.dataset.go)});
 $('ntx').onclick=function(){$('ntd').close()};
@@ -2048,6 +2055,25 @@ function keepSame(repo,br,entries){var ix=entries.filter(function(e){return e.pa
         var linked=m.filter(function(f){return linkOf(dirOf(f.name))===repo});if(linked.length)m=linked;
         return m.reduce(function(c,f){return c.then(function(){return dbPut({name:f.name,type:'text/html',size:now.blob.size,added:Date.now(),blob:now.blob})})},Promise.resolve()).then(function(){
           if(!m.length)return;G.tree[repo]=null;return(DP.R.repo===repo?treeOf(repo,br,true).then(function(t){DP.R.tree=t}):Promise.resolve()).then(renderFiles)})})})})}
+
+/* a release notification opens the download list in the Assets tab */
+function ntAssets(full){LS.set('aibox_asrepo',full);LS.set('aibox_avtab','s');$('asall').checked=true;show('gh');avTab('s');asLoad(true);$('avsec').scrollIntoView()}
+
+/* token page */
+function tkOpen(u){openWeb(u,'_blank')}
+$('tknew').onclick=function(){tkOpen('https://github.com/settings/tokens/new?description=AI%20box&scopes=repo,workflow,delete_repo')};
+$('tklist').onclick=function(){tkOpen('https://github.com/settings/tokens')};
+$('tkshow').onclick=function(){var t=$('ghtoken'),s=t.type==='password';t.type=s?'text':'password';this.textContent=s?'🙈 Hide':'👁 Show'};
+$('tkpaste').onclick=function(){var t=$('ghtoken');function no(){t.value='';t.focus();say('Long-press the token box and tap Paste.')}
+  if(!navigator.clipboard||!navigator.clipboard.readText)return no();
+  navigator.clipboard.readText().then(function(v){v=String(v||'').trim();if(!/^(ghp_|github_pat_)\w+$/.test(v))return say('The clipboard does not hold a GitHub token.',true);
+    t.value=v;t.dispatchEvent(new Event('input'));t.dispatchEvent(new Event('change'));say('New token saved.')},no)};
+
+/* desktop-style GitHub pages */
+function deskOpen(f){var r=ghRepo();if(!/^[^\/\s]+\/[^\/\s]+$/.test(r))return say('Choose a repository first: My repositories.',true);openWeb(f(r,encodeURIComponent(GH.branch||'main')),'_blank')}
+$('gdev').onclick=function(){deskOpen(function(r){return 'https://github.dev/'+r})};
+$('gfiles').onclick=function(){deskOpen(function(r,b){return 'https://github.com/'+r+'/tree/'+b})};
+$('gupl').onclick=function(){deskOpen(function(r,b){return 'https://github.com/'+r+'/upload/'+b})};
 
 })();
 </script>
