@@ -2038,6 +2038,17 @@ var _appBack=window.appBack;window.appBack=function(){if($('gkd').open){$('gkd')
 /* handover files stay on the phone: not counted as differences, not synced */
 var _diffApp=diffApp;diffApp=function(st,rm){function keep(p){var l=leaf(p);return l!==HO_AUTO&&l!==HO_MINE}return _diffApp(st.filter(function(x){return keep(x.rel)}),rm.filter(function(x){return keep(x.path)}))};
 
+/* a push adds the update code to index.html: keep the stored copy identical to what went to GitHub */
+var _push508=pushSafe;pushSafe=function(repo,br,entries,msg,prog){return _push508.apply(this,arguments).then(function(r){return keepSame(repo,br,entries).catch(function(){}).then(function(){return r})})};
+function keepSame(repo,br,entries){var ix=entries.filter(function(e){return e.path==='index.html'})[0];if(!ix)return Promise.resolve();
+  return withUpd(repo,br,entries).then(function(es){var now=es.filter(function(e){return e.path==='index.html'})[0];if(!now||now.blob===ix.blob)return;
+    return Promise.all([gitSha(ix.blob),gitSha(now.blob),dbAll()]).then(function(a){if(a[0]===a[1])return;
+      var files=a[2].filter(function(f){return leaf(f.name)==='index.html'});
+      return Promise.all(files.map(function(f){return gitSha(f.blob).then(function(s){return s===a[0]?f:null})})).then(function(m){m=m.filter(Boolean);
+        var linked=m.filter(function(f){return linkOf(dirOf(f.name))===repo});if(linked.length)m=linked;
+        return m.reduce(function(c,f){return c.then(function(){return dbPut({name:f.name,type:'text/html',size:now.blob.size,added:Date.now(),blob:now.blob})})},Promise.resolve()).then(function(){
+          if(!m.length)return;G.tree[repo]=null;return(DP.R.repo===repo?treeOf(repo,br,true).then(function(t){DP.R.tree=t}):Promise.resolve()).then(renderFiles)})})})})}
+
 })();
 </script>
 <script id="aiboxHead">(function HEAD_CLIENT(){
