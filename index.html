@@ -74,6 +74,26 @@ details#incbox{padding:0}
 nav{box-shadow:0 -2px 12px rgba(0,0,0,.06)}nav button{font-size:.82rem}nav .on{box-shadow:inset 0 3px 0 var(--acc)}
 .fsr{padding:8px 0;border-top:1px solid var(--line)}.fsr:first-child{border-top:0}.fsr small{display:block;color:var(--dim)}
 #dlbw{height:12px;border-radius:8px;background:var(--bg);border:1px solid var(--line);overflow:hidden;margin-top:10px}#dlb{height:100%;width:0;background:linear-gradient(90deg,var(--ok),#7ad7a0);transition:width .25s}
+/* v5.0.14: help buttons, folder sync card, big download buttons */
+.ihelp{flex:none;min-height:30px !important;padding:2px 10px !important;font-size:.78rem !important;font-weight:700;border-radius:99px !important;color:var(--acc);border-color:var(--acc);background:transparent;width:auto !important;margin:0 !important}
+.ihelp.on{background:var(--acc);color:var(--accink)}
+.hbox{background:var(--chip);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;padding:10px 12px;margin:0 0 10px;color:var(--dim);font-size:.82rem;line-height:1.45}
+.hbox p{margin:0 0 6px}.hbox p:last-child{margin:0}
+.hline{display:flex;align-items:center;gap:8px;margin-top:8px}.hline .note{margin:0;flex:1}
+#fsync{border:1.5px solid var(--ok);background:linear-gradient(180deg,color-mix(in srgb,var(--ok) 7%,var(--card)),var(--card))}
+#fsync .sech{flex-wrap:wrap}.fstag{color:var(--dim);font-size:.78rem;font-weight:600}
+.fsflow{display:flex;align-items:stretch;gap:8px;margin:2px 0 4px}
+.fsbox{flex:1;min-width:0;text-align:center;border:1px solid var(--line);background:var(--chip);border-radius:14px;padding:12px 8px}
+.fsbox b{display:block;font-size:.95rem}.fsbox small{display:block;color:var(--dim);font-size:.76rem;margin-top:4px}
+.fsarr{align-self:center;color:var(--acc);font-size:1.5rem;font-weight:700;flex:none}
+#fsync .fsbig{min-height:54px;font-size:1.05rem;border-radius:16px;margin-top:10px}
+#fsync .fswide{display:block;width:100%;margin-top:8px;min-height:46px}
+#fsync #fslist{margin-top:10px}#fsync .fsr .f b{font-size:1rem}
+#updInstallBtn,#ghapk,#pubapk{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;margin-top:10px;font-size:1.1rem;font-weight:800;letter-spacing:.2px;border:0;border-radius:18px;color:#04210f;background:linear-gradient(135deg,#16a34a,#22c55e 55%,#6ee7a0);box-shadow:0 6px 20px rgba(34,197,94,.45),inset 0 1px 0 rgba(255,255,255,.4);animation:dlglow 2.4s ease-in-out infinite}
+#updInstallBtn::before,#ghapk::before,#pubapk::before{content:"⬇";display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(4,33,15,.16);font-size:1.15rem}
+#updInstallBtn:active,#ghapk:active,#pubapk:active{transform:scale(.97)}
+@keyframes dlglow{0%,100%{box-shadow:0 6px 20px rgba(34,197,94,.40),inset 0 1px 0 rgba(255,255,255,.4)}50%{box-shadow:0 8px 28px rgba(34,197,94,.75),inset 0 1px 0 rgba(255,255,255,.4)}}
+@media (prefers-reduced-motion:reduce){#updInstallBtn,#ghapk,#pubapk{animation:none}}
 </style>
 </head>
 <body>
@@ -105,7 +125,6 @@ nav{box-shadow:0 -2px 12px rgba(0,0,0,.06)}nav button{font-size:.82rem}nav .on{b
 </details>
 </div>
 <button id="amore" class="big">Add more files ▾</button><div id="awrap" class="hidden"><div class="row"><select id="asort" aria-label="Sort"><option value="az">Name A → Z</option><option value="za">Name Z → A</option><option value="new">Newest first</option><option value="old">Oldest first</option><option value="big">Largest first</option><option value="small">Smallest first</option></select><select id="atype" aria-label="File type"><option value="all">All types</option><option value="html">HTML</option><option value="code">Code (js, json, yml)</option><option value="note">Notes (md, txt)</option><option value="img">Images</option><option value="other">Other</option></select></div><div id="afiles"></div></div>
-<div class="btnrow"><label class="btn">📷 Add screenshot<input id="ashot" type="file" accept="image/*" multiple hidden></label><label class="btn">📎 Add files<input id="afadd" type="file" multiple hidden></label></div><p class="note" id="asrcn" style="margin:2px 2px 0">Add files opens your phone storage. Added files are saved in this app and ticked.</p>
 <div class="btnrow"><button id="apick" type="button">🤖 AI picks files</button><button id="askb" type="button">🧩 Skills ▾</button></div>
 <div id="apickbox" class="hidden"><textarea id="apaste" placeholder="Paste the AI answer here (the file names it chose)" style="min-height:90px"></textarea><button id="atick" type="button" class="pri">Tick the files it named</button><p class="note">The AI gets only the file names and sizes. Paste its reply and the app ticks those files for you.</p></div>
 <div id="askw" class="hidden"><div id="askl"></div><p class="note" id="askn"></p><input id="askt" type="text" placeholder="New skill name" autocomplete="off"><textarea id="aska" placeholder="One short instruction the AI must always follow." style="min-height:70px"></textarea><button id="askadd" type="button" class="pri">Add skill</button><p class="note">Ticked skills are added to every prompt from this tab. Each skill costs a few tokens, so keep only what you need.</p></div>
@@ -114,9 +133,9 @@ nav{box-shadow:0 -2px 12px rgba(0,0,0,.06)}nav button{font-size:.82rem}nav .on{b
 <div class="btnrow"><button id="aprompt" type="button">Prompt + files</button><button id="aponly" type="button">Prompt only</button><button id="apre" type="button">Preview prompt</button></div>
 <pre id="aout" class="hidden"></pre>
 </section>
-<section><h2>Open an AI app</h2><div id="apps" class="grid"></div>
+<section><div class="sech"><h2>Open an AI app</h2><button type="button" class="ihelp" data-h="h_open" aria-label="Help">ⓘ Help</button></div><div class="hbox hidden" id="h_open">Copies your prompt, then opens the AI. Links can’t attach files, so use the button above for files.</div><div id="apps" class="grid"></div>
 <select id="mode" aria-label="Open in"><option value="app">Open the installed app</option><option value="web">Open the website</option></select>
-<p class="note">Copies your prompt, then opens the AI. Links can’t attach files, so use the button above for files.</p></section>
+</section>
 </div>
 <div id="t-files" class="hidden">
 <section><h2>Stored files</h2>
@@ -129,7 +148,25 @@ nav{box-shadow:0 -2px 12px rgba(0,0,0,.06)}nav button{font-size:.82rem}nav .on{b
 <div class="row"><button id="updir" style="margin-top:8px">Upload app folder</button><button id="dirref" type="button" class="ico" aria-label="Refresh from the chosen folder" style="margin-top:8px;flex:none">🔄</button></div>
 <div class="row"><button id="fnew">New app folder</button><button id="fnote">New note / spec</button></div>
 <div class="row" id="fact"><button id="fuse">Send this app…</button><button id="fgh">Push to GitHub</button><button id="fpub">Publish &amp; build</button><button id="fpin">☆ Pin app</button><button id="fdel" class="bad">Delete folder</button></div>
-<p class="note">Tap a file to view, share, save, rename or replace it. Same name replaces the old copy.</p></section>
+<div class="hline"><span class="note">Tap a file to open it.</span><button type="button" class="ihelp" data-h="h_files" aria-label="Help">ⓘ Help</button></div><div class="hbox hidden" id="h_files" style="margin-top:8px">Tap a file to view, share, save, rename or replace it. Same name replaces the old copy.</div></section>
+<section id="fsync">
+<div class="sech"><h2>🔁 Folder sync</h2><button type="button" class="ihelp" data-h="h_fs" aria-label="Help">ⓘ Help</button></div>
+<div class="hbox hidden" id="h_fs"><p><b>Phone folder</b> = the folder you see in File Explorer. <b>Stored files</b> = the copies kept inside this app. Sync keeps them the same.</p><p><b>Sync all now</b> syncs every linked folder. <b>Check folders</b> only compares and changes nothing. <b>Sync</b> on a row syncs just that folder. ✕ unlinks it; stored files are kept.</p><p><b>Sync rules</b> chooses which copy is main and whether to sync when the app opens.</p><p><b>Copy to phone folder</b> writes this app's stored files into its phone folder. If this app version cannot write there yet, it saves a ZIP to Downloads instead, so nothing is lost. Replaced and overwritten files always go to the Recycle bin first.</p></div>
+<div class="fsflow"><div class="fsbox"><b>📱 Phone folder</b><small>What File Explorer shows</small></div><span class="fsarr">⇄</span><div class="fsbox"><b>🗂️ Stored files</b><small>Copies inside AI box</small></div></div>
+<button id="fsnow" type="button" class="pri fsbig">Sync all now</button>
+<button id="fscheck" type="button" class="fswide">Check folders</button>
+<div id="fslist"></div>
+<p class="note" id="fsnote"></p>
+<details class="card"><summary>⚙️ Sync rules</summary><div class="in">
+<select id="fsmain" aria-label="Main copy"><option value="newest">Newest change wins</option><option value="folder">Phone folder is main (stored files follow it, extras are removed)</option><option value="app">Stored files are main (folder only adds new files)</option></select>
+<label class="chk"><input type="checkbox" id="fsauto"> Sync automatically when the app opens</label></div></details>
+<details class="card"><summary>💾 Copy or export files</summary><div class="in">
+<button id="fsgh" type="button" style="width:100%;margin-top:8px">⬇ Copy all files from GitHub repositories…</button>
+<div class="gh3">Save app files to the phone</div>
+<select id="fsapp" aria-label="App" style="margin-top:0"></select>
+<select id="fsout" aria-label="How to copy"><option value="add">Only add files the phone folder does not have</option><option value="rep">Replace the files in the phone folder</option></select>
+<div class="btnrow"><button id="fsput" type="button" class="pri">💾 Copy to phone folder</button><button id="fszip" type="button">📦 Save as ZIP</button></div></div></details>
+</section>
 <section id="gmon"><div class="sech"><h2>GitHub files (live)</h2><button id="gmref" type="button" class="mini" aria-label="Refresh">🔄</button></div>
 <div class="note" id="gmnote" style="margin-top:0">Your GitHub repositories, like stored apps. Tap one to see its files and whether they match your stored copy.</div>
 <div id="gmlist"></div><div id="gmview" class="hidden"><button id="gmback" class="big" type="button">‹ All repositories</button><h2 id="gmname" style="margin-top:10px"></h2><select id="gmlnk" aria-label="Linked stored app"></select><div class="note" id="gminfo"></div><div id="gmfiles"></div></div></section>
@@ -152,32 +189,20 @@ nav{box-shadow:0 -2px 12px rgba(0,0,0,.06)}nav button{font-size:.82rem}nav .on{b
 </div>
 <div id="t-upd" class="hidden"><section><div class="sech"><h2>Apps updates</h2><button id="relref" type="button" class="mini" aria-label="Refresh">🔄</button></div><p class="note" id="relinfo" style="margin-top:0"></p><div id="pendbox"></div><select id="relapp" aria-label="App folder"></select><div id="wfbox"></div><div id="relbox"></div></section></div>
 <div id="t-set" class="hidden">
-<section><h2>Send an app to</h2><select id="sendto" aria-label="Send an app to"></select><p class="note">With an AI app chosen, files are saved to your phone and the app opens. Attach the saved file there.</p></section>
+<section><div class="sech"><h2>Send an app to</h2><button type="button" class="ihelp" data-h="h_sendto" aria-label="Help">ⓘ Help</button></div><div class="hbox hidden" id="h_sendto">With an AI app chosen, files are saved to your phone and the app opens. Attach the saved file there.</div><select id="sendto" aria-label="Send an app to" style="margin-top:0"></select></section>
 <section><h2>Appearance</h2><select id="theme" aria-label="Theme" style="margin-top:0"><option value="auto">Automatic (phone setting)</option><option value="dark">Dark</option><option value="light">Light</option></select><div id="sw" class="sw"></div></section>
-<section><h2>Auto-load folder</h2><p class="note" id="rootmsg" style="margin-top:0"></p>
+<section><div class="sech"><h2>Auto-load folder</h2><button type="button" class="ihelp" data-h="h_auto" aria-label="Help">ⓘ Help</button></div><div class="hbox hidden" id="h_auto">Each sub-folder becomes an app. New and changed files load when you open this app. Folders chosen with Upload app folder are synced too.</div><p class="note" id="rootmsg" style="margin-top:0"></p>
 <div class="row"><button id="rootpick">Choose folder</button><button id="rootsync">Sync now</button><button id="rootoff" class="bad">Stop</button></div>
-<p class="note">Each sub-folder becomes an app. New and changed files load when you open this app. Folders chosen with Upload app folder are synced too.</p></section>
-<section id="fsync"><h2>Folder sync</h2><p class="note" style="margin-top:0"><b>Phone folder</b> = the folder you see in File Explorer. <b>Stored files</b> = the copies kept inside this app. Sync keeps them the same.</p>
-<select id="fsmain" aria-label="Main copy"><option value="newest">Newest change wins</option><option value="folder">Phone folder is main (stored files follow it, extras are removed)</option><option value="app">Stored files are main (folder only adds new files)</option></select>
-<label class="chk"><input type="checkbox" id="fsauto"> Sync automatically when the app opens</label>
-<div id="fslist" style="margin-top:6px"></div>
-<button id="fsgh" type="button" style="width:100%;margin-top:8px">⬇ Copy all files from GitHub repositories…</button>
-<div class="gh3">Save app files to the phone</div>
-<select id="fsapp" aria-label="App" style="margin-top:0"></select>
-<select id="fsout" aria-label="How to copy"><option value="add">Only add files the phone folder does not have</option><option value="rep">Replace the files in the phone folder</option></select>
-<div class="btnrow"><button id="fsput" type="button" class="pri">💾 Copy to phone folder</button><button id="fszip" type="button">📦 Save as ZIP</button></div>
-<p class="note">Copy to phone folder writes this app's stored files into its phone folder. If this app version cannot write there yet, it saves a ZIP to Downloads instead, so nothing is lost. Replaced and overwritten files always go to the Recycle bin first.</p>
-<div class="btnrow"><button id="fscheck" type="button">Check folders</button><button id="fsnow" type="button" class="pri">Sync all now</button></div>
-<p class="note" id="fsnote"></p></section>
-<section><h2>Backup, export and import</h2>
+</section>
+<section><div class="sech"><h2>Backup, export and import</h2><button type="button" class="ihelp" data-h="h_bak" aria-label="Help">ⓘ Help</button></div><div class="hbox hidden" id="h_bak">One file holds all stored files and prompts. Importing adds to what you have; same names are replaced.</div>
 <label class="chk"><input type="checkbox" id="bgh"> Include GitHub repository files</label><input type="text" id="bghr" placeholder="Other repos: owner/name, owner/name" autocapitalize="off" spellcheck="false">
 <button id="bexp" class="pri" style="margin-top:0">Export backup (save)</button>
 <button id="bshare" style="width:100%;margin-top:8px">Share backup</button>
 <label class="btn">Import backup<input id="bimp" type="file" accept=".json,application/json" hidden></label>
-<p class="note">One file holds all stored files and prompts. Importing adds to what you have; same names are replaced.</p></section>
-<section><h2>Recycle bin <span id="bcount"></span></h2><p class="note" style="margin-top:0">Deleted and replaced files stay 30 days, then are removed when you open the app.</p>
+</section>
+<section><div class="sech"><h2>Recycle bin <span id="bcount"></span></h2><button type="button" class="ihelp" data-h="h_bin" aria-label="Help">ⓘ Help</button></div><div class="hbox hidden" id="h_bin">Deleted and replaced files stay 30 days, then are removed when you open the app.</div>
 <details><summary>Show bin</summary><div id="bin"></div><button id="bempty" class="bad" style="width:100%;margin-top:8px">Empty bin</button></details></section>
-<section id="ghCard"><h2>GitHub account</h2><p class="note" style="margin-top:0">Used by the GitHub tab. The token is saved once on this phone and stays after updates.</p>
+<section id="ghCard"><div class="sech"><h2>GitHub account</h2><button type="button" class="ihelp" data-h="h_ghacc" aria-label="Help">ⓘ Help</button></div><div class="hbox hidden" id="h_ghacc">Used by the GitHub tab. The token is saved once on this phone and stays after updates.</div>
 <input type="text" id="ghrepo" placeholder="Repo: owner/name" autocomplete="off" autocapitalize="off" spellcheck="false"><input type="text" id="ghbranch" placeholder="Branch (main)" autocomplete="off" autocapitalize="off" spellcheck="false"><input type="text" id="ghprefix" placeholder="Folder inside repo (leave empty for repo root)" autocomplete="off" autocapitalize="off" spellcheck="false"><input type="password" id="ghtoken" placeholder="GitHub token" autocomplete="off" autocapitalize="off" spellcheck="false">
 <details><summary>How to get a token (phone steps)</summary><p class="note">GitHub website > profile photo > Settings > Developer settings > Personal access tokens > Tokens (classic) > Generate new token (classic). Note: AI box. Expiration: No expiration. Tick <b>repo</b> and <b>workflow</b>. Generate, copy the token (starts with ghp_) and paste it above. It can create repos, push files and run builds for all your repositories. Repos are public, so never push secrets. Key files (.keystore, .jks, .pem, .key, .env) are skipped.</p></details></section>
 <section id="updCard"><h2>App updates</h2><p class="note" id="updVer" style="margin-top:0"></p>
@@ -187,7 +212,7 @@ nav{box-shadow:0 -2px 12px rgba(0,0,0,.06)}nav button{font-size:.82rem}nav .on{b
 <button class="pri good hidden" id="updInstallBtn" type="button">Download &amp; install</button>
 <label class="chk"><input type="checkbox" id="updAuto"> Check automatically when the app opens</label>
 <div class="row" style="margin-top:12px;align-items:center"><div class="note" style="margin:0;flex:1">Latest releases of this app</div><button id="updrelref" type="button" class="mini" aria-label="Refresh" style="flex:none">🔄</button></div><div id="updrel"></div>
-<div class="note" style="margin-top:12px">Update link</div><input type="text" id="updUrl" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://github.com/USER/REPO/releases/latest/download/version.json">
+<div class="hline" style="margin-top:12px"><span class="note">Update link</span><button type="button" class="ihelp" data-h="h_upl" aria-label="Help">ⓘ Help</button></div><div class="hbox hidden" id="h_upl" style="margin-top:8px">The app checks this link for the newest version. It is filled in for you when the app is built; change it only if the releases moved.</div><input type="text" id="updUrl" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://github.com/USER/REPO/releases/latest/download/version.json">
 <button id="updshare" type="button" style="width:100%;margin-top:8px">Open link in another browser</button></section>
 </div>
 </main>
@@ -786,7 +811,7 @@ function fmtD(t){return new Date(t).toLocaleDateString()}
 function setLink(a,r){if(!a||!r)return;var m=jget('aibox_link')||{};m[a]=r;LS.set('aibox_link',JSON.stringify(m))}
 function lw(s){return String(s).toLowerCase()}
 function ghLine(){$('ghline').textContent=GH.repo?('Selected: '+GH.repo+' · branch '+(GH.branch||'main')):'No repository selected. Set it in Settings, or open My repositories.'}
-function tabHook(t){try{if(t==='files')gmEnter();if(t==='upd')relEnter();if(t==='set'){updRelEnter();fsCheck()}if(t==='gh'){ghLine();$('gexp').open=false;avEnter()}}catch(e){}}
+function tabHook(t){try{if(t==='files'){gmEnter();fsCheck()}if(t==='upd')relEnter();if(t==='set'){updRelEnter()}if(t==='gh'){ghLine();$('gexp').open=false;avEnter()}}catch(e){}}
 $('fsortb').onclick=function(){$('fpanel').classList.toggle('hidden')};
 $('ghmkopen').onclick=function(){$('ghmkbox').classList.toggle('hidden')};
 $('bell').onclick=function(){show('upd')};
@@ -1058,7 +1083,7 @@ function fsCheck(){var el=$('fslist');if(!el)return Promise.resolve();fsInit();
   if(!fp()){el.innerHTML='<div class="empty">Folder sync works in the installed app.</div>';return Promise.resolve()}
   var m=jget('aibox_src')||{},r=jget('aibox_root'),jobs=[];
   Object.keys(m).forEach(function(k){jobs.push({key:k,name:m[k].name||k,uri:m[k].uri,app:k})});if(r)jobs.push({key:'',name:r.name,uri:r.uri,app:'',root:1});
-  if(!jobs.length){el.innerHTML='<div class="empty">No phone folder linked yet. Use Upload app folder in the Files tab, or Auto-load folder above.</div>';return Promise.resolve()}
+  if(!jobs.length){el.innerHTML='<div class="empty">No phone folder linked yet. Use Upload app folder in the Files tab, or Auto-load folder in Settings.</div>';return Promise.resolve()}
   if(FSB)return Promise.resolve();FSB=true;
   return jobs.reduce(function(c,j){return c.then(function(){return fp().list({uri:j.uri}).then(function(x){j.c=fsCompare(x.files||[],j.app)},function(){j.err=1})})},Promise.resolve()).then(function(){FSB=false;
     el.innerHTML=jobs.map(function(j,i){return '<div class="fsr"><div class="f" style="border:0;padding:0"><div class="n"><b>'+(j.root?'📂 All folders in ':'📁 ')+esc(j.root?j.name:j.app)+'</b><small>'+(j.err?'Folder not readable. Choose it again.':esc(fsLine(j.c)))+'</small></div><button type="button" class="sm" data-fsy="'+i+'">Sync</button>'+(j.root?'':'<button type="button" class="sm bad" data-fsx="'+esc(j.key)+'" aria-label="Unlink">✕</button>')+'</div></div>'}).join('');el._jobs=jobs},function(){FSB=false})}
@@ -1168,78 +1193,9 @@ $('fsput').onclick=function(){var app=$('fsapp').value;if(!app)return say('Choos
   var m=jget('aibox_src')||{},rep=$('fsout').value==='rep';
   function go(uri){twice('fsput',$('fsput'),'💾 Copy to phone folder',function(){fsPutRun(app,uri,rep)})}
   if(m[app])return go(m[app].uri);pickDir(function(d){m[app]={uri:d.uri,name:d.name};LS.set('aibox_src',JSON.stringify(m));fsAppDraw();go(d.uri)})};
+/* v5.0.14: tap-to-open help boxes */
+document.addEventListener('click',function(e){var b=e.target.closest('.ihelp');if(!b)return;var h=$(b.dataset.h);if(!h)return;h.classList.toggle('hidden');b.classList.toggle('on',!h.classList.contains('hidden'))});
 })();
-/* ---- Send tab: add files from phone storage (from v5.0.16, phone only) ---- */
-function axAdd(files){var a=$('asel').value;files=[].slice.call(files||[]);if(!files.length)return;if(!a)return say('Choose an app first. Add one in the Files tab.',true);
-  files.reduce(function(c,f){return c.then(function(l){var n=a+'/'+clean(f.name),k=2;while(FL.some(function(x){return x.name===n})||l.indexOf(n)>-1)n=a+'/'+clean(f.name).replace(/(\.[^.]*)?$/,'-'+(k++)+'$1');return dbPut({name:n,type:f.type||mime(n),size:f.size,added:Date.now(),blob:f}).then(function(){l.push(n);return l})})},Promise.resolve([]))
-  .then(function(names){names.forEach(function(n){picked[n]=true});return renderFiles().then(function(){renderApp();say(names.length+' file(s) added and ticked.')})}).catch(function(x){say('Could not save: '+((x&&x.message)||x),true)})}
-$('ashot').onchange=function(){axAdd(this.files);this.value=''};$('afadd').onchange=function(){axAdd(this.files);this.value=''};
 </script>
-<script id="aiboxHead">(function HEAD_CLIENT(){
-  if(window.__aiboxHead)return;window.__aiboxHead=1;
-  var C=window.APP_CONFIG||{},m=/github\.com\/([^\/\s]+\/[^\/\s]+)\//.exec(C.updateUrl||'');
-  if(!m||!C.version||C.version==='dev')return;
-  var repo=m[1],cur=String(C.version).replace(/^v/i,''),P='aiboxhead_'+repo.replace(/[^\w]/g,'_')+'_';
-  function ls(k,v){try{if(v===undefined)return localStorage.getItem(P+k)||'';if(v==='')localStorage.removeItem(P+k);else localStorage.setItem(P+k,v)}catch(e){}return ''}
-  function cmp(a,b){a=String(a).replace(/^v/i,'').split('.');b=String(b).replace(/^v/i,'').split('.');for(var i=0;i<Math.max(a.length,b.length);i++){var x=parseInt(a[i],10)||0,y=parseInt(b[i],10)||0;if(x!==y)return x>y?1:-1}return 0}
-  function el(t,css,txt){var e=document.createElement(t);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;return e}
-  var BASE='font-family:inherit;',BTN='padding:12px 16px;border:0;border-radius:12px;font-size:1rem;font-weight:700;background:var(--accent,#ff9f1c);color:#1a1200;cursor:pointer;';
-  var BTN2='padding:12px 16px;border:1px solid currentColor;border-radius:12px;font-size:1rem;font-weight:700;background:transparent;color:inherit;cursor:pointer;';
-  var box=null,stt=null,tmr=0;
-  function openUrl(u){try{window.open(u,'_blank')}catch(e){location.href=u}}
-  function ready(f){if(document.body)f();else document.addEventListener('DOMContentLoaded',f)}
-  function st(t){if(stt)stt.textContent=t}
-  function done(tag){if(tag)ls('later',tag);clearInterval(tmr);try{if(box)box.remove()}catch(e){}box=null;stt=null}
-  function upd(){var chk=document.getElementById('updCheckBtn');
-    if(!chk){openUrl('https://github.com/'+repo+'/releases/latest');return}
-    st('Checking for the update…');chk.click();var n=0,went=0;clearInterval(tmr);
-    tmr=setInterval(function(){n++;var ins=document.getElementById('updInstallBtn'),mg=document.getElementById('updMsg');
-      if(mg&&mg.textContent)st(mg.textContent);
-      if(ins&&!went&&!ins.classList.contains('hidden')){went=1;ins.click()}
-      if(n===40&&!went)st('Could not start the update here. You can update later from Settings.');
-      if(n>600||!box)clearInterval(tmr)},500)}
-  function show(tag,notes){ready(function(){if(box)return;
-    box=el('div','position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147482000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:18px;'+BASE);
-    var card=el('div','background:var(--panel,#171e23);color:var(--text,#e7edf0);border:1px solid var(--line,#2a363e);border-radius:16px;padding:18px;max-width:420px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.5)');
-    card.appendChild(el('div','font-size:.7rem;letter-spacing:.06em;opacity:.6;margin-bottom:6px','UPDATE AVAILABLE'));
-    card.appendChild(el('h2','margin:0 0 8px;font-size:1.15rem','A new update is ready'));
-    if(notes){card.appendChild(el('div','font-size:.8rem;opacity:.7;margin-bottom:4px','What is new'));card.appendChild(el('p','margin:0 0 12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere',notes))}
-    stt=el('p','min-height:1.2em;margin:0 0 8px;font-size:.85rem;opacity:.85','');card.appendChild(stt);
-    var row=el('div','display:flex;gap:8px'),b1=el('button',BTN+'flex:1','Update now'),b2=el('button',BTN2+'flex:1','Later');
-    b1.onclick=upd;b2.onclick=function(){done(tag)};box.onclick=function(e){if(e.target===box)done(tag)};
-    row.appendChild(b1);row.appendChild(b2);card.appendChild(row);box.appendChild(card);document.body.appendChild(box)})}
-  function check(force){var au=document.getElementById('updAuto');if(au&&!au.checked)return;
-    if(!force&&Date.now()-(+ls('t')||0)<600000)return;ls('t',String(Date.now()));
-    try{fetch('https://raw.githubusercontent.com/'+repo+'/HEAD/aibox-notice.json?t='+(Date.now()/60000|0),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
-      var a=j&&j.announce;if(!a||!a.version)return;var tag=String(a.version).replace(/^v/i,'');if(cmp(tag,cur)<=0||ls('later')===tag)return;
-      show(tag,String(a.msg||'').slice(0,600))}).catch(function(){})}catch(e){}}
-  var cat=null;
-  function others(){return((cat&&cat.apps)||[]).filter(function(a){return a&&a.repo&&String(a.repo).toLowerCase()!==repo.toLowerCase()})}
-  function paintBtn(){ready(function(){var card=document.getElementById('updCard'),b=document.getElementById('aiboxMoreBtn');
-    if(!others().length){if(b)b.remove();return}
-    if(!card)return;var label='More apps from '+(cat.owner||'the owner');
-    if(!b){b=el('button','padding:10px 16px;margin:6px',label);b.id='aiboxMoreBtn';b.type='button';b.onclick=more;card.appendChild(b)}else b.textContent=label})}
-  function loadCat(){try{cat=JSON.parse(ls('cat')||'null')}catch(e){cat=null}paintBtn();
-    try{fetch('https://raw.githubusercontent.com/'+repo.split('/')[0]+'/aibox-catalog/HEAD/apps.json?t='+(Date.now()/60000|0),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.apps)return;cat=j;ls('cat',JSON.stringify(j));paintBtn()}).catch(function(){})}catch(e){}}
-  function grab(a,btn,msg){btn.disabled=true;msg.textContent='Looking for the latest version…';
-    fetch('https://api.github.com/repos/'+a.repo+'/releases/latest',{headers:{'Accept':'application/vnd.github+json'}}).then(function(r){if(!r.ok)throw new Error('none');return r.json()}).then(function(j){
-      var f=(j.assets||[]).filter(function(x){return /\.apk$/i.test(x.name)})[0];if(!f)throw new Error('none');msg.textContent='Downloading '+f.name+'…';
-      return fetch(f.url,{headers:{'Accept':'application/octet-stream'}}).then(function(r){if(!r.ok)throw new Error('dl');return r.blob()}).then(function(bl){
-        var u=URL.createObjectURL(bl),x=document.createElement('a');x.href=u;x.download=f.name;document.body.appendChild(x);x.click();x.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);
-        msg.textContent='Downloaded. Open it from Downloads or the notification and tap Install.'},function(){try{window.open(f.browser_download_url,'_blank')}catch(e){}msg.textContent='Opening the download in your browser…'})})
-    .catch(function(e){msg.textContent=e&&e.message==='none'?'Not available to download yet.':'Could not download. Try again later.'}).then(function(){btn.disabled=false})}
-  function more(){ready(function(){var l=others();if(!l.length||document.getElementById('aiboxMore'))return;
-    var ov=el('div','position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147482500;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:18px;'+BASE);ov.id='aiboxMore';
-    var card=el('div','background:var(--panel,#171e23);color:var(--text,#e7edf0);border:1px solid var(--line,#2a363e);border-radius:16px;padding:16px;max-width:440px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.5)');
-    card.appendChild(el('h2','margin:0 0 10px;font-size:1.1rem','More apps from '+(cat.owner||'the owner')));
-    l.forEach(function(a){var row=el('div','border:1px solid var(--line,#2a363e);border-radius:12px;padding:10px;margin-bottom:8px');
-      row.appendChild(el('div','font-weight:700',a.name||String(a.repo).split('/')[1]));if(a.desc)row.appendChild(el('div','font-size:.8rem;opacity:.75;margin:2px 0 8px',a.desc));
-      var b=el('button',BTN+'padding:8px 14px;font-size:.85rem','Download'),msg=el('div','font-size:.78rem;opacity:.85;margin-top:6px;min-height:1em','');
-      b.onclick=function(){grab(a,b,msg)};row.appendChild(b);row.appendChild(msg);card.appendChild(row)});
-    var x=el('button',BTN2+'width:100%','Close');x.onclick=function(){ov.remove()};card.appendChild(x);ov.onclick=function(e){if(e.target===ov)ov.remove()};
-    ov.appendChild(card);document.body.appendChild(ov)})}
-  window.aiboxHead={check:function(){check(true)},more:more};
-  function start(){loadCat();setTimeout(check,2500);document.addEventListener('visibilitychange',function(){if(!document.hidden)check()})}
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start()
-})();</script></body>
+</body>
 </html>
