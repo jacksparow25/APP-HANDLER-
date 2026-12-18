@@ -49,6 +49,12 @@ details summary{cursor:pointer;color:var(--dim);font-size:.8rem;margin-top:10px}
 #vpen.on{background:var(--acc);color:var(--accink)}#vedit{min-height:46vh;font:12px/1.4 ui-monospace,Menlo,monospace}
 .rel{padding:10px 0;border-top:1px solid var(--line)}.rel:first-child{border-top:0}.rel b{font-size:1.02rem}.rel small{display:block;color:var(--dim)}.rel.isnew{border-left:4px solid var(--ok);padding-left:8px}.rel.isnew b,.f b.isnew{color:var(--ok)}.tagn.g{background:var(--ok);color:#06210f}.tagn{background:var(--acc);color:var(--accink);border-radius:99px;padding:0 7px;font-size:.7rem;margin-left:6px}
 .gh3{font-size:.8rem;color:var(--dim);margin:14px 0 2px;text-transform:uppercase;letter-spacing:.04em}
+.f.asrow,.f.asrow:first-child{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0}
+.f.asrow.apk{border:2px solid var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.aico{font-size:1.6rem;flex:none;width:36px;text-align:center}
+.f .dlb{min-height:50px;min-width:116px;padding:6px 14px;font-size:.95rem;font-weight:700;border-radius:12px;background:var(--acc);color:var(--accink);border-color:var(--acc);box-shadow:0 2px 6px #0003}
+.f.apk .dlb{background:var(--ok);border-color:var(--ok);color:#06210f}
+.tagapk{background:var(--ok);color:#06210f;border-radius:6px;padding:1px 7px;font-size:.7rem;font-weight:800;margin-left:6px;vertical-align:middle}
 .mini{min-height:34px;padding:2px 10px;font-size:1rem;flex:none}.sech{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.sech h2{margin:0}
 #t-files h2{font-size:14px;margin:4px 0}#fsel{padding-top:6px;padding-bottom:6px;font-size:14px}
 /* v3.1 look */
@@ -228,6 +234,10 @@ details.oai summary{color:var(--ink);font-size:.98rem;font-weight:700;margin:0}
 <div class="gh3">Which copy wins</div>
 <select id="fsmain" aria-label="Main copy"><option value="newest">Newest change wins</option><option value="folder">Phone folder is main (stored files follow it, extras are removed)</option><option value="app">Stored files are main (folder only adds new files)</option></select>
 <label class="chk"><input type="checkbox" id="fsauto"> Sync automatically when the app opens</label>
+<div class="gh3">Daily backup</div>
+<label class="chk"><input type="checkbox" id="dbkon"> Back up stored files to GitHub once a day</label>
+<p class="note" id="dbknote" style="margin-top:0"></p>
+<button id="dbknow" type="button" style="width:100%">☁ Back up to GitHub now</button>
 <div class="gh3">Auto-load folder</div><p class="note" id="rootmsg" style="margin-top:0"></p>
 <div class="btnrow"><button id="rootpick" type="button">Choose folder</button><button id="rootsync" type="button">Sync now</button><button id="rootoff" type="button" class="bad">Stop</button></div>
 <p class="note">Each sub-folder becomes an app.</p></div></details>
@@ -1813,6 +1823,30 @@ function dpRepoToPhone(){var R=DP.R,ks=Object.keys(R.sel);if(!ks.length)return s
 
 
 
+/* Daily backup: stored files -> GitHub, at most once every 24 hours while the app is open */
+var DBK={busy:false};
+function dbkOn(){return LS.get('aibox_dbk','1')!=='0'}
+function dbkLast(){return +LS.get('aibox_dbklast','0')||0}
+function dbkNote(){var el=$('dbknote');if(!el)return;var t=dbkLast();el.textContent=(dbkOn()?'On. ':'Off. ')+(t?'Last backup: '+new Date(t).toLocaleString()+'. ':'No backup yet. ')+'It runs when the app is open and 24 hours have passed. Only new and different files are uploaded; nothing is deleted on GitHub.'}
+function dbkRun(manual){
+  if(DBK.busy||US.busy){if(manual)say('Busy, try again in a moment.');return Promise.resolve()}
+  if(!GH.token){if(manual)say('Add your GitHub token in Settings first.',true);return Promise.resolve()}
+  var ds=folders();if(!ds.length){if(manual)say('No stored apps to back up.');return Promise.resolve()}
+  DBK.busy=US.busy=true;US.force=true;LS.set('aibox_dbktry',String(Date.now()));var ok=0,files=0,bad=[];
+  if(manual)say('Backing up to GitHub…');
+  return dbAll().then(function(l){FL=l;return G.repos.length?0:ghx('GET','/user/repos?per_page=100&sort=pushed&affiliation=owner').then(function(r){G.repos=r})})
+  .then(function(){return ds.reduce(function(c,a){return c.then(function(){return usCheck(a).then(function(r){if(r.none||r.err||!r.up.length)return;return usSync(r).then(function(){ok++;files+=r.up.length},function(){bad.push(r.app)})})})},Promise.resolve())})
+  .then(function(){if(!bad.length)LS.set('aibox_dbklast',String(Date.now()));
+    var t=files?'Backup: '+files+' file(s) of '+ok+' app(s) uploaded to GitHub.'+(bad.length?' Failed: '+bad.join(', ')+'.':''):(bad.length?'Backup failed for: '+bad.join(', ')+'.':'Backup: GitHub already has everything.');
+    ntAdd(bad.length?'bad':'ok',t);if(manual||files||bad.length)say(t,!!bad.length)})
+  .catch(function(e){say('Backup failed: '+((e&&e.message)||e),true)})
+  .then(function(){DBK.busy=US.busy=false;US.force=false;dbkNote();if(tab==='upd')usRender(true)})}
+function dbkDue(){return dbkOn()&&!!GH.token&&Date.now()-dbkLast()>=864e5&&Date.now()-(+LS.get('aibox_dbktry','0')||0)>=216e5}
+function dbkTick(){if(!document.hidden&&dbkDue())dbkRun(false)}
+$('dbkon').checked=dbkOn();$('dbkon').onchange=function(){LS.set('aibox_dbk',this.checked?'1':'0');dbkNote()};
+$('dbknow').onclick=function(){dbkRun(true)};dbkNote();
+setTimeout(dbkTick,20000);setInterval(dbkTick,3600000);document.addEventListener('visibilitychange',dbkTick);
+
 /* Assets tab: releases and html files of one repository, read online */
 var _avT0=avTab;
 avTab=function(h){var s=(h==='s');$('avpS').classList.toggle('hidden',!s);$('avtS').classList.toggle('on',s);
@@ -1822,6 +1856,8 @@ $('avtS').onclick=function(){avTab('s')};
 /*FEAT:assets*/var AS={repos:[],data:{},tried:false};
 function asFull(){return $('asrepo').value||''}
 function asIsHtml(a){return /\.html?$/i.test(a.name)}
+function asIsApk(a){return /\.apk$/i.test(a.name)?1:0}
+function asIcon(a){var n=a.name;return asIsApk(a)?'🤖':/\.zip$/i.test(n)?'📦':/\.json$/i.test(n)?'🧾':asIsHtml(a)?'🌐':'📄'}
 function asRepos(){var seen={},o=[];function add(r){if(r&&/^[^\/\s]+\/[^\/\s]+$/.test(r)&&!seen[r]){seen[r]=1;o.push(r)}}
   var cur=LS.get('aibox_asrepo','')||ghRepo();add(cur);add(ghRepo());RL.list.forEach(function(r){add(r.full)});AS.repos.forEach(add);
   $('asrepo').innerHTML=o.length?o.map(function(r){return '<option value="'+esc(r)+'"'+(r===cur?' selected':'')+'>'+esc(r)+'</option>'}).join(''):'<option value="">No repository yet</option>'}
@@ -1838,8 +1874,9 @@ function asRender(){var full=asFull(),d=AS.data[full],el=$('aslist'),all=$('asal
   if(d.err){el.innerHTML='<div class="empty">'+esc(d.err)+'</div>';$('asnote').textContent='';return}
   if(!d.list.length){el.innerHTML='<div class="empty">No releases yet. Run a build once and it appears here.</div>';$('asnote').textContent='';return}
   el.innerHTML=d.list.map(function(r,i){var all0=r.assets||[],as=all0.filter(function(a){return all||asIsHtml(a)}),hasH=all0.some(asIsHtml),first=String(r.body||'').split('\n')[0].slice(0,100);
-    var rows=as.map(function(a){return '<div class="f"><div class="n"><b>'+esc(a.name)+'</b><small>'+kb(a.size)+'</small></div><button type="button" data-ad="'+esc(a.browser_download_url)+'" aria-label="Download">⬇</button></div>'}).join('');
-    if(!hasH)rows+='<div class="f"><div class="n"><b>index.html</b><small>Source at '+esc(r.tag_name)+' · no copy was attached to this release</small></div><button type="button" data-as="'+i+'" aria-label="Download source">⬇</button></div>';
+    as=as.slice().sort(function(x,y){return asIsApk(y)-asIsApk(x)});
+    var rows=as.map(function(a){var k=asIsApk(a);return '<div class="f asrow'+(k?' apk':'')+'"><span class="aico">'+asIcon(a)+'</span><div class="n"><b>'+esc(a.name)+(k?'<span class="tagapk">APK</span>':'')+'</b><small>'+kb(a.size)+(k?' · Android app':'')+'</small></div><button type="button" class="dlb" data-ad="'+esc(a.browser_download_url)+'" aria-label="Download '+esc(a.name)+'">⬇ Download</button></div>'}).join('');
+    if(!hasH)rows+='<div class="f asrow"><span class="aico">🌐</span><div class="n"><b>index.html</b><small>Source at '+esc(r.tag_name)+' · no copy was attached to this release</small></div><button type="button" class="dlb" data-as="'+i+'" aria-label="Download source">⬇ Download</button></div>';
     return '<div class="rel'+(i===0?' isnew':'')+'"><div class="sech"><b>'+esc(r.name||r.tag_name)+(i===0?'<span class="tagn g">LATEST</span>':'')+(r.prerelease?'<span class="tagn">PRE</span>':'')+'</b><button type="button" class="mini" data-ar="'+i+'" aria-label="Open on GitHub">🌐</button></div><small>'+esc(r.tag_name)+' · '+fmtD(r.published_at||r.created_at)+(first?' · '+esc(first):'')+'</small>'+rows+'</div>'}).join('');
   $('asnote').textContent=d.list.length+' release(s) · updated '+new Date(d.at).toLocaleTimeString()}
 function asSrc(full,tag){var h={'Accept':'application/vnd.github.raw+json'};if(GH.token)h.Authorization='Bearer '+GH.token;
