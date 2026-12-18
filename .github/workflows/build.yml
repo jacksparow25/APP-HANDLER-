@@ -391,6 +391,6 @@ jobs:
         run: |
           cd www && zip -qr ../bundle.zip . && cd ..
           node -e "require('fs').writeFileSync('version.json', JSON.stringify({version:process.env.V, url:'https://github.com/'+process.env.REPO+'/releases/latest/download/bundle.zip', notes:process.env.NOTES}, null, 2))"
-          cp android/app/build/outputs/apk/debug/app-debug.apk "AI-Handover-Box-v$V.apk" 
+          cp android/app/build/outputs/apk/debug/app-debug.apk "AI-Handover-Box-v$V.apk"
       - name: Publish release
-        run: gh release create "v$V" "AI-Handover-Box-v$V" .apk bundle.zip version.json --title "v$V" --notes "$NOTES"
+        run: gh release create "v$V" "AI-Handover-Box-v$V.apk" bundle.zip version.json --title "v$V" --notes "$NOTES"
