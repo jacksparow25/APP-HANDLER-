@@ -152,6 +152,8 @@ details.oai summary{color:var(--ink);font-size:.98rem;font-weight:700;margin:0}
 .fx-t{font-size:.76rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:2px 0 8px}
 #fsync.fsx{border-color:color-mix(in srgb,var(--ok) 40%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--ok) 7%,var(--card)),var(--card) 70%)}
 #fsync .sech{margin-bottom:6px}.fsflow{font-size:.72rem;color:var(--dim);font-weight:600;white-space:nowrap}
+.fsmap.f3{gap:4px}.fsmap.f3>div{padding:8px 3px}.fsmap.f3 b{font-size:.76rem}.fsmap.f3 small{font-size:.66rem;overflow-wrap:anywhere}.fsmap.f3>span{flex:none;font-size:1.1rem}
+.fsmap.f3>.ph{border-color:#378add;background:color-mix(in srgb,#378add 13%,var(--card))}.fsmap.f3>.al{border-color:#d9822b;background:color-mix(in srgb,#d9822b 13%,var(--card))}.fsmap.f3>.gc{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,var(--card))}
 #fsync .fsmap{margin-top:8px}#fsnow{min-height:52px;font-size:1rem}#fscheck{min-height:46px}
 #hdsec .cc-cnt{margin-left:auto;font-size:.74rem;color:var(--dim);font-variant-numeric:tabular-nums}
 #hdsec .cc-tpl{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
@@ -224,20 +226,22 @@ details.oai summary{color:var(--ink);font-size:.98rem;font-weight:700;margin:0}
 <div class="btnrow"><button id="dpmg" type="button">Move → GitHub</button><button id="dpmp" type="button">Move → Phone</button></div>
 <button id="dpdel" type="button" class="bad" style="width:100%">🗑 Delete ticked</button>
 <div class="note" id="dpact" style="margin:0"></div></div>
-<section id="fsync" class="fsx"><div class="sech"><h2>🔁 Folder sync</h2><span class="fsflow">Phone ⇄ Stored ⇄ GitHub</span></div>
-<div class="fsmap"><div><b>📱 Phone folder</b><small>What File Explorer shows</small></div><span>⇄</span><div><b>🗂 Stored files</b><small>Copies inside AI box</small></div></div>
-<button id="fsnow" type="button" class="pri">Sync all now</button>
-<div class="btnrow"><button id="fscheck" type="button">Check folders</button></div>
+<section id="fsync" class="fsx"><div class="sech"><h2>🔁 Folder sync</h2><span class="fsflow">Phone ⇄ App library → GitHub</span></div>
+<div class="fsmap f3"><div class="ph"><b>📱 Phone files</b><small>File Explorer</small></div><span>⇄</span><div class="al"><b>📦 App library</b><small>Inside AI box</small></div><span>→</span><div class="gc"><b>☁️ GitHub cloud</b><small id="fsrepo">online</small></div></div>
+<p class="note" style="margin:6px 0 0">Sync now reads your phone files, writes newer app copies back to the phone, then uploads changes to GitHub. Changes made online on GitHub are pulled in from the Files tab.</p>
+<button id="fsnow" type="button" class="pri">Sync now</button>
+<p class="note" id="fsstat" style="margin:6px 0 0"></p>
+<div class="gh3">Sync schedule</div>
+<div class="btnrow seg" id="fssched" style="flex-wrap:wrap"><button type="button" data-int="manual" style="flex:1 1 45%">Manual only</button><button type="button" data-int="1h" style="flex:1 1 45%">Every hour</button><button type="button" data-int="6h" style="flex:1 1 45%">Every 6 hours</button><button type="button" data-int="24h" style="flex:1 1 45%">Daily</button></div>
+<p class="note" style="margin:6px 0 0">Runs while the app is open, and starts after your first Sync now. Sync now works any time.</p>
+<p class="note" style="margin:6px 0 0">🛡 The newest copy wins. The older copy goes to the Recycle bin first, so you can get it back.</p>
+<div class="btnrow"><button id="fscheck" type="button">Check differences first</button></div>
 <div id="fslist" style="margin-top:6px"></div>
 <p class="note" id="fsnote"></p>
 <details class="card"><summary>⚙️ Sync rules</summary><div class="in">
 <div class="gh3">Which copy wins</div>
-<select id="fsmain" aria-label="Main copy"><option value="newest">Newest change wins</option><option value="folder">Phone folder is main (stored files follow it, extras are removed)</option><option value="app">Stored files are main (folder only adds new files)</option></select>
+<select id="fsmain" aria-label="Main copy"><option value="newest">Newest copy wins (older copy goes to the Recycle bin)</option><option value="folder">Phone files are main (App library follows them, extras are removed)</option><option value="app">App library is main (phone files are overwritten when different)</option></select>
 <label class="chk"><input type="checkbox" id="fsauto"> Sync automatically when the app opens</label>
-<div class="gh3">Daily backup</div>
-<label class="chk"><input type="checkbox" id="dbkon"> Back up stored files to GitHub once a day</label>
-<p class="note" id="dbknote" style="margin-top:0"></p>
-<button id="dbknow" type="button" style="width:100%">☁ Back up to GitHub now</button>
 <div class="gh3">Auto-load folder</div><p class="note" id="rootmsg" style="margin-top:0"></p>
 <div class="btnrow"><button id="rootpick" type="button">Choose folder</button><button id="rootsync" type="button">Sync now</button><button id="rootoff" type="button" class="bad">Stop</button></div>
 <p class="note">Each sub-folder becomes an app.</p></div></details>
@@ -1374,7 +1378,7 @@ var FSB=false;
 function fsCompare(files,app){var M={},tops={},seen={},nw=0,df=0,cnt=0;FL.forEach(function(f){M[f.name]=f});if(app)tops[app]=1;
   files.forEach(function(f){var nm=app?app+'/'+f.path:f.path;if(nm.indexOf('/')<0)return;cnt++;tops[dirOf(nm)]=1;seen[nm]=1;var o=M[nm];if(!o)nw++;else if(o.size!==f.size||(f.mtime&&f.mtime>o.added+2000))df++});
   var only=FL.filter(function(x){var d=dirOf(x.name);return d&&tops[d]&&!seen[x.name]}).length;return{folder:cnt,nw:nw,df:df,only:only}}
-function fsLine(c){var m=SM(),a=['Folder '+c.folder+' file(s)'];if(c.nw)a.push(c.nw+' new in folder');if(c.df)a.push(c.df+' differ');if(c.only)a.push(c.only+(m==='folder'?' stored will be removed':' only in stored files'));if(!c.nw&&!c.df&&!c.only)a.push('✅ same as stored');return a.join(' · ')}
+function fsLine(c){var m=SM(),a=['Phone '+c.folder+' file(s)'];if(c.nw)a.push(c.nw+' new on phone');if(c.df)a.push(c.df+' differ');if(c.only)a.push(c.only+(m==='folder'?' App library file(s) will be removed':' only in App library'));if(!c.nw&&!c.df&&!c.only)a.push('✅ same as App library');return a.join(' · ')}
 function fsCheck(){var el=$('fslist');if(!el)return Promise.resolve();fsInit();
   if(!fp()){el.innerHTML='<div class="empty">Folder sync works in the installed app.</div>';return Promise.resolve()}
   var m=jget('aibox_src')||{},r=jget('aibox_root'),jobs=[];
@@ -1387,8 +1391,8 @@ $('fslist').addEventListener('click',function(e){var y=e.target.closest('[data-f
   if(y){var j=($('fslist')._jobs||[])[+y.dataset.fsy];if(!j||busy)return say(busy?'Still reading, try again in a moment.':'Check the folders first.',true);say('Syncing…');load(j.uri,j.app||undefined).then(function(){if($('msg').textContent==='Syncing…')say('Already the same.');return fsCheck()})}
   if(x){twice('fsx:'+x.dataset.fsx,x,'✕',function(){var m=jget('aibox_src')||{};delete m[x.dataset.fsx];LS.set('aibox_src',JSON.stringify(m));say('Folder unlinked. Stored files are kept.');fsCheck()})}});
 $('fscheck').onclick=function(){say('Checking…');fsCheck().then(function(){say('Checked.')})};
-$('fsnow').onclick=function(){if(!fp())return say('Folder sync needs the installed app.',true);if(busy)return say('Still reading, try again in a moment.');say('Syncing…');Promise.resolve(sync(true)).then(function(){if($('msg').textContent==='Syncing…')say('Already the same.');return fsCheck()})};
-$('fsnote').textContent='The app can read your phone folder but cannot write into it. So a stored-files change stays in the app; use Send or Push to share it.';
+
+$('fsnote').textContent='Phone files and the App library update each other. The newest copy wins, and the older one goes to the Recycle bin first.';
 
 /* GitHub: sync a whole folder */
 $('gdbody').addEventListener('click',function(e){var b=e.target.closest('[data-gs]');if(b)gsOpen(b.dataset.gs)});
@@ -1823,29 +1827,60 @@ function dpRepoToPhone(){var R=DP.R,ks=Object.keys(R.sel);if(!ks.length)return s
 
 
 
-/* Daily backup: stored files -> GitHub, at most once every 24 hours while the app is open */
-var DBK={busy:false};
-function dbkOn(){return LS.get('aibox_dbk','1')!=='0'}
-function dbkLast(){return +LS.get('aibox_dbklast','0')||0}
-function dbkNote(){var el=$('dbknote');if(!el)return;var t=dbkLast();el.textContent=(dbkOn()?'On. ':'Off. ')+(t?'Last backup: '+new Date(t).toLocaleString()+'. ':'No backup yet. ')+'It runs when the app is open and 24 hours have passed. Only new and different files are uploaded; nothing is deleted on GitHub.'}
-function dbkRun(manual){
-  if(DBK.busy||US.busy){if(manual)say('Busy, try again in a moment.');return Promise.resolve()}
-  if(!GH.token){if(manual)say('Add your GitHub token in Settings first.',true);return Promise.resolve()}
-  var ds=folders();if(!ds.length){if(manual)say('No stored apps to back up.');return Promise.resolve()}
-  DBK.busy=US.busy=true;US.force=true;LS.set('aibox_dbktry',String(Date.now()));var ok=0,files=0,bad=[];
-  if(manual)say('Backing up to GitHub…');
+/* Folder sync: Phone files <-> App library -> GitHub cloud, by hand or on a schedule */
+var FSA={busy:false},FSI={manual:0,'1h':36e5,'6h':216e5,'24h':864e5},FSN={manual:'manual only','1h':'every hour','6h':'every 6 hours','24h':'daily'};
+function fsInt(){var v=LS.get('aibox_fsint','');if(v&&FSI[v]!==undefined)return v;return LS.get('aibox_dbk','1')==='0'?'manual':'24h'}
+function fsLastT(){return +LS.get('aibox_fslast','0')||0}
+function fsStat(){var el=$('fsstat');if(!el)return;var t=fsLastT();el.textContent=(t?'Last sync '+new Date(t).toLocaleString():'Not synced yet. Tap Sync now once')+'. Schedule: '+FSN[fsInt()]+'.';
+  [].forEach.call(document.querySelectorAll('#fssched button'),function(b){b.classList.toggle('on',b.dataset.int===fsInt())});var r=$('fsrepo');if(r)r.textContent=ghRepo()?ghRepo().split('/')[1]:'not set'}
+function fsJobs(){var m=jget('aibox_src')||{},r=jget('aibox_root'),j=[];Object.keys(m).forEach(function(k){j.push({uri:m[k].uri,app:k})});if(r)j.push({uri:r.uri,app:''});return j}
+function fsToPhone(){var out={n:0,bad:0},jobs=fsJobs();
+  if(!fp()||!fp().write||SM()==='folder'||!jobs.length)return Promise.resolve(out);
+  var last=fsLastT(),mode=SM(),seen=jget('aibox_synced')||{},linked=jget('aibox_src')||{};
+  return dbAll().then(function(all){FL=all;
+    return jobs.reduce(function(c,j){return c.then(function(){
+      return fp().list({uri:j.uri}).then(function(x){
+        var have={},tops={},todo=[];
+        (x.files||[]).forEach(function(f){have[f.path]=f;var i=f.path.indexOf('/');if(i>0)tops[f.path.slice(0,i)]=1});
+        all.forEach(function(r){var d=dirOf(r.name);if(!d)return;
+          if(j.app?d!==j.app:(!tops[d]||linked[d]))return;
+          var p=j.app?base(r.name):r.name,ph=have[p];
+          if(!ph){if(r.added>last)todo.push({r:r,p:p});return}
+          var newer=r.added>(ph.mtime||0)+2000,diff=ph.size!==r.size;
+          if(mode==='app'?(diff||newer):newer)todo.push({r:r,p:p,ph:ph})});
+        return todo.reduce(function(cc,t){return cc.then(function(){
+          var pre=t.ph?fp().read({uri:j.uri,id:t.ph.id}).then(function(y){var c=atob(y.data),u=new Uint8Array(c.length);for(var i=0;i<c.length;i++)u[i]=c.charCodeAt(i);return binAdd({name:t.r.name,type:mime(t.r.name),size:u.length,added:t.ph.mtime||Date.now(),blob:new Blob([u],{type:mime(t.r.name)})})}):Promise.resolve();
+          return pre.then(function(){return b64(t.r.blob)}).then(function(d){return fp().write({uri:j.uri,path:t.p,data:d})}).then(function(){out.n++;t.ok=1},function(){out.bad++})})},Promise.resolve())
+        .then(function(){if(!todo.some(function(t){return t.ok}))return;
+          return fp().list({uri:j.uri}).then(function(y){var mt={};(y.files||[]).forEach(function(f){mt[f.path]=f});
+            return Promise.all(todo.filter(function(t){return t.ok&&mt[t.p]}).map(function(t){var f=mt[t.p];if(!j.app)seen[t.r.name]=f.mtime;return dbPut({name:t.r.name,type:t.r.type,size:t.r.size,added:f.mtime||Date.now(),blob:t.r.blob})}))})})
+      },function(){out.bad++})})},Promise.resolve())})
+  .then(function(){LS.set('aibox_synced',JSON.stringify(seen));return out})}
+function fsToGh(){var out={files:0,ok:0,bad:[]};if(!GH.token)return Promise.resolve(out);var ds=folders();if(!ds.length)return Promise.resolve(out);US.force=true;
   return dbAll().then(function(l){FL=l;return G.repos.length?0:ghx('GET','/user/repos?per_page=100&sort=pushed&affiliation=owner').then(function(r){G.repos=r})})
-  .then(function(){return ds.reduce(function(c,a){return c.then(function(){return usCheck(a).then(function(r){if(r.none||r.err||!r.up.length)return;return usSync(r).then(function(){ok++;files+=r.up.length},function(){bad.push(r.app)})})})},Promise.resolve())})
-  .then(function(){if(!bad.length)LS.set('aibox_dbklast',String(Date.now()));
-    var t=files?'Backup: '+files+' file(s) of '+ok+' app(s) uploaded to GitHub.'+(bad.length?' Failed: '+bad.join(', ')+'.':''):(bad.length?'Backup failed for: '+bad.join(', ')+'.':'Backup: GitHub already has everything.');
-    ntAdd(bad.length?'bad':'ok',t);if(manual||files||bad.length)say(t,!!bad.length)})
-  .catch(function(e){say('Backup failed: '+((e&&e.message)||e),true)})
-  .then(function(){DBK.busy=US.busy=false;US.force=false;dbkNote();if(tab==='upd')usRender(true)})}
-function dbkDue(){return dbkOn()&&!!GH.token&&Date.now()-dbkLast()>=864e5&&Date.now()-(+LS.get('aibox_dbktry','0')||0)>=216e5}
-function dbkTick(){if(!document.hidden&&dbkDue())dbkRun(false)}
-$('dbkon').checked=dbkOn();$('dbkon').onchange=function(){LS.set('aibox_dbk',this.checked?'1':'0');dbkNote()};
-$('dbknow').onclick=function(){dbkRun(true)};dbkNote();
-setTimeout(dbkTick,20000);setInterval(dbkTick,3600000);document.addEventListener('visibilitychange',dbkTick);
+  .then(function(){return ds.reduce(function(c,a){return c.then(function(){return usCheck(a).then(function(r){if(r.none||r.err||!r.up.length)return;return usSync(r).then(function(){out.ok++;out.files+=r.up.length},function(){out.bad.push(r.app)})})})},Promise.resolve())})
+  .then(function(){US.force=false;return out},function(e){US.force=false;out.err=(e&&e.message)||String(e);return out})}
+function fsAll(manual){
+  if(FSA.busy||busy||US.busy){if(manual)say('Busy, try again in a moment.');return Promise.resolve()}
+  if(!fp()&&!GH.token){if(manual)say('Folder sync needs the installed app or a GitHub token.',true);return Promise.resolve()}
+  FSA.busy=true;LS.set('aibox_fstry',String(Date.now()));var b=$('fsnow');if(b)b.disabled=true;if(manual)say('Syncing…');
+  var R={a:0,b:0,g:0,bad:[]},snap={};
+  return dbAll().then(function(l){l.forEach(function(x){snap[x.name]=x.added+':'+x.size})})
+  .then(function(){return fp()?sync(true):0})
+  .then(function(){return dbAll()}).then(function(l){l.forEach(function(x){if(snap[x.name]!==x.added+':'+x.size)R.a++})})
+  .then(function(){return fsToPhone()}).then(function(o){R.b=o.n;if(o.bad)R.bad.push(o.bad+' phone file(s) not written')})
+  .then(function(){US.busy=true;return fsToGh()}).then(function(o){R.g=o.files;if(o.bad.length)R.bad.push('GitHub: '+o.bad.join(', '));if(o.err)R.bad.push(o.err)})
+  .catch(function(e){R.bad.push((e&&e.message)||String(e))})
+  .then(function(){US.busy=false;US.force=false;FSA.busy=false;if(b)b.disabled=false;if(!R.bad.length)LS.set('aibox_fslast',String(Date.now()));
+    var parts=[];if(R.a)parts.push(R.a+' read from the phone');if(R.b)parts.push(R.b+' written to the phone');if(R.g)parts.push(R.g+' uploaded to GitHub');
+    var t=(parts.length?'Synced: '+parts.join(', ')+'.':'Everything is already the same.')+(R.bad.length?' Problems: '+R.bad.join('; ')+'.':'');
+    if(manual||parts.length||R.bad.length)say(t,!!R.bad.length);if(!manual&&(parts.length||R.bad.length))ntAdd(R.bad.length?'bad':'ok',t);
+    fsStat();if(tab==='files'||tab==='set')fsCheck();if(tab==='upd')usRender(true)})}
+function fsDue(){var ms=FSI[fsInt()];return !!ms&&fsLastT()>0&&Date.now()-fsLastT()>=ms&&Date.now()-(+LS.get('aibox_fstry','0')||0)>=18e5&&!!(fp()||GH.token)}
+function fsTick(){if(!document.hidden&&fsDue())fsAll(false)}
+$('fsnow').onclick=function(){fsAll(true)};
+$('fssched').addEventListener('click',function(e){var b=e.target.closest('[data-int]');if(!b)return;LS.set('aibox_fsint',b.dataset.int);fsStat();say('Schedule: '+FSN[b.dataset.int]+'.')});
+fsStat();setTimeout(fsTick,20000);setInterval(fsTick,6e4);document.addEventListener('visibilitychange',fsTick);
 
 /* Assets tab: releases and html files of one repository, read online */
 var _avT0=avTab;
