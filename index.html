@@ -1449,8 +1449,29 @@ $('fslist').addEventListener('click',function(e){var y=e.target.closest('[data-f
   if(y){var j=($('fslist')._jobs||[])[+y.dataset.fsy];if(!j||busy)return say(busy?'Still reading, try again in a moment.':'Check the folders first.',true);say('Syncing…');load(j.uri,j.app||undefined).then(function(){if($('msg').textContent==='Syncing…')say('Already the same.');return fsCheck()})}
   if(x){twice('fsx:'+x.dataset.fsx,x,'✕',function(){var m=jget('aibox_src')||{};delete m[x.dataset.fsx];LS.set('aibox_src',JSON.stringify(m));say('Folder unlinked. Stored files are kept.');fsCheck()})}});
 $('fscheck').onclick=function(){say('Checking…');fsCheck().then(function(){say('Checked.')})};
-$('fsnow').onclick=function(){if(!fp())return say('Folder sync needs the installed app.',true);if(busy)return say('Still reading, try again in a moment.');say('Syncing…');Promise.resolve(sync(true)).then(function(){if($('msg').textContent==='Syncing…')say('Already the same.');return fsCheck()})};
-$('fsnote').textContent='The app can read your phone folder but cannot write into it. So a stored-files change stays in the app; use Send or Push to share it.';
+/* v5.0.19: Sync all now = Phone <-> App storage <-> GitHub in one tap. Nothing is ever deleted. */
+var FSG=false;
+function fsGhApp(app,t){var s=(G.sd||{})[app];if(!s)return Promise.resolve();var d=s.d,ri=repoInfo(s.full)||{},pushed=Date.parse(ri.pushed_at||'')||0,paths=((G.tree[s.full]||{}).list||[]).map(function(x){return x.path}),up=[],dn=[],seen={};
+  d.missing.forEach(function(x){var q=destFor(x.s.rel,paths);if(!seen[q]){seen[q]=1;up.push({path:q,name:x.s.name})}});
+  d.changed.forEach(function(x){if(SM()!=='newest'||(x.s.added||0)>pushed){if(!seen[x.r.path]){seen[x.r.path]=1;up.push({path:x.r.path,name:x.s.name})}}else dn.push({sha:x.r.sha,name:x.s.name})});
+  d.only.forEach(function(x){if(KEYF.test(x.r.path)||/(^|\/)\.git\//.test(x.r.path)||x.r.size>8388608)return;dn.push({sha:x.r.sha,name:app+'/'+x.r.path})});
+  t.skip+=d.ext.length+d.caps.length+d.dup.length;
+  var p=Promise.resolve();
+  if(up.length)p=p.then(function(){return Promise.all(up.map(function(u){return dbGet(u.name).then(function(r){return{path:u.path,blob:r.blob}})})).then(function(items){return ghPutFiles(s.full,s.br,items,'Sync '+items.length+' file(s) from app')}).then(function(){G.tree[s.full]=null;t.up+=up.length})});
+  dn.forEach(function(x){p=p.then(function(){return ghGetBlob(s.full,x.sha).then(function(bl){var b=new Blob([bl],{type:mime(x.name)});return dbPut({name:x.name,type:b.type,size:b.size,added:Date.now(),blob:b})}).then(function(){t.dn++})})});
+  return p.then(function(){t.apps++},function(e){t.err.push(app+': '+((e&&e.message)||e))})}
+function fsGhAll(t){if(!GH.token){t.note='GitHub skipped: add your token in Settings.';return Promise.resolve()}
+  return dbAll().then(function(l){FL=l;return G.repos.length?0:ghx('GET','/user/repos?per_page=100&sort=pushed&affiliation=owner').then(function(r){G.repos=r})})
+  .then(function(){G.sd={};return gdRun(true)})
+  .then(function(){var apps=Object.keys(G.sd||{});if(!apps.length){t.note='GitHub: no app is linked to a repository yet.';return}
+    return apps.reduce(function(c,a){return c.then(function(){return fsGhApp(a,t)})},Promise.resolve())})}
+$('fsnow').onclick=function(){var b=this;if(FSG||busy)return say('Still working, try again in a moment.');
+  var t={up:0,dn:0,skip:0,apps:0,err:[],note:''},ph='';FSG=true;b.disabled=true;say('Syncing 1 of 2: phone ⇄ app storage…');
+  var step1=fp()?Promise.resolve(sync(true)).then(function(){var m=$('msg').textContent;ph=m&&!/^Syncing/.test(m)?m:'Phone and app storage are the same.'}):Promise.resolve(ph='Phone folder: only in the installed app.');
+  step1.then(function(){say('Syncing 2 of 2: GitHub…');return fsGhAll(t)}).catch(function(e){t.err.push((e&&e.message)||String(e))})
+  .then(function(){FSG=false;b.disabled=false;var g=t.note||('GitHub: '+t.up+' uploaded, '+t.dn+' downloaded in '+t.apps+' app(s).'),m=ph+' '+g+(t.skip?' '+t.skip+' file(s) need a look in the GitHub tab (skipped).':'')+(t.err.length?' Problem: '+t.err[0]:'');
+    say(m,!!t.err.length);return Promise.all([fsCheck(),renderFiles()]).catch(function(){})})};
+$('fsnote').textContent='Sync all now: phone ⇄ app storage ⇄ GitHub (linked apps). Nothing is deleted. The app can read your phone folder but cannot write into it, so a stored-files change stays in the app and goes to GitHub. Run the workflow from the Updates tab when you want a build.';
 
 /* GitHub: sync a whole folder */
 $('gdbody').addEventListener('click',function(e){var b=e.target.closest('[data-gs]');if(b)gsOpen(b.dataset.gs)});
