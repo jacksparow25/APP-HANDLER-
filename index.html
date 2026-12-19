@@ -171,6 +171,16 @@ details.oai summary{color:var(--ink);font-size:.98rem;font-weight:700;margin:0}
 .fsmap.fs3>button i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#04130d;font-weight:800;font-size:.82rem;line-height:24px}
 .fsmap.fs3>button.on{border-color:var(--acc)}.fsmap.fs3 b{font-size:.78rem}.fsmap.fs3 small{font-size:.66rem;color:var(--dim)}.fsmap.fs3>span{font-size:1rem;align-self:center}
 .twn{display:block;font-style:normal;font-size:10.5px;font-weight:700;color:var(--acc)}.twn.df{color:var(--bad)}
+/* v5.0.16 type chips, file icons, bigger buttons, green update download */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.ftc{min-height:44px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font-weight:700;font-size:.88rem}.ftc.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}.ftc i{font-style:normal;opacity:.75;font-weight:600;margin-left:4px}
+.dlb{min-width:64px;min-height:52px;padding:0 14px;border-radius:14px;font-size:1.3rem;font-weight:800;line-height:1;border:2px solid var(--acc);background:var(--chip);color:var(--acc);flex:none}
+.dlb.new{background:var(--ok);border-color:var(--ok);color:#06210f;font-size:1rem;box-shadow:0 2px 10px rgba(34,197,94,.35)}
+.ficon{display:inline-flex;width:38px;height:38px;align-items:center;justify-content:center;border-radius:11px;background:var(--chip);border:1px solid var(--line);font-size:1.15rem;flex:none}
+#dpd .dph .sm{min-height:42px !important;min-width:42px;padding:2px 8px !important;font-size:1.15rem;background:var(--chip) !important;border:1px solid var(--line) !important;border-radius:12px}
+#dpd .dpr button{min-height:40px;min-width:40px;font-size:1.1rem}
+#dpd .dpops button{min-height:48px !important;font-size:.88rem !important;font-weight:700;border-radius:12px}
+#dpcg,#dpcp,#dqcp,#dqph{background:var(--acc) !important;color:var(--accink) !important;border-color:var(--acc) !important}
+.f>button:not(.sm):not(.ico){min-height:44px}
 </style>
 </head>
 <body>
@@ -306,7 +316,7 @@ details.oai summary{color:var(--ink);font-size:.98rem;font-weight:700;margin:0}
 <div id="avpH" class="hidden"><p class="note" id="avnote" style="margin-top:8px;white-space:pre-line;overflow-wrap:anywhere"></p>
 <button id="avscan" type="button" style="width:100%">Refresh from GitHub</button><div id="avlist"></div></div><div id="avpS" class="hidden"><p class="note" style="margin-top:8px">Releases and HTML files of a repository, read live from GitHub. Nothing is stored on the phone. Tap ⬇ to download one.</p>
 <select id="asrepo" aria-label="Repository"></select>
-<label class="chk"><input type="checkbox" id="asall"> Show all files (APK, zip…), not only HTML</label>
+<label class="chk hidden"><input type="checkbox" id="asall" checked> Show all files</label><div class="chips" id="asft" aria-label="File type"></div>
 <button id="asref" type="button" style="width:100%;margin-top:4px">Refresh from GitHub</button>
 <p class="note" id="asnote"></p><div id="aslist"></div></div></section>
 <section><details id="gexp"><summary style="margin-top:0">Explore other repositories</summary><p class="note">Add other authors’ repositories (owner/name) to follow their latest releases.</p>
@@ -496,7 +506,7 @@ function renderFiles(){return dbAll().then(function(list){
   $('fsel').innerHTML=opts([['*','All'],['','Not in an app']].concat(all.map(function(d){return[d,d]})),fold);
   $('fact').classList.toggle('hidden',fold==='*'||!fold);$('fback').classList.toggle('hidden',fold==='*');$('fname').textContent=fold==='*'?'Apps':fold||'Not in an app';$('all').parentNode.classList.toggle('hidden',home);
   var cards=home?srt(all.map(function(d){var fs=FL.filter(function(f){return dirOf(f.name)===d});return{name:d,n:fs.length,size:fs.reduce(function(t,f){return t+f.size},0),added:fs.reduce(function(t,f){return Math.max(t,f.added)},0)}}),sm).map(function(x){return '<button class="appc" data-app="'+esc(x.name)+'"><b>📁 '+esc(x.name)+'</b><small>'+x.n+' file(s) · '+kb(x.size)+(x.added?' · '+fmtT(x.added):'')+'</small></button>'}).join(''):'';
-  $('files').innerHTML=cards+(rows.length?rows.map(function(f){var nm=esc(fold==='*'?f.name:base(f.name));return '<div class="f"><input type="checkbox" data-c="'+esc(f.name)+'" aria-label="Send '+nm+'"'+(sel.indexOf(f.name)>-1?' checked':'')+'><div class="n" data-v="'+esc(f.name)+'"><b>'+nm+'</b><small>'+kb(f.size)+' · '+fmtT(f.added)+'</small></div><button data-v="'+esc(f.name)+'">View</button>'+(isText(f)?'<button type="button" data-ed="'+esc(f.name)+'" aria-label="Edit" style="padding:4px 9px">✏️</button>':'')+'<button type="button" class="bad" data-rm="'+esc(f.name)+'" aria-label="Delete" style="padding:4px 9px">🗑</button></div>'}).join(''):cards?'':'<div class="empty">Nothing here. Upload files or a folder, or share a file into this app.</div>');
+  $('files').innerHTML=cards+(rows.length?rows.map(function(f){var nm=esc(fold==='*'?f.name:base(f.name));return '<div class="f"><input type="checkbox" data-c="'+esc(f.name)+'" aria-label="Send '+nm+'"'+(sel.indexOf(f.name)>-1?' checked':'')+'><div class="n" data-v="'+esc(f.name)+'"><b>'+dpIcon(f.name,0)+' '+nm+'</b><small>'+kb(f.size)+' · '+fmtT(f.added)+'</small></div><button data-v="'+esc(f.name)+'">View</button>'+(isText(f)?'<button type="button" data-ed="'+esc(f.name)+'" aria-label="Edit" style="padding:4px 9px">✏️</button>':'')+'<button type="button" class="bad" data-rm="'+esc(f.name)+'" aria-label="Delete" style="padding:4px 9px">🗑</button></div>'}).join(''):cards?'':'<div class="empty">Nothing here. Upload files or a folder, or share a file into this app.</div>');
   var c=$('cnt');c.textContent=sel.length;c.classList.toggle('hidden',!sel.length);
   $('selsum').innerHTML=sel.length?sel.map(function(n){return '<span>'+esc(n)+'</span>'}).join(''):'<div class="empty">No files selected.</div>';
 }).catch(function(){$('files').innerHTML='<div class="empty">Storage is not available here.</div>'})}
@@ -1669,7 +1679,7 @@ var _th4=tabHook;tabHook=function(t){_th4(t);if(t==='gh')avTab((function(v){retu
 
 /* ---- Dual view: phone storage <-> GitHub ---- */
 var DP={L:{app:'',dir:'',sel:{},items:[]},R:{repo:'',br:'',dir:'',sel:{},items:[],tree:[]},act:'L',busy:false};
-function dpIcon(n,d){if(d)return'📁';return /\.html?$/i.test(n)?'🌐':/\.json$/i.test(n)?'{ }':/\.(md|txt)$/i.test(n)?'📝':/\.(png|jpe?g|webp|gif)$/i.test(n)?'🖼':/\.ya?ml$/i.test(n)?'⚙️':'📄'}
+function dpIcon(n,d){if(d)return'📁';return /\.html?$/i.test(n)?'🌐':/\.apk$/i.test(n)?'🤖':/\.json$/i.test(n)?'{ }':/\.(md|txt)$/i.test(n)?'📝':/\.(png|jpe?g|webp|gif|svg)$/i.test(n)?'🖼':/\.ya?ml$/i.test(n)?'⚙️':/\.(zip|rar|7z|tar|gz)$/i.test(n)?'📦':/\.js$/i.test(n)?'📜':/\.css$/i.test(n)?'🎨':/\.pdf$/i.test(n)?'📕':/\.(kt|java|gradle)$/i.test(n)?'☕':/\.(keystore|jks|pem|key)$/i.test(n)?'🔑':'📄'}
 function dpList(paths,dir){var pre=dir?dir+'/':'',ds={},fl=[];paths.forEach(function(p){if(pre&&p.rel.indexOf(pre)!==0)return;var r=p.rel.slice(pre.length);if(!r)return;var i=r.indexOf('/');if(i>0){var kk=r.slice(0,i);ds[kk]=Math.max(ds[kk]||1,p.t||1)}else fl.push({n:r,rel:p.rel,size:p.size,ref:p.ref,t:p.t})});
   fl.sort(function(a,b){return a.n.localeCompare(b.n,undefined,{sensitivity:'base',numeric:true})});
   return Object.keys(ds).sort(function(a,b){return a.localeCompare(b,undefined,{sensitivity:'base'})}).map(function(d){return{d:1,n:d,rel:pre+d,t:ds[d]>1?ds[d]:0}}).concat(fl)}
@@ -1716,8 +1726,8 @@ $('dpd').addEventListener('click',function(e){var t;
   if(t=e.target.closest('[data-pn]')){var P=t.dataset.pn,i=+t.dataset.i,x=DP[P].items[i];dpActive(P);if(x)dpOpenItem(P,x,i);return}
   if(t=e.target.closest('[data-pw]')){var y=DP.R.items[+t.dataset.pw];if(y)openWeb('https://github.com/'+DP.R.repo+'/blob/'+DP.R.br+'/'+encPath(y.rel));return}
   if(t=e.target.closest('[data-pup]')){dpActive(t.dataset.pup);dpUp(t.dataset.pup);return}
-  if(t=e.target.closest('[data-pref]')){dpActive(t.dataset.pref);dpReload();return}
-  if(t=e.target.closest('[data-pall]')){var Q=t.dataset.pall,sl=DP[Q],it=sl.items.filter(function(z){return !z.root}),all=it.length&&it.every(function(z){return sl.sel[z.rel]});dpActive(Q);sl.sel={};if(!all)it.forEach(function(z){sl.sel[z.rel]=z});dpDraw(Q);return}
+  if(t=e.target.closest('[data-pref]')){dpActive(t.dataset.pref);dpRefresh(false);return}
+  if(t=e.target.closest('[data-pall]')){var Q=t.dataset.pall,sl=DP[Q],it=sl.items.slice(),all=it.length&&it.every(function(z){return sl.sel[z.rel]});dpActive(Q);sl.sel={};if(!all)it.forEach(function(z){sl.sel[z.rel]=z});dpDraw(Q);say(!it.length?'Nothing to tick here.':all?'Unticked all.':'Ticked '+it.length+' item(s).');return}
   if(t=e.target.closest('.dph')){dpActive(t.dataset.hp)}});
 $('dpd').addEventListener('change',function(e){var c=e.target.closest('[data-pc]');if(!c)return;var P=c.dataset.pc,x=DP[P].items[+c.dataset.i];if(!x)return;dpActive(P);if(c.checked)DP[P].sel[x.rel]=x;else delete DP[P].sel[x.rel];dpSum()});
 $('dpcg').onclick=function(){dpToGh(false)};$('dpcp').onclick=function(){dpToPhone(false)};
@@ -1847,27 +1857,33 @@ avTab=function(h){var s=(h==='s');$('avpS').classList.toggle('hidden',!s);$('avt
   if(s){$('avpA').classList.add('hidden');$('avpH').classList.add('hidden');$('avtA').classList.remove('on');$('avtH').classList.remove('on');LS.set('aibox_avtab','s');asEnter()}
   else _avT0(!!h)};
 $('avtS').onclick=function(){avTab('s')};
-/*FEAT:assets*/var AS={repos:[],data:{},tried:false};
+/*FEAT:assets*/var AS={repos:[],data:{},tried:false,ft:'all'};
 function asFull(){return $('asrepo').value||''}
 function asIsHtml(a){return /\.html?$/i.test(a.name)}
+function asType(a){var n=a.name||'';return /\.apk$/i.test(n)?'apk':/\.html?$/i.test(n)?'html':/\.json$/i.test(n)?'json':/\.(zip|rar|7z|tar|gz)$/i.test(n)?'zip':'other'}
+function asIcon(n){return /\.apk$/i.test(n)?'🤖':/\.html?$/i.test(n)?'🌐':/\.json$/i.test(n)?'{ }':/\.(zip|rar|7z|tar|gz)$/i.test(n)?'📦':/\.(md|txt)$/i.test(n)?'📝':/\.(png|jpe?g|webp|gif|svg)$/i.test(n)?'🖼':/\.js$/i.test(n)?'📜':/\.ya?ml$/i.test(n)?'⚙️':'📄'}
+var ASFT=[['all','📚','All'],['apk','🤖','APK'],['html','🌐','HTML'],['json','{ }','JSON'],['zip','📦','ZIP'],['other','📄','Other']];
+function asChips(d){var c={all:0};((d&&d.list)||[]).forEach(function(r){(r.assets||[]).forEach(function(a){c.all++;var t=asType(a);c[t]=(c[t]||0)+1})});
+  $('asft').innerHTML=ASFT.filter(function(x){return x[0]==='all'||c[x[0]]||AS.ft===x[0]}).map(function(x){return '<button type="button" class="ftc'+(AS.ft===x[0]?' on':'')+'" data-ft="'+x[0]+'">'+x[1]+' '+x[2]+'<i>'+(c[x[0]]||0)+'</i></button>'}).join('')}
 function asRepos(){var seen={},o=[];function add(r){if(r&&/^[^\/\s]+\/[^\/\s]+$/.test(r)&&!seen[r]){seen[r]=1;o.push(r)}}
   var cur=LS.get('aibox_asrepo','')||ghRepo();add(cur);add(ghRepo());RL.list.forEach(function(r){add(r.full)});AS.repos.forEach(add);
   $('asrepo').innerHTML=o.length?o.map(function(r){return '<option value="'+esc(r)+'"'+(r===cur?' selected':'')+'>'+esc(r)+'</option>'}).join(''):'<option value="">No repository yet</option>'}
 function asEnter(){asRepos();
   if(!AS.tried&&GH.token){AS.tried=true;ghx('GET','/user/repos?per_page=100&sort=pushed').then(function(l){AS.repos=(l||[]).map(function(x){return x.full_name});asRepos();asLoad()},function(){asLoad()})}
   else asLoad()}
-function asLoad(force){var full=asFull();if(!full){asRender();return}
-  var d=AS.data[full];if(d&&!d.err&&!force&&Date.now()-d.at<120000){asRender();return}
-  $('aslist').innerHTML='<div class="empty">Loading…</div>';
-  ghx('GET','/repos/'+full+'/releases?per_page=30').then(function(l){AS.data[full]={at:Date.now(),list:l||[]}},function(e){AS.data[full]={at:Date.now(),list:[],err:(e&&e.message)||'Could not load.'}}).then(function(){if(asFull()===full)asRender()})}
-function asRender(){var full=asFull(),d=AS.data[full],el=$('aslist'),all=$('asall').checked;
+function asLoad(force,quiet){var full=asFull();if(!full){asRender();return}
+  var d=AS.data[full];if(d&&!d.err&&!force&&Date.now()-d.at<30000){asRender();return}
+  if(!(quiet&&d))$('aslist').innerHTML='<div class="empty">Loading…</div>';
+  ghx('GET','/repos/'+full+'/releases?per_page=30'+(force?'&_='+Date.now():'')).then(function(l){AS.data[full]={at:Date.now(),list:l||[]}},function(e){AS.data[full]={at:Date.now(),list:[],err:(e&&e.message)||'Could not load.'}}).then(function(){if(asFull()!==full)return;asRender();if(force&&!quiet){var dd=AS.data[full];say(dd.err?dd.err:'Refreshed · '+dd.list.length+' release(s), latest '+(dd.list[0]?dd.list[0].tag_name:'none'),!!dd.err)}})}
+function asRender(){var full=asFull(),d=AS.data[full],el=$('aslist'),ft=AS.ft,sr=selfRepo(),mine=!!sr&&sr.toLowerCase()===full.toLowerCase();asChips(d);
   if(!full){el.innerHTML='<div class="empty">Add a GitHub token in Settings, then choose a repository.</div>';$('asnote').textContent='';return}
   if(!d){el.innerHTML='<div class="empty">Loading…</div>';return}
   if(d.err){el.innerHTML='<div class="empty">'+esc(d.err)+'</div>';$('asnote').textContent='';return}
   if(!d.list.length){el.innerHTML='<div class="empty">No releases yet. Run a build once and it appears here.</div>';$('asnote').textContent='';return}
-  el.innerHTML=d.list.map(function(r,i){var all0=r.assets||[],as=all0.filter(function(a){return all||asIsHtml(a)}),hasH=all0.some(asIsHtml),first=String(r.body||'').split('\n')[0].slice(0,100);
-    var rows=as.map(function(a){return '<div class="f"><div class="n"><b>'+esc(a.name)+'</b><small>'+kb(a.size)+'</small></div><button type="button" data-ad="'+esc(a.browser_download_url)+'" aria-label="Download">⬇</button></div>'}).join('');
-    if(!hasH)rows+='<div class="f"><div class="n"><b>index.html</b><small>Source at '+esc(r.tag_name)+' · no copy was attached to this release</small></div><button type="button" data-as="'+i+'" aria-label="Download source">⬇</button></div>';
+  el.innerHTML=d.list.map(function(r,i){var all0=r.assets||[],as=all0.filter(function(a){return ft==='all'||asType(a)===ft}),hasH=all0.some(asIsHtml),isNew=mine&&/^v?\d+\.\d+\.\d+$/.test(r.tag_name||'')&&vcmp(r.tag_name,CFG.version||'0.0.0')>0,first=String(r.body||'').split('\n')[0].slice(0,100);
+    var rows=as.map(function(a){return '<div class="f"><span class="ficon">'+asIcon(a.name)+'</span><div class="n"><b>'+esc(a.name)+'</b><small>'+kb(a.size)+(a.updated_at?' · '+ts(Date.parse(a.updated_at)):'')+'</small></div><button type="button" class="dlb'+(isNew?' new':'')+'" data-ad="'+esc(a.browser_download_url)+'" aria-label="Download">'+(isNew?'⬇ New':'⬇')+'</button></div>'}).join('');
+    if(!hasH&&(ft==='all'||ft==='html'))rows+='<div class="f"><span class="ficon">🌐</span><div class="n"><b>index.html</b><small>Source at '+esc(r.tag_name)+' · no copy was attached to this release</small></div><button type="button" class="dlb'+(isNew?' new':'')+'" data-as="'+i+'" aria-label="Download source">'+(isNew?'⬇ New':'⬇')+'</button></div>';
+    if(!as.length&&hasH===false&&ft!=='all'&&ft!=='html')rows+='<div class="empty" style="padding:6px 0">No '+ft+' files in this release.</div>';
     return '<div class="rel'+(i===0?' isnew':'')+'"><div class="sech"><b>'+esc(r.name||r.tag_name)+(i===0?'<span class="tagn g">LATEST</span>':'')+(r.prerelease?'<span class="tagn">PRE</span>':'')+'</b><button type="button" class="mini" data-ar="'+i+'" aria-label="Open on GitHub">🌐</button></div><small>'+esc(r.tag_name)+' · '+fmtD(r.published_at||r.created_at)+(first?' · '+esc(first):'')+'</small>'+rows+'</div>'}).join('');
   $('asnote').textContent=d.list.length+' release(s) · updated '+new Date(d.at).toLocaleTimeString()}
 function asSrc(full,tag){var h={'Accept':'application/vnd.github.raw+json'};if(GH.token)h.Authorization='Bearer '+GH.token;
@@ -1875,7 +1891,8 @@ function asSrc(full,tag){var h={'Accept':'application/vnd.github.raw+json'};if(G
   fetch('https://api.github.com/repos/'+full+'/contents/index.html?ref='+encodeURIComponent(tag),{headers:h}).then(function(r){if(!r.ok)throw new Error(r.status===404?'No index.html at the top of the repo for '+tag+'.':'GitHub error '+r.status);return r.blob()})
   .then(function(b){var n=full.split('/')[1]+'-'+tag+'.html';dl(new Blob([b],{type:'text/html'}),n);say('Saving '+n+'…')}).catch(function(e){say((e&&e.message)||'Could not download.',true)})}
 $('asrepo').onchange=function(){LS.set('aibox_asrepo',this.value);asLoad()};
-$('asall').onchange=asRender;$('asref').onclick=function(){asLoad(true)};
+$('asall').onchange=asRender;$('asref').onclick=function(){say('Refreshing…');asLoad(true)};
+$('asft').addEventListener('click',function(e){var b=e.target.closest('[data-ft]');if(!b)return;AS.ft=b.dataset.ft;asRender()});
 $('aslist').addEventListener('click',function(e){var full=asFull(),d=AS.data[full],b;
   if((b=e.target.closest('[data-ad]')))return dlApk(b.dataset.ad);
   if((b=e.target.closest('[data-as]'))&&d)return asSrc(full,d.list[+b.dataset.as].tag_name);
@@ -2154,7 +2171,7 @@ function keepSame(repo,br,entries){var ix=entries.filter(function(e){return e.pa
           if(!m.length)return;G.tree[repo]=null;return(DP.R.repo===repo?treeOf(repo,br,true).then(function(t){DP.R.tree=t}):Promise.resolve()).then(renderFiles)})})})})}
 
 /* a release notification opens the download list in the Assets tab */
-function ntAssets(full){LS.set('aibox_asrepo',full);LS.set('aibox_avtab','s');$('asall').checked=true;show('gh');avTab('s');asLoad(true);$('avsec').scrollIntoView()}
+function ntAssets(full){LS.set('aibox_asrepo',full);LS.set('aibox_avtab','s');AS.ft='all';show('gh');avTab('s');asLoad(true);$('avsec').scrollIntoView()}
 
 /* token page */
 function tkOpen(u){openWeb(u,'_blank')}
@@ -2236,7 +2253,7 @@ function qToApp(){if(DQ.busy)return;var fs=qFiles('L').filter(function(f){return
   if(!todo.length)return say('Nothing to copy: '+same+' already the same'+(kept?', '+kept+' kept because the stored copy is newer or equally old':'')+'.');
   DQ.busy=true;
   todo.reduce(function(c,f){return c.then(function(){say('Copying '+(n+bad+1)+' of '+todo.length+'…');var o=M[f.full];
-    return (o?binAdd(o):Promise.resolve()).then(function(){return fp().read({uri:f.ref.uri,id:f.ref.id})}).then(function(x){var c2=atob(x.data),u=new Uint8Array(c2.length);for(var i=0;i<c2.length;i++)u[i]=c2.charCodeAt(i);var bl=new Blob([u],{type:mime(f.full)});apps[dirOf(f.full)]=1;
+    return Promise.resolve().then(function(){return fp().read({uri:f.ref.uri,id:f.ref.id})}).then(function(x){var c2=atob(x.data),u=new Uint8Array(c2.length);for(var i=0;i<c2.length;i++)u[i]=c2.charCodeAt(i);var bl=new Blob([u],{type:mime(f.full)});apps[dirOf(f.full)]=1;
       return dbPut({name:f.full,type:bl.type,size:bl.size,added:f.t||Date.now(),blob:bl}).then(function(){n++})}).catch(function(){bad++})})},Promise.resolve())
   .then(function(){Object.keys(apps).forEach(addFolder);return renderFiles()}).then(function(){return qDone(n+' file(s) copied to app storage.'+(same?' '+same+' already the same.':'')+(kept?' '+kept+' kept (stored copy is newer).':'')+(bad?' '+bad+' failed (over 25 MB or unreadable).':''),!!bad)}).catch(dpFail).then(function(){DQ.busy=false})}
 function qToPhone(){if(DQ.busy)return;if(!fp())return say('Copying to the phone needs the installed app.',true);if(typeof fp().write!=='function')return say('This app version cannot write to the phone folder yet. Use Copy or export files.',true);
@@ -2265,8 +2282,8 @@ $('st3').onclick=function(){dpPair('AG','R');$('dpd').scrollIntoView()};
 $('dppa').addEventListener('click',function(e){e.stopPropagation();var t;
   if(t=e.target.closest('[data-qn]')){var P=t.dataset.qn,i=+t.dataset.i,x=DQ[P].items[i];qAct(P);if(x)qOpen(P,x,i);return}
   if(t=e.target.closest('[data-qup]')){qAct(t.dataset.qup);qUp(t.dataset.qup);return}
-  if(t=e.target.closest('[data-qref]')){qAct(t.dataset.qref);say('Refreshing…');qReload().then(function(){say('Refreshed.')});return}
-  if(t=e.target.closest('[data-qall]')){var Q=t.dataset.qall,sl=DQ[Q],it=sl.items.filter(function(z){return !z.root}),all=it.length&&it.every(function(z){return sl.sel[z.rel]});qAct(Q);sl.sel={};if(!all)it.forEach(function(z){sl.sel[z.rel]=z});qDraw(Q);return}
+  if(t=e.target.closest('[data-qref]')){qAct(t.dataset.qref);dpRefresh(false);return}
+  if(t=e.target.closest('[data-qall]')){var Q=t.dataset.qall,sl=DQ[Q],it=sl.items.slice(),all=it.length&&it.every(function(z){return sl.sel[z.rel]});qAct(Q);sl.sel={};if(!all)it.forEach(function(z){sl.sel[z.rel]=z});qDraw(Q);say(!it.length?'Nothing to tick here.':all?'Unticked all.':'Ticked '+it.length+' item(s).');return}
   if(t=e.target.closest('.dph')){qAct(t.dataset.qh)}});
 $('dppa').addEventListener('change',function(e){var c=e.target.closest('[data-qc]');if(!c)return;var P=c.dataset.qc,x=DQ[P].items[+c.dataset.i];if(!x)return;qAct(P);if(c.checked)DQ[P].sel[x.rel]=x;else delete DQ[P].sel[x.rel];qSum()});
 $('dqcp').onclick=qToApp;$('dqph').onclick=qToPhone;$('dqdel').onclick=qDel;
@@ -2274,6 +2291,25 @@ $('q').addEventListener('input',function(){if(DQ.pair==='PA'){qDraw('L');qDraw('
 var _rf515=renderFiles;renderFiles=function(){return _rf515().then(function(r){if(DQ.pair==='PA'&&tab==='files')qDraw('R');return r})};
 var _th515=tabHook;tabHook=function(t){_th515(t);if(t==='files'&&DQ.pair==='PA')qEnter()};
 (function(){var p=LS.get('aibox_dpair','AG');if(p==='PA')dpPair('PA','L');else{$('st2').classList.add('on');$('st3').classList.add('on')}})();
+
+
+
+/* ---- v5.0.16: real refresh (phone folder + stored + GitHub) and auto refresh ---- */
+var RF={t:0,busy:false,keep:false};
+var _dpDraw4=dpDraw;dpDraw=function(P){var el=$(P==='L'?'dpLl':'dpRl'),st=el.scrollTop;_dpDraw4(P);if(RF.keep)el.scrollTop=st};
+var _qDraw=qDraw;qDraw=function(P){var el=$(P==='L'?'paLl':'paRl'),st=el.scrollTop;_qDraw(P);if(RF.keep)el.scrollTop=st};
+function dpRefresh(quiet){if(RF.busy||DP.busy||DQ.busy)return Promise.resolve();RF.busy=true;RF.keep=!!quiet;if(!quiet)say('Refreshing…');
+  var ph=(fp()&&!busy)?Promise.resolve(sync(true)).catch(function(){}):Promise.resolve();
+  return ph.then(function(){
+    if(DQ.pair==='PA')return qReload();
+    var job=(GH.token&&!DP.R.repo)?ghx('GET','/user/repos?per_page=100&sort=pushed&affiliation=owner').then(function(r){G.repos=r}).catch(function(){}):Promise.resolve();
+    return job.then(dpReload)})
+  .then(function(){RF.t=Date.now();if(!quiet){var n=DQ.pair==='PA'?(DQ.ph||[]).length:DP.L.items.length;say('Refreshed · phone folder, app storage'+(DQ.pair==='PA'?'':' and GitHub')+' are up to date.')}})
+  .catch(function(e){if(!quiet)say('Refresh failed: '+((e&&e.message)||e),true)}).then(function(){RF.busy=false;RF.keep=false})}
+function dpAuto(force){if(document.hidden||tab!=='files')return;if(!force&&Date.now()-RF.t<20000)return;dpRefresh(true)}
+document.addEventListener('visibilitychange',function(){if(!document.hidden){setTimeout(function(){dpAuto(false);if(tab==='gh'&&!$('avpS').classList.contains('hidden'))asLoad(true,true)},400)}});
+var _th516=tabHook;tabHook=function(t){_th516(t);if(t==='files')setTimeout(function(){dpAuto(false)},300);if(t==='gh'&&!$('avpS').classList.contains('hidden'))asLoad(false,true)};
+setInterval(function(){if(document.hidden)return;if(tab==='files')dpAuto(false);else if(tab==='gh'&&!$('avpS').classList.contains('hidden'))asLoad(true,true)},60000);
 
 
 })();
