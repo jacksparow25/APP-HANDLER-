@@ -181,6 +181,26 @@ details.oai summary{color:var(--ink);font-size:.98rem;font-weight:700;margin:0}
 #dpd .dpops button{min-height:48px !important;font-size:.88rem !important;font-weight:700;border-radius:12px}
 #dpcg,#dpcp,#dqcp,#dqph{background:var(--acc) !important;color:var(--accink) !important;border-color:var(--acc) !important}
 .f>button:not(.sm):not(.ico){min-height:44px}
+/* v5.0.17 storage cards, icon buttons that fit, collapsible boxes */
+.fsmap.fs3{gap:6px;align-items:stretch}
+.fsmap.fs3>button{padding:14px 4px 12px;min-height:112px;gap:6px;justify-content:flex-start;background:linear-gradient(165deg,var(--chip),rgba(127,127,127,.04));border:1px solid var(--line);border-radius:16px}
+.fsmap.fs3 .em{display:flex;width:46px;height:46px;border-radius:14px;align-items:center;justify-content:center;font-size:1.55rem;background:rgba(127,127,127,.14)}
+.fsmap.fs3>button b{font-size:.86rem;font-weight:800;letter-spacing:.01em}
+.fsmap.fs3>button small{font-size:.6rem;text-transform:uppercase;letter-spacing:.07em;color:var(--dim);font-weight:700;line-height:1.25}
+.fsmap.fs3>button.on{border-color:var(--acc);background:linear-gradient(165deg,rgba(59,130,246,.16),transparent)}
+.fsmap.fs3>button.on .em{background:var(--acc)}
+.fsmap.fs3>span{color:var(--acc);font-weight:800}
+#fsync .fsflow{display:none}
+#dpd .dph>span{display:grid !important;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;width:100%;margin-top:6px}
+#dpd .dph .sm{min-width:0 !important;width:100%;min-height:42px !important;padding:0 !important;font-size:1.25rem;font-weight:800;line-height:1;border-radius:12px;background:transparent !important;border:1.5px solid var(--line) !important;color:var(--ink)}
+#dpd .dph [data-pall],#dpd .dph [data-qall]{color:var(--ok);border-color:var(--ok) !important}
+#dpd .dph [data-pref],#dpd .dph [data-qref],#dpd .dph #dpadd{background:var(--acc) !important;color:var(--accink) !important;border-color:var(--acc) !important}
+.mini{min-width:46px;min-height:46px;border-radius:14px;font-weight:800;font-size:1.1rem}
+#usref{background:var(--acc);color:var(--accink);border-color:var(--acc);font-size:1.4rem}
+.cbh{cursor:pointer}.cbi::after{content:'▾';font-size:.8em;opacity:.55;margin-left:8px;font-weight:400}.cb-closed .cbi::after{content:'▸'}
+.cb.cb-closed>:not(.cbp),.cb.cb-closed .cbp:not(.cbh)>:not(.cbp){display:none !important}
+.cb.cb-closed{padding-bottom:10px}.cb.cb-closed .cbh{margin-bottom:0}
+#boxdet .chips{margin-top:4px}#boxdet .btnrow{margin-top:6px}
 </style>
 </head>
 <body>
@@ -238,12 +258,12 @@ details.oai summary{color:var(--ink);font-size:.98rem;font-weight:700;margin:0}
 <div style="display:flex;gap:8px;align-items:center"><input id="q" type="search" placeholder="Search files" style="margin-top:8px;flex:1"><button id="fsortb" type="button" class="ico" aria-label="Sort and filter" style="margin-top:8px">⇅</button></div>
 <div id="fpanel" class="hidden"><div class="row"><select id="fsort" aria-label="Sort"><option value="az">Name A → Z</option><option value="za">Name Z → A</option><option value="new">Newest first</option><option value="old">Oldest first</option><option value="big">Largest first</option><option value="small">Smallest first</option></select><select id="ftype" aria-label="File type"><option value="all">All types</option><option value="html">HTML</option><option value="code">Code (js, json, yml)</option><option value="note">Notes (md, txt)</option><option value="img">Images</option><option value="other">Other</option></select></div></div>
 <div class="dpp" id="dppg">
-<div class="dp" id="dpL"><div class="dph" data-hp="L"><b id="dpLt"></b><span><button type="button" class="sm" data-pall="L" aria-label="Tick all">☑</button><button type="button" class="sm" data-pref="L" aria-label="Refresh">🔄</button><button type="button" class="sm" data-pup="L" aria-label="Up">⬆</button></span></div><div class="dpl" id="dpLl"></div></div>
-<div class="dp" id="dpR"><div class="dph" data-hp="R"><div style="display:flex;align-items:center;gap:6px;min-width:0"><span class="ghdot"></span><b id="dpRt"></b></div><span><button type="button" class="sm" data-pall="R" aria-label="Tick all">☑</button><button type="button" class="sm" data-pref="R" aria-label="Refresh">🔄</button><button type="button" class="sm" data-pup="R" aria-label="Up">⬆</button><button type="button" class="sm" id="dpadd" aria-label="Add repository">＋</button></span></div><div class="dpl" id="dpRl"></div></div>
+<div class="dp" id="dpL"><div class="dph" data-hp="L"><b id="dpLt"></b><span><button type="button" class="sm" data-pall="L" aria-label="Tick all">✔</button><button type="button" class="sm" data-pref="L" aria-label="Refresh">↻</button><button type="button" class="sm" data-pup="L" aria-label="Up">↑</button></span></div><div class="dpl" id="dpLl"></div></div>
+<div class="dp" id="dpR"><div class="dph" data-hp="R"><div style="display:flex;align-items:center;gap:6px;min-width:0"><span class="ghdot"></span><b id="dpRt"></b></div><span><button type="button" class="sm" data-pall="R" aria-label="Tick all">✔</button><button type="button" class="sm" data-pref="R" aria-label="Refresh">↻</button><button type="button" class="sm" data-pup="R" aria-label="Up">↑</button><button type="button" class="sm" id="dpadd" aria-label="Add repository">＋</button></span></div><div class="dpl" id="dpRl"></div></div>
 </div>
 <div class="dpp hidden" id="dppa">
-<div class="dp" id="paL"><div class="dph" data-qh="L"><b id="paLt"></b><span><button type="button" class="sm" data-qall="L" aria-label="Tick all">☑</button><button type="button" class="sm" data-qref="L" aria-label="Refresh">🔄</button><button type="button" class="sm" data-qup="L" aria-label="Up">⬆</button></span></div><div class="dpl" id="paLl"></div></div>
-<div class="dp" id="paR"><div class="dph" data-qh="R"><b id="paRt"></b><span><button type="button" class="sm" data-qall="R" aria-label="Tick all">☑</button><button type="button" class="sm" data-qref="R" aria-label="Refresh">🔄</button><button type="button" class="sm" data-qup="R" aria-label="Up">⬆</button></span></div><div class="dpl" id="paRl"></div></div>
+<div class="dp" id="paL"><div class="dph" data-qh="L"><b id="paLt"></b><span><button type="button" class="sm" data-qall="L" aria-label="Tick all">✔</button><button type="button" class="sm" data-qref="L" aria-label="Refresh">↻</button><button type="button" class="sm" data-qup="L" aria-label="Up">↑</button></span></div><div class="dpl" id="paLl"></div></div>
+<div class="dp" id="paR"><div class="dph" data-qh="R"><b id="paRt"></b><span><button type="button" class="sm" data-qall="R" aria-label="Tick all">✔</button><button type="button" class="sm" data-qref="R" aria-label="Refresh">↻</button><button type="button" class="sm" data-qup="R" aria-label="Up">↑</button></span></div><div class="dpl" id="paRl"></div></div>
 </div>
 <div class="dpops hidden" id="dpopsPA"><div class="fx-t">⇄ Transfer ticked files</div><div class="note" id="dqsum" style="margin:0"></div>
 <div class="btnrow"><button id="dqcp" type="button">Copy → App storage</button><button id="dqph" type="button">Copy → Phone</button></div>
@@ -255,8 +275,8 @@ details.oai summary{color:var(--ink);font-size:.98rem;font-weight:700;margin:0}
 <div class="btnrow"><button id="dpmg" type="button">Move → GitHub</button><button id="dpmp" type="button">Move → App storage</button></div>
 <button id="dpdel" type="button" class="bad" style="width:100%">🗑 Delete ticked</button>
 <div class="note" id="dpact" style="margin:0"></div></div>
-<section id="fsync" class="fsx"><div class="sech"><h2>🔁 Folder sync</h2><span class="fsflow">1 Phone ⇄ 2 App storage ⇄ 3 GitHub</span></div>
-<div class="fsmap fs3"><button type="button" id="st1" data-st="1"><i>1</i><b>📱 Phone</b><small>File Explorer folder</small></button><span>⇄</span><button type="button" id="st2" data-st="2"><i>2</i><b>🗂 App storage</b><small>Copies in AI box</small></button><span>⇄</span><button type="button" id="st3" data-st="3"><i>3</i><b>🐙 GitHub</b><small>Online repos</small></button></div>
+<section id="fsync" class="fsx"><div class="sech"><h2>🔁 Folder sync</h2><span class="fsflow">Phone ⇄ App storage ⇄ GitHub</span></div>
+<div class="fsmap fs3"><button type="button" id="st1" data-st="1"><span class="em">📱</span><b>Phone</b><small>File Explorer<br>folder</small></button><span>⇄</span><button type="button" id="st2" data-st="2"><span class="em">🗂</span><b>App storage</b><small>Inside<br>AI box</small></button><span>⇄</span><button type="button" id="st3" data-st="3"><span class="em">🐙</span><b>GitHub</b><small>Online<br>repos</small></button></div>
 <button id="fsnow" type="button" class="pri">Sync all now</button>
 <div class="btnrow"><button id="fscheck" type="button">Check folders</button></div>
 <div id="fslist" style="margin-top:6px"></div>
@@ -275,7 +295,7 @@ details.oai summary{color:var(--ink);font-size:.98rem;font-weight:700;margin:0}
 <select id="fsout" aria-label="How to copy"><option value="add">Only add files the phone folder does not have</option><option value="rep">Replace the files in the phone folder</option></select>
 <div class="btnrow"><button id="fsput" type="button" class="pri">💾 Copy to phone folder</button><button id="fszip" type="button">📦 Save as ZIP</button></div>
 <p class="note">Replaced files go to the Recycle bin first. If this app version cannot write to the folder, a ZIP is saved to Downloads.</p></div></details></section>
-<section id="usync"><div class="sech"><h2>🔨 Build</h2><button id="usref" type="button" class="mini" aria-label="Check">🔄</button></div><p class="note" id="usinfo" style="margin-top:0">Phone storage → GitHub. Only new and different files are uploaded.</p><label class="chk"><input type="checkbox" id="usbuild"> Build the app after syncing</label><button id="usall" type="button" class="pri" style="width:100%;margin-top:8px">⇅ Sync all apps</button><div id="uslist"></div><button id="ustick" type="button" style="width:100%;margin-top:8px">Sync ticked apps</button></section>
+<section id="usync"><div class="sech"><h2>🔨 Build</h2><button id="usref" type="button" class="mini" aria-label="Check">↻</button></div><p class="note" id="usinfo" style="margin-top:0">Phone storage → GitHub. Only new and different files are uploaded.</p><label class="chk"><input type="checkbox" id="usbuild"> Build the app after syncing</label><button id="usall" type="button" class="pri" style="width:100%;margin-top:8px">⇅ Sync all apps</button><div id="uslist"></div><button id="ustick" type="button" style="width:100%;margin-top:8px">Sync ticked apps</button></section>
 <div class="row" id="fact"><button id="fuse">Send this app…</button><button id="fgh">Push to GitHub</button><button id="fpub">Publish &amp; build</button><button id="fpin">☆ Pin app</button><button id="fdel" class="bad">Delete folder</button></div>
 <details class="card"><summary>＋ Add files or app</summary><div class="in">
 <div class="row"><label class="btn">Upload files<input id="add" type="file" multiple hidden></label><label class="btn">Upload ZIP<input id="zip" type="file" accept=".zip,application/zip" hidden></label></div>
@@ -345,6 +365,11 @@ details.oai summary{color:var(--ink);font-size:.98rem;font-weight:700;margin:0}
 </div></section>
 <section><div class="sech"><h2>Other app updates</h2><button id="relref" type="button" class="mini" aria-label="Refresh">🔄</button></div><p class="note" id="relinfo" style="margin-top:0"></p><div id="pendbox"></div><select id="relapp" aria-label="App folder"></select><div id="wfbox"></div><div id="relbox"></div></section></div>
 <div id="t-set" class="hidden">
+<details class="card" id="boxdet"><summary>🗂 Boxes · open or closed</summary>
+<div class="note" id="boxnote" style="margin-top:6px">Choose how every box in every tab starts. Tap a box title to open or close just that box.</div>
+<div class="chips" id="boxmode"><button type="button" class="ftc" data-bm="auto">⚙️ As I left them</button><button type="button" class="ftc" data-bm="open">📂 Always open</button><button type="button" class="ftc" data-bm="closed">📁 Always closed</button></div>
+<div class="btnrow"><button type="button" id="boxopen">Open all now</button><button type="button" id="boxclose">Close all now</button></div>
+</details>
 <section><h2>Send an app to</h2><select id="sendto" aria-label="Send an app to"></select><p class="note">With an AI app chosen, files are saved to your phone and the app opens. Attach the saved file there.</p></section>
 <section><h2>Appearance</h2><select id="theme" aria-label="Theme" style="margin-top:0"><option value="auto">Automatic (phone setting)</option><option value="dark">Dark</option><option value="light">Light</option></select><div id="sw" class="sw"></div></section>
 <section id="brsec"><h2>Open web links in</h2><p class="note" style="margin-top:0">Where 🌐 links, GitHub pages and “Open in browser” go.</p><select id="brsel" aria-label="Open links in" style="margin-top:0"></select><p class="note" id="brnote"></p><button id="brtest" type="button" style="width:100%;margin-top:8px">Test link</button></section>
@@ -619,13 +644,13 @@ function repoFiles(){if(!$('bgh').checked)return Promise.resolve([]);if(!GH.toke
   var list=folders().map(linkOf).concat([ghRepo()],$('bghr').value.split(',')).map(function(x){return String(x||'').trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/+$/,'')}).filter(function(x,i,a){return x&&a.indexOf(x)===i}),out=[];
   return list.reduce(function(c,full){return c.then(function(){say('Reading '+full+'…');return ghx('GET','/repos/'+full).then(function(i){return ghx('GET','/repos/'+full+'/git/trees/'+encodeURIComponent(i.default_branch)+'?recursive=1')}).then(function(t){
     return t.tree.filter(function(x){return x.type==='blob'&&x.size<5e6&&!/\.(keystore|jks|pem|key|apk)$/i.test(x.path)}).slice(0,200).reduce(function(c2,x){return c2.then(function(){return ghGetBlob(full,x.sha)}).then(function(b){var bl=new Blob([b],{type:mime(x.path)});return b64(bl).then(function(d){out.push({name:'GitHub - '+full.replace('/','_')+'/'+x.path,type:bl.type,added:Date.now(),data:d})})})},Promise.resolve())})})},Promise.resolve()).then(function(){return out})}
-function backup(){return dbAll().then(function(l){return Promise.all(l.map(function(f){return b64(f.blob).then(function(d){return{name:f.name,type:f.type,added:f.added,data:d}})}))}).then(function(fs){return repoFiles().then(function(g){return fs.concat(g)})}).then(function(fs){return new Blob([JSON.stringify({app:'aibox',v:1,date:new Date().toISOString(),prompts:presets,skills:skCustom(),skillson:skOn(),inc:incData(),ideas:jget("aibox_ideas")||{},hist:jget("aibox_hdhist")||{},dprepos:jget("aibox_dprepos")||[],sel:sel,prefs:{syncmain:SM(),syncauto:LS.get('aibox_syncauto','1'),lastshare:LS.get('aibox_lastshare',''),lastfold:LS.get('aibox_lastfold',''),dpair:LS.get('aibox_dpair','AG')},files:fs})],{type:'application/json'})})}
+function backup(){return dbAll().then(function(l){return Promise.all(l.map(function(f){return b64(f.blob).then(function(d){return{name:f.name,type:f.type,added:f.added,data:d}})}))}).then(function(fs){return repoFiles().then(function(g){return fs.concat(g)})}).then(function(fs){return new Blob([JSON.stringify({app:'aibox',v:1,date:new Date().toISOString(),prompts:presets,skills:skCustom(),skillson:skOn(),inc:incData(),ideas:jget("aibox_ideas")||{},hist:jget("aibox_hdhist")||{},dprepos:jget("aibox_dprepos")||[],sel:sel,prefs:{syncmain:SM(),syncauto:LS.get('aibox_syncauto','1'),lastshare:LS.get('aibox_lastshare',''),lastfold:LS.get('aibox_lastfold',''),dpair:LS.get('aibox_dpair','AG'),boxes:LS.get('aibox_boxes','')},files:fs})],{type:'application/json'})})}
 function bname(){return 'ai-box-backup-'+new Date().toISOString().slice(0,10)+'.json'}
 $('bexp').onclick=function(){backup().then(function(b){dl(b,bname());say('Backup ready ('+kb(b.size)+').')}).catch(function(e){say('Export failed: '+(e&&e.message||e),true)})};
 $('bshare').onclick=function(){backup().then(function(b){var f=new File([b],bname(),{type:'application/json'});if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[f]})))return navigator.share({files:[f],title:'AI Handover Box backup'});dl(b,bname())}).catch(function(e){if(e&&e.name!=='AbortError')say('Share failed.',true)})};
 $('bimp').addEventListener('change',function(){var f=this.files&&this.files[0],me=this;if(!f)return;
   f.text().then(function(t){var o=JSON.parse(t);if(!o||o.app!=='aibox'||!Array.isArray(o.files))throw new Error('This is not an AI Handover Box backup.');
-    (o.prompts||[]).forEach(function(p){var i=presets.findIndex(function(x){return x.title===p.title});if(i<0)presets.push(p);else presets[i]=p});savePresets();renderPresets(0);if(o.prefs){if(o.prefs.syncmain)LS.set('aibox_syncmain',o.prefs.syncmain);if(o.prefs.syncauto)LS.set('aibox_syncauto',o.prefs.syncauto);if(o.prefs.lastshare)LS.set('aibox_lastshare',o.prefs.lastshare);if(o.prefs.lastfold)LS.set('aibox_lastfold',o.prefs.lastfold);if(o.prefs.dpair)LS.set('aibox_dpair',o.prefs.dpair);fsInit()}if(o.inc){LS.set('aibox_incl',JSON.stringify(o.inc));incDraw()}if(o.ideas){var cur=jget('aibox_ideas')||{};Object.keys(o.ideas).forEach(function(k){var a=cur[k]||[],ids={};a.forEach(function(x){ids[x.id]=1});(o.ideas[k]||[]).forEach(function(x){if(!ids[x.id])a.push(x)});cur[k]=a});LS.set('aibox_ideas',JSON.stringify(cur))}if(o.hist){var ch=jget('aibox_hdhist')||{};Object.keys(o.hist).forEach(function(k){var a=ch[k]||[];(o.hist[k]||[]).forEach(function(x){if(!a.some(function(y){return y.at===x.at}))a.push(x)});a.sort(function(p,q){return String(q.at).localeCompare(String(p.at))});ch[k]=a.slice(0,8)});LS.set('aibox_hdhist',JSON.stringify(ch))}if(o.dprepos){var dq=jget('aibox_dprepos')||[];o.dprepos.forEach(function(k){if(dq.indexOf(k)<0)dq.push(k)});LS.set('aibox_dprepos',JSON.stringify(dq))}if(o.skills){var cs=skCustom();o.skills.forEach(function(k){if(!cs.some(function(c){return c.id===k.id}))cs.push(k)});LS.set('aibox_skills',JSON.stringify(cs));if(o.skillson)LS.set('aibox_skillson',JSON.stringify(o.skillson));skRender()}
+    (o.prompts||[]).forEach(function(p){var i=presets.findIndex(function(x){return x.title===p.title});if(i<0)presets.push(p);else presets[i]=p});savePresets();renderPresets(0);if(o.prefs){if(o.prefs.syncmain)LS.set('aibox_syncmain',o.prefs.syncmain);if(o.prefs.syncauto)LS.set('aibox_syncauto',o.prefs.syncauto);if(o.prefs.lastshare)LS.set('aibox_lastshare',o.prefs.lastshare);if(o.prefs.lastfold)LS.set('aibox_lastfold',o.prefs.lastfold);if(o.prefs.dpair)LS.set('aibox_dpair',o.prefs.dpair);if(o.prefs.boxes){LS.set('aibox_boxes',o.prefs.boxes);bxLoad();bxApply();bxDraw()}fsInit()}if(o.inc){LS.set('aibox_incl',JSON.stringify(o.inc));incDraw()}if(o.ideas){var cur=jget('aibox_ideas')||{};Object.keys(o.ideas).forEach(function(k){var a=cur[k]||[],ids={};a.forEach(function(x){ids[x.id]=1});(o.ideas[k]||[]).forEach(function(x){if(!ids[x.id])a.push(x)});cur[k]=a});LS.set('aibox_ideas',JSON.stringify(cur))}if(o.hist){var ch=jget('aibox_hdhist')||{};Object.keys(o.hist).forEach(function(k){var a=ch[k]||[];(o.hist[k]||[]).forEach(function(x){if(!a.some(function(y){return y.at===x.at}))a.push(x)});a.sort(function(p,q){return String(q.at).localeCompare(String(p.at))});ch[k]=a.slice(0,8)});LS.set('aibox_hdhist',JSON.stringify(ch))}if(o.dprepos){var dq=jget('aibox_dprepos')||[];o.dprepos.forEach(function(k){if(dq.indexOf(k)<0)dq.push(k)});LS.set('aibox_dprepos',JSON.stringify(dq))}if(o.skills){var cs=skCustom();o.skills.forEach(function(k){if(!cs.some(function(c){return c.id===k.id}))cs.push(k)});LS.set('aibox_skills',JSON.stringify(cs));if(o.skillson)LS.set('aibox_skillson',JSON.stringify(o.skillson));skRender()}
     return Promise.all(o.files.map(function(x){var s=atob(x.data),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);var b=new Blob([u],{type:x.type||''});return dbPut({name:x.name,type:x.type,size:b.size,added:x.added||Date.now(),blob:b})})).then(function(){saveSel();return renderFiles()}).then(function(){say('Imported '+o.files.length+' file(s) and '+(o.prompts||[]).length+' prompt(s).')})})
   .catch(function(e){say('Import failed: '+(e&&e.message||e),true)}).then(function(){me.value=''})});
 /* token-saving prompts, added once */
@@ -2310,6 +2335,33 @@ function dpAuto(force){if(document.hidden||tab!=='files')return;if(!force&&Date.
 document.addEventListener('visibilitychange',function(){if(!document.hidden){setTimeout(function(){dpAuto(false);if(tab==='gh'&&!$('avpS').classList.contains('hidden'))asLoad(true,true)},400)}});
 var _th516=tabHook;tabHook=function(t){_th516(t);if(t==='files')setTimeout(function(){dpAuto(false)},300);if(t==='gh'&&!$('avpS').classList.contains('hidden'))asLoad(false,true)};
 setInterval(function(){if(document.hidden)return;if(tab==='files')dpAuto(false);else if(tab==='gh'&&!$('avpS').classList.contains('hidden'))asLoad(true,true)},60000);
+
+
+
+/* ---- v5.0.17: one switch for every box in every tab (open / closed) ---- */
+var BX={mode:'auto',st:{}};
+function bxLoad(){var o=jget('aibox_boxes')||{};BX.mode=/^(auto|open|closed)$/.test(o.mode)?o.mode:'auto';BX.st=o.st&&typeof o.st==='object'?o.st:{}}
+function bxSave(){LS.set('aibox_boxes',JSON.stringify({mode:BX.mode,st:BX.st}))}
+var BXT='#t-send,#t-files,#t-gh,#t-upd,#t-set';
+function bxSecs(){return [].slice.call(document.querySelectorAll('#t-send section,#t-files section,#t-gh section,#t-upd section,#t-set section'))}
+function bxPrep(){var cnt={};bxSecs().forEach(function(sc){if(sc.classList.contains('cb'))return;var H=sc.id==='dpd'?sc.querySelector('.dpt'):sc.querySelector('h2');if(!H)return;
+  var HR=H.parentNode.classList&&H.parentNode.classList.contains('sech')?H.parentNode:H,tb=sc.closest('[id^="t-"]').id;cnt[tb]=(cnt[tb]||0)+1;
+  sc.dataset.bk=sc.id||(tb+':'+cnt[tb]);sc.classList.add('cb');H.classList.add('cbi');HR.classList.add('cbh');
+  var n=HR;while(n!==sc){n.classList.add('cbp');n=n.parentNode}})}
+function bxSet(sc,c){sc.classList.toggle('cb-closed',!!c)}
+function bxApply(){bxPrep();bxSecs().forEach(function(sc){if(!sc.classList.contains('cb'))return;bxSet(sc,BX.mode==='closed'?true:BX.mode==='open'?false:!!BX.st[sc.dataset.bk])});
+  if(BX.mode!=='auto')[].forEach.call(document.querySelectorAll('#t-send details,#t-files details,#t-gh details,#t-upd details,#t-set details'),function(d){if(d.id==='boxdet')return;d.open=BX.mode==='open'})}
+function bxAll(c){bxPrep();bxSecs().forEach(function(sc){if(!sc.classList.contains('cb'))return;bxSet(sc,c);if(BX.mode==='auto')BX.st[sc.dataset.bk]=c?1:0});
+  [].forEach.call(document.querySelectorAll('#t-send details,#t-files details,#t-gh details,#t-upd details,#t-set details'),function(d){if(d.id!=='boxdet')d.open=!c});if(BX.mode==='auto')bxSave()}
+function bxDraw(){[].forEach.call($('boxmode').children,function(b){b.classList.toggle('on',b.dataset.bm===BX.mode)});
+  $('boxnote').textContent=BX.mode==='open'?'Every box in every tab starts open.':BX.mode==='closed'?'Every box in every tab starts closed. Tap a title to open one.':'Each box stays the way you last left it.'}
+document.addEventListener('click',function(e){var h=e.target.closest('.cbh');if(!h||e.target.closest('button,a,input,select,textarea,label'))return;var sc=h.closest('section.cb');if(!sc)return;
+  var c=!sc.classList.contains('cb-closed');bxSet(sc,c);if(BX.mode==='auto'){BX.st[sc.dataset.bk]=c?1:0;bxSave()}});
+$('boxmode').addEventListener('click',function(e){var b=e.target.closest('[data-bm]');if(!b)return;BX.mode=b.dataset.bm;bxSave();bxApply();bxDraw();say(BX.mode==='open'?'All boxes: always open.':BX.mode==='closed'?'All boxes: always closed.':'Boxes stay as you leave them.')});
+$('boxopen').onclick=function(){bxAll(false);say('All boxes opened.')};
+$('boxclose').onclick=function(){bxAll(true);say('All boxes closed.')};
+var _th517=tabHook;tabHook=function(t){_th517(t);bxApply()};
+bxLoad();bxApply();bxDraw();
 
 
 })();
