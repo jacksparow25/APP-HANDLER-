@@ -201,6 +201,12 @@ details.oai summary{color:var(--ink);font-size:.98rem;font-weight:700;margin:0}
 .cb.cb-closed>:not(.cbp),.cb.cb-closed .cbp:not(.cbh)>:not(.cbp){display:none !important}
 .cb.cb-closed{padding-bottom:10px}.cb.cb-closed .cbh{margin-bottom:0}
 #boxdet .chips{margin-top:4px}#boxdet .btnrow{margin-top:6px}
+.bxw{padding:4px 14px 14px}.bxg{margin:14px 0 4px;font-weight:800;font-size:.78rem;letter-spacing:.07em;text-transform:uppercase;color:var(--dim)}
+.bxr{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.bxr.dim{opacity:.55}
+.bxn{flex:none;min-width:36px;height:36px;border-radius:10px;background:var(--acc);color:var(--accink);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:.95rem}
+.bxr .n b{font-size:.92rem}.bxr .n small{display:block;color:var(--dim);font-size:.7rem}
+.bxt{min-width:88px;min-height:44px;border-radius:12px;font-weight:800;border:1.5px solid var(--line);background:transparent;color:var(--ink);flex:none}.bxt.on{background:var(--ok);border-color:var(--ok);color:#06210f}
+.bxin{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.bxin input{min-width:0;margin:0}
 </style>
 </head>
 <body>
@@ -365,11 +371,14 @@ details.oai summary{color:var(--ink);font-size:.98rem;font-weight:700;margin:0}
 </div></section>
 <section><div class="sech"><h2>Other app updates</h2><button id="relref" type="button" class="mini" aria-label="Refresh">🔄</button></div><p class="note" id="relinfo" style="margin-top:0"></p><div id="pendbox"></div><select id="relapp" aria-label="App folder"></select><div id="wfbox"></div><div id="relbox"></div></section></div>
 <div id="t-set" class="hidden">
-<details class="card" id="boxdet"><summary>🗂 Boxes · open or closed</summary>
-<div class="note" id="boxnote" style="margin-top:6px">Choose how every box in every tab starts. Tap a box title to open or close just that box.</div>
+<details class="card" id="boxdet"><summary>🗂 Boxes · open or closed</summary><div class="bxw">
+<div class="note" id="boxnote" style="margin:6px 0">Choose how every box starts, or open and close each one by its number below.</div>
 <div class="chips" id="boxmode"><button type="button" class="ftc" data-bm="auto">⚙️ As I left them</button><button type="button" class="ftc" data-bm="open">📂 Always open</button><button type="button" class="ftc" data-bm="closed">📁 Always closed</button></div>
 <div class="btnrow"><button type="button" id="boxopen">Open all now</button><button type="button" id="boxclose">Close all now</button></div>
-</details>
+<div class="bxin"><input id="boxopenn" type="text" placeholder="Open: 1,3,5-8" autocomplete="off" aria-label="Box numbers to open"><input id="boxclosen" type="text" placeholder="Close: 2,4" autocomplete="off" aria-label="Box numbers to close"></div>
+<button type="button" id="boxgo" class="pri" style="width:100%">Apply numbers</button>
+<div id="boxlist"></div>
+</div></details>
 <section><h2>Send an app to</h2><select id="sendto" aria-label="Send an app to"></select><p class="note">With an AI app chosen, files are saved to your phone and the app opens. Attach the saved file there.</p></section>
 <section><h2>Appearance</h2><select id="theme" aria-label="Theme" style="margin-top:0"><option value="auto">Automatic (phone setting)</option><option value="dark">Dark</option><option value="light">Light</option></select><div id="sw" class="sw"></div></section>
 <section id="brsec"><h2>Open web links in</h2><p class="note" style="margin-top:0">Where 🌐 links, GitHub pages and “Open in browser” go.</p><select id="brsel" aria-label="Open links in" style="margin-top:0"></select><p class="note" id="brnote"></p><button id="brtest" type="button" style="width:100%;margin-top:8px">Test link</button></section>
@@ -2338,28 +2347,45 @@ setInterval(function(){if(document.hidden)return;if(tab==='files')dpAuto(false);
 
 
 
-/* ---- v5.0.17: one switch for every box in every tab (open / closed) ---- */
+/* ---- v5.0.17/18: one switch for every box in every tab (open / closed), each box numbered ---- */
 var BX={mode:'auto',st:{}};
 function bxLoad(){var o=jget('aibox_boxes')||{};BX.mode=/^(auto|open|closed)$/.test(o.mode)?o.mode:'auto';BX.st=o.st&&typeof o.st==='object'?o.st:{}}
 function bxSave(){LS.set('aibox_boxes',JSON.stringify({mode:BX.mode,st:BX.st}))}
-var BXT='#t-send,#t-files,#t-gh,#t-upd,#t-set';
+var BXTAB={'t-send':'📤 Send','t-files':'📁 Files','t-gh':'🐙 GitHub','t-upd':'📣 Updates','t-set':'⚙️ Settings'},BXL=[];
 function bxSecs(){return [].slice.call(document.querySelectorAll('#t-send section,#t-files section,#t-gh section,#t-upd section,#t-set section'))}
 function bxPrep(){var cnt={};bxSecs().forEach(function(sc){if(sc.classList.contains('cb'))return;var H=sc.id==='dpd'?sc.querySelector('.dpt'):sc.querySelector('h2');if(!H)return;
   var HR=H.parentNode.classList&&H.parentNode.classList.contains('sech')?H.parentNode:H,tb=sc.closest('[id^="t-"]').id;cnt[tb]=(cnt[tb]||0)+1;
   sc.dataset.bk=sc.id||(tb+':'+cnt[tb]);sc.classList.add('cb');H.classList.add('cbi');HR.classList.add('cbh');
   var n=HR;while(n!==sc){n.classList.add('cbp');n=n.parentNode}})}
 function bxSet(sc,c){sc.classList.toggle('cb-closed',!!c)}
-function bxApply(){bxPrep();bxSecs().forEach(function(sc){if(!sc.classList.contains('cb'))return;bxSet(sc,BX.mode==='closed'?true:BX.mode==='open'?false:!!BX.st[sc.dataset.bk])});
-  if(BX.mode!=='auto')[].forEach.call(document.querySelectorAll('#t-send details,#t-files details,#t-gh details,#t-upd details,#t-set details'),function(d){if(d.id==='boxdet')return;d.open=BX.mode==='open'})}
-function bxAll(c){bxPrep();bxSecs().forEach(function(sc){if(!sc.classList.contains('cb'))return;bxSet(sc,c);if(BX.mode==='auto')BX.st[sc.dataset.bk]=c?1:0});
-  [].forEach.call(document.querySelectorAll('#t-send details,#t-files details,#t-gh details,#t-upd details,#t-set details'),function(d){if(d.id!=='boxdet')d.open=!c});if(BX.mode==='auto')bxSave()}
+function bxItems(){bxPrep();var q=['send','files','gh','upd','set'].map(function(t){return '#t-'+t+' section.cb,#t-'+t+' details'}).join(','),cnt={},out=[];
+  [].forEach.call(document.querySelectorAll(q),function(el){if(el.id==='boxdet')return;var tb=el.closest('[id^="t-"]').id,det=el.tagName==='DETAILS',key;
+    if(det){cnt[tb]=(cnt[tb]||0)+1;key=el.id||(tb+':d'+cnt[tb])}else key=el.dataset.bk;
+    var h=det?el.querySelector('summary'):el.querySelector('h2,.dpt b'),t=(h?h.textContent:'Box').replace(/[▾▸]/g,'').replace(/\s+/g,' ').trim().replace(/([A-Za-z])\d+$/,'$1').slice(0,64)||'Box';if(el.id==='dpd')t='🔀 Files: dual view';
+    out.push({el:el,det:det,key:key,tab:tb,title:t})});return out}
+function bxClosed(it){return it.det?!it.el.open:it.el.classList.contains('cb-closed')}
+function bxSetIt(it,c){if(it.det)it.el.open=!c;else bxSet(it.el,c)}
+function bxSnap(){BX.mode='auto';BX.st={};bxItems().forEach(function(it){BX.st[it.key]=bxClosed(it)?1:0});bxSave()}
+function bxApply(){bxItems().forEach(function(it){var c;if(BX.mode==='closed')c=true;else if(BX.mode==='open')c=false;else{if(!(it.key in BX.st))return;c=!!BX.st[it.key]}bxSetIt(it,c)});bxList()}
 function bxDraw(){[].forEach.call($('boxmode').children,function(b){b.classList.toggle('on',b.dataset.bm===BX.mode)});
-  $('boxnote').textContent=BX.mode==='open'?'Every box in every tab starts open.':BX.mode==='closed'?'Every box in every tab starts closed. Tap a title to open one.':'Each box stays the way you last left it.'}
+  $('boxnote').textContent=BX.mode==='open'?'Every box in every tab starts open.':BX.mode==='closed'?'Every box in every tab starts closed. Tap a title to open one.':'Each box stays the way you last left it. Use the numbers below to set them.'}
+function bxList(){if(!$('boxdet').open)return;BXL=bxItems();var h='',last='';
+  BXL.forEach(function(it,i){if(it.tab!==last){last=it.tab;h+='<div class="bxg">'+BXTAB[it.tab]+' tab</div>'}var c=bxClosed(it);
+    h+='<div class="bxr'+(it.el.classList.contains('hidden')?' dim':'')+'"><span class="bxn">'+(i+1)+'</span><div class="n"><b>'+esc(it.title)+'</b><small>'+(it.det?'folded section':'box')+(it.el.classList.contains('hidden')?' · hidden for now':'')+'</small></div><button type="button" class="bxt'+(c?'':' on')+'" data-bx="'+i+'">'+(c?'Closed':'Open')+'</button></div>'});
+  $('boxlist').innerHTML=h}
+function bxNums(t,max){var o={};String(t||'').toLowerCase().split(/[\s,;]+/).forEach(function(p){if(!p)return;if(p==='all'){for(var i=1;i<=max;i++)o[i]=1;return}var m=/^(\d+)(?:-(\d+))?$/.exec(p);if(!m)return;var a=+m[1],b=m[2]?+m[2]:a,x;if(a>b){x=a;a=b;b=x}for(var i=a;i<=b&&i<=max;i++)if(i>=1)o[i]=1});return o}
 document.addEventListener('click',function(e){var h=e.target.closest('.cbh');if(!h||e.target.closest('button,a,input,select,textarea,label'))return;var sc=h.closest('section.cb');if(!sc)return;
-  var c=!sc.classList.contains('cb-closed');bxSet(sc,c);if(BX.mode==='auto'){BX.st[sc.dataset.bk]=c?1:0;bxSave()}});
+  var c=!sc.classList.contains('cb-closed');bxSet(sc,c);if(BX.mode==='auto'){BX.st[sc.dataset.bk]=c?1:0;bxSave()}bxList()});
+document.addEventListener('toggle',function(e){var d=e.target;if(!d||d.tagName!=='DETAILS')return;if(d.id==='boxdet'){bxList();return}
+  if(BX.mode!=='auto'||!d.closest('[id^="t-"]'))return;bxItems().forEach(function(it){if(it.el===d){BX.st[it.key]=d.open?0:1;bxSave()}});bxList()},true);
 $('boxmode').addEventListener('click',function(e){var b=e.target.closest('[data-bm]');if(!b)return;BX.mode=b.dataset.bm;bxSave();bxApply();bxDraw();say(BX.mode==='open'?'All boxes: always open.':BX.mode==='closed'?'All boxes: always closed.':'Boxes stay as you leave them.')});
-$('boxopen').onclick=function(){bxAll(false);say('All boxes opened.')};
-$('boxclose').onclick=function(){bxAll(true);say('All boxes closed.')};
+$('boxopen').onclick=function(){bxItems().forEach(function(it){bxSetIt(it,false)});bxSnap();bxDraw();bxList();say('All boxes opened.')};
+$('boxclose').onclick=function(){bxItems().forEach(function(it){bxSetIt(it,true)});bxSnap();bxDraw();bxList();say('All boxes closed.')};
+$('boxlist').addEventListener('click',function(e){var b=e.target.closest('[data-bx]');if(!b)return;var it=BXL[+b.dataset.bx];if(!it)return;bxSetIt(it,!bxClosed(it));bxSnap();bxDraw();bxList()});
+$('boxgo').onclick=function(){var its=bxItems(),mx=its.length,op=bxNums($('boxopenn').value,mx),cl=bxNums($('boxclosen').value,mx),n=0;
+  its.forEach(function(it,i){var k=i+1;if(op[k]){bxSetIt(it,false);n++}if(cl[k]){bxSetIt(it,true);n++}});
+  if(!n)return say('Type box numbers, for example 1,3,5-8. You can also type all.',true);
+  bxSnap();bxDraw();bxList();$('boxopenn').value='';$('boxclosen').value='';say(n+' box(es) changed and saved.')};
 var _th517=tabHook;tabHook=function(t){_th517(t);bxApply()};
 bxLoad();bxApply();bxDraw();
 
