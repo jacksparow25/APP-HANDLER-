@@ -52,8 +52,16 @@ if(native){
     if(a.hasAttribute('download') && /^(blob:|data:)/.test(href)){
       var name = a.getAttribute('download') || 'file';
       var get = blobs[href] ? Promise.resolve(blobs[href]) : fetch(href).then(function(r){ return r.blob(); });
+      var isApk = /\.apk$/i.test(name);
       get.then(function(b){ return writeCache(b, name); })
-         .then(function(uri){ return plugin('Share').share({ title:name, files:[uri], dialogTitle:'Save or send ' + name }); })
+         .then(function(uri){
+           var share = function(){ return plugin('Share').share({ title:name, files:[uri], dialogTitle:'Save or send ' + name }); };
+           if(!isApk) return share();
+           return plugin('ApkInstall').install({ uri:uri }).catch(function(e){      // opens the Android installer; old APKs without it fall back to the share sheet
+             if(/permission/i.test(String((e && e.message) || e))){ toast('Allow installs from this app in the settings that just opened, then download again.'); return; }
+             return share();
+           });
+         })
          .catch(function(e){ if(!isCancel(e)) toast('Could not save file: ' + (e && e.message || e)); });
       return;
     }
