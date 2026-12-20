@@ -170,7 +170,7 @@ details.oai summary{color:var(--ink);font-size:.98rem;font-weight:700;margin:0}
 .fsmap.fs3{gap:4px}.fsmap.fs3>button{flex:1;min-width:0;border:1px solid var(--line);background:var(--chip);border-radius:12px;padding:8px 4px;text-align:center;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:84px}
 .fsmap.fs3>button i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#04130d;font-weight:800;font-size:.82rem;line-height:24px}
 .fsmap.fs3>button.on{border-color:var(--acc)}.fsmap.fs3 b{font-size:.78rem}.fsmap.fs3 small{font-size:.66rem;color:var(--dim)}.fsmap.fs3>span{font-size:1rem;align-self:center}
-.twn{display:block;font-style:normal;font-size:10.5px;font-weight:700;color:var(--acc)}.twn.df{color:var(--bad)}
+.twn{display:block;font-style:normal;font-size:10.5px;font-weight:700;color:var(--acc)}.twn.df{color:var(--bad)}.nwt{display:inline-block;background:var(--acc);color:#fff;border-radius:6px;padding:0 6px;margin-left:5px;font-size:10px;font-weight:800;line-height:16px;vertical-align:middle;white-space:nowrap}.nwt.nw2{background:#d97706}
 /* v5.0.16 type chips, file icons, bigger buttons, green update download */
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.ftc{min-height:44px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font-weight:700;font-size:.88rem}.ftc.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}.ftc i{font-style:normal;opacity:.75;font-weight:600;margin-left:4px}
 .dlb{min-width:64px;min-height:52px;padding:0 14px;border-radius:14px;font-size:1.3rem;font-weight:800;line-height:1;border:2px solid var(--acc);background:var(--chip);color:var(--acc);flex:none}
@@ -280,12 +280,15 @@ details.oai summary{color:var(--ink);font-size:.98rem;font-weight:700;margin:0}
 </div>
 <div class="dpops hidden" id="dpopsPA"><div class="fx-t">⇄ Transfer ticked files</div><div class="note" id="dqsum" style="margin:0"></div>
 <div class="btnrow"><button id="dqcp" type="button">Copy → App storage</button><button id="dqph" type="button">Copy → Phone</button></div>
+<div class="btnrow"><button id="dqra" type="button">Replace → App storage</button><button id="dqrp" type="button">Replace → Phone</button></div>
 <button id="dqdel" type="button" class="bad" style="width:100%">🗑 Delete ticked</button>
 <div class="note" id="dqnote" style="margin:0">Only the newer copy wins: a same-name file replaces the other side only if it is newer. Replaced app storage files go to the Recycle bin. The app cannot delete inside the phone folder.</div></div>
 <div class="dpops" id="dpopsAG"><div class="fx-t">⇄ Transfer ticked files</div><div id="dfbar" class="hidden"><div class="note" id="dftext" style="margin:0"></div><div class="btnrow"><button id="dfgh" type="button">Differences → GitHub</button><button id="dfph" type="button">Differences → App storage</button></div></div>
 <div class="note" id="dpsum" style="margin:0"></div>
 <div class="btnrow"><button id="dpcg" type="button">Copy → GitHub</button><button id="dpcp" type="button">Copy → App storage</button></div>
 <div class="btnrow"><button id="dpmg" type="button">Move → GitHub</button><button id="dpmp" type="button">Move → App storage</button></div>
+<div class="btnrow"><button id="dprg" type="button">Replace → GitHub</button><button id="dprp" type="button">Replace → App storage</button></div>
+<div class="note" style="margin:0">Replace overwrites only files that already exist with the same name on the other side. Files with no match are skipped.</div>
 <button id="dpdel" type="button" class="bad" style="width:100%">🗑 Delete ticked</button>
 <div class="note" id="dpact" style="margin:0"></div></div>
 <section id="fsync" class="fsx"><div class="sech"><h2>🔁 Folder sync</h2><span class="fsflow">Phone ⇄ App storage ⇄ GitHub</span></div>
@@ -425,7 +428,7 @@ details.oai summary{color:var(--ink);font-size:.98rem;font-weight:700;margin:0}
 <div id="dmenu" class="hidden"><div class="note" id="dwhere"></div><button data-a="files">Upload files</button><button data-a="zip">Upload ZIP</button><button data-a="dir">Upload app folder</button><button data-a="app">New app</button><button data-a="gh">Push app to GitHub</button><button data-a="pub">Publish app &amp; build APK</button><button data-a="repos">My repositories</button></div>
 <div id="dpins"></div><div class="dsub">Handover files</div><div id="dhand"></div></div>
 <div id="dbot"><div class="dh"><b>Recent files</b></div><div id="drec"></div></div></dialog>
-<dialog id="agd"><h2>Add from GitHub <span class="ghdot"></span></h2><input id="agrepo" type="text" placeholder="Repo: owner/name" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="agload" type="button" style="width:100%;margin-top:8px">Load files</button><input id="agq" type="search" placeholder="Search files" style="margin-top:8px"><div id="agl" style="max-height:42vh;overflow:auto;margin-top:8px"></div><p class="note" id="agn"></p><button id="agadd" type="button" class="pri" style="width:100%">Add ticked files</button><button id="agclose" type="button" class="big" style="width:100%">Close</button></dialog>
+<dialog id="agd"><h2>Add from GitHub <span class="ghdot"></span></h2><input id="agrepo" type="text" placeholder="Repo: owner/name" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="agload" type="button" style="width:100%;margin-top:8px">Load files</button><input id="agq" type="search" placeholder="Search files" style="margin-top:8px"><div class="btnrow" style="margin-top:8px"><button id="agall" type="button">Tick all</button><button id="agnone" type="button">Untick all</button></div><div id="agl" style="max-height:42vh;overflow:auto;margin-top:8px"></div><p class="note" id="agn"></p><button id="agadd" type="button" class="pri" style="width:100%">Add ticked files</button><button id="agclose" type="button" class="big" style="width:100%">Close</button></dialog>
 <dialog id="ghd"><h2>Push to GitHub</h2><select id="ghapp" aria-label="App"></select><select id="ghdest" aria-label="Where to put files"><option value="auto">Auto: match the repo (.yml to workflows)</option><option value="root">Main (top of repo)</option><option value="wf">.github/workflows</option><option value="cap">capacitor folder</option><option value="app">Folder named after app</option><option value="keep">Keep app sub-folders</option></select><div id="ghlist"></div><button id="ghask" type="button" style="width:100%">Ask AI to check paths</button>
 <input id="ghmsg" type="text" placeholder="Commit message" autocomplete="off"><p class="note" id="ghinfo"></p><div id="ghbar" class="hidden"><div id="ghbarin"></div></div>
 <button class="pri" id="ghpush" type="button">Push to GitHub</button>
@@ -2313,10 +2316,12 @@ var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'
 function ts(t){var d=new Date(t),n=new Date();return d.getDate()+' '+MON[d.getMonth()]+(d.getFullYear()!==n.getFullYear()?' '+String(d.getFullYear()).slice(2):'')+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
 function appT(a){var t=0;FL.forEach(function(f){if(dirOf(f.name)===a&&f.added>t)t=f.added});return t}
 function twinTxt(a,b){var df=a.size!==b.size,tm='';if(a.t&&b.t){if(a.t>b.t+2000){tm=' · newer here';df=true}else if(a.t<b.t-2000){tm=' · older here';df=true}else tm=' · same time'}
-  return{t:'⇄ same name · '+(a.size===b.size?'same size':'size differs')+tm,df:df}}
-function twinMark(A,B){[A,B].forEach(function(x){[].forEach.call($(x.el).querySelectorAll('.twn'),function(e){e.remove()})});
+  return{t:'⇄ same name · '+(a.size===b.size?'same size':'size differs')+tm,df:df,nw:!!(a.t&&b.t&&a.t>b.t+2000)}}
+function twinMark(A,B){[A,B].forEach(function(x){[].forEach.call($(x.el).querySelectorAll('.twn,.nwt'),function(e){e.remove()})});
   var mb={};B.items.forEach(function(x){if(!x.d)mb[x.n]=x});var ma={};A.items.forEach(function(x){if(!x.d)ma[x.n]=x});
-  [[A,mb],[B,ma]].forEach(function(p){[].forEach.call($(p[0].el).querySelectorAll('['+p[0].at+']'),function(n){var x=p[0].items[+n.dataset.i];if(!x||x.d||!p[1][x.n])return;var r=twinTxt(x,p[1][x.n]);n.insertAdjacentHTML('beforeend','<em class="twn'+(r.df?' df':'')+'">'+r.t+'</em>')})})}
+  function ctx(X){return X.items.length>0&&!X.items.some(function(i){return i.root})}
+  function tag(n,h){var b=n.querySelector('b')||n;b.insertAdjacentHTML('beforeend',h)}
+  [[A,mb,B],[B,ma,A]].forEach(function(p){var show=ctx(p[2]);[].forEach.call($(p[0].el).querySelectorAll('['+p[0].at+']'),function(n){var x=p[0].items[+n.dataset.i];if(!x||x.d)return;if(!p[1][x.n]){if(show)tag(n,'<span class="nwt">NEW</span>');return}var r=twinTxt(x,p[1][x.n]);if(r.nw)tag(n,'<span class="nwt nw2">NEWER</span>');n.insertAdjacentHTML('beforeend','<em class="twn'+(r.df?' df':'')+'">'+r.t+'</em>')})})}
 function twinAG(){if(DQ.pair!=='AG')return;twinMark({items:DP.L.items,el:'dpLl',at:'data-pn'},{items:DP.R.items,el:'dpRl',at:'data-pn'})}
 function twinPA(){twinMark({items:DQ.L.items,el:'paLl',at:'data-qn'},{items:DQ.R.items,el:'paRl',at:'data-qn'})}
 var _dpDraw3=dpDraw;dpDraw=function(P){_dpDraw3(P);try{twinAG()}catch(e){}};
@@ -2392,26 +2397,27 @@ function qOpen(P,x,i){var s=DQ[P];
   var cb=$('paLl').querySelector('input[data-i="'+i+'"]');if(cb)cb.click()}
 function qUp(P){var s=DQ[P];if(s.dir)s.dir=s.dir.indexOf('/')>-1?s.dir.slice(0,s.dir.lastIndexOf('/')):'';else s.app='';s.sel={};qDraw(P)}
 function qDone(msg,bad){DQ.L.sel={};DQ.R.sel={};say(msg,!!bad);return qReload()}
+var QF=false;
 function qToApp(){if(DQ.busy)return;var fs=qFiles('L').filter(function(f){return !KEYF.test(f.full)});if(!fs.length)return say('Tick files or folders on the phone side first.',true);
-  var M={};FL.forEach(function(f){M[f.name]=f});var todo=[],same=0,kept=0,bad=0,n=0,apps={};
-  fs.forEach(function(f){var o=M[f.full];if(!o)todo.push(f);else if(f.t&&f.t>o.added+2000)todo.push(f);else if(o.size===f.size)same++;else kept++});
-  if(!todo.length)return say('Nothing to copy: '+same+' already the same'+(kept?', '+kept+' kept because the stored copy is newer or equally old':'')+'.');
+  var M={};FL.forEach(function(f){M[f.name]=f});var todo=[],same=0,kept=0,bad=0,n=0,apps={},qf=QF,qnm=0;
+  fs.forEach(function(f){var o=M[f.full];if(qf&&!o){qnm++;return}if(!o)todo.push(f);else if(qf||f.t&&f.t>o.added+2000)todo.push(f);else if(o.size===f.size)same++;else kept++});
+  if(!todo.length)return say(qf?'Nothing to replace: no same-name file in app storage.':'Nothing to copy: '+same+' already the same'+(kept?', '+kept+' kept because the stored copy is newer or equally old':'')+'.');
   DQ.busy=true;
   todo.reduce(function(c,f){return c.then(function(){say('Copying '+(n+bad+1)+' of '+todo.length+'…');var o=M[f.full];
     return Promise.resolve().then(function(){return fp().read({uri:f.ref.uri,id:f.ref.id})}).then(function(x){var c2=atob(x.data),u=new Uint8Array(c2.length);for(var i=0;i<c2.length;i++)u[i]=c2.charCodeAt(i);var bl=new Blob([u],{type:mime(f.full)});apps[dirOf(f.full)]=1;
       return dbPut({name:f.full,type:bl.type,size:bl.size,added:f.t||Date.now(),blob:bl}).then(function(){n++})}).catch(function(){bad++})})},Promise.resolve())
-  .then(function(){Object.keys(apps).forEach(addFolder);return renderFiles()}).then(function(){return qDone(n+' file(s) copied to app storage.'+(same?' '+same+' already the same.':'')+(kept?' '+kept+' kept (stored copy is newer).':'')+(bad?' '+bad+' failed (over 25 MB or unreadable).':''),!!bad)}).catch(dpFail).then(function(){DQ.busy=false})}
+  .then(function(){Object.keys(apps).forEach(addFolder);return renderFiles()}).then(function(){return qDone(n+' file(s) '+(qf?'replaced in':'copied to')+' app storage.'+(qnm?' '+qnm+' skipped (no same-name file).':'')+(same?' '+same+' already the same.':'')+(kept?' '+kept+' kept (stored copy is newer).':'')+(bad?' '+bad+' failed (over 25 MB or unreadable).':''),!!bad)}).catch(dpFail).then(function(){DQ.busy=false})}
 function qToPhone(){if(DQ.busy)return;if(!fp())return say('Copying to the phone needs the installed app.',true);if(typeof fp().write!=='function')return say('This app version cannot write to the phone folder yet. Use Copy or export files.',true);
   var fs=qFiles('R').filter(function(f){return !KEYF.test(f.full)});if(!fs.length)return say('Tick files or folders on the app storage side first.',true);
-  var src=jget('aibox_src')||{},root=jget('aibox_root'),P={},todo=[],same=0,kept=0,nolink=0,bad=0,n=0;(DQ.ph||[]).forEach(function(p){P[p.full]=p});
+  var src=jget('aibox_src')||{},root=jget('aibox_root'),P={},todo=[],same=0,kept=0,nolink=0,bad=0,n=0,qf=QF,qnm=0;(DQ.ph||[]).forEach(function(p){P[p.full]=p});
   fs.forEach(function(f){var a=dirOf(f.full),tg=src[a]?{uri:src[a].uri,path:base(f.full)}:root?{uri:root.uri,path:f.full}:null;if(!tg){nolink++;return}var p=P[f.full];
-    if(!p){todo.push({f:f,tg:tg});return}if(f.t&&f.t>p.t+2000)todo.push({f:f,tg:tg});else if(p.size===f.size)same++;else kept++});
-  if(!todo.length)return say(nolink?'No phone folder is linked for '+nolink+' file(s). Link one first (Upload app folder).':'Nothing to copy: '+same+' already the same'+(kept?', '+kept+' kept because the phone copy is newer or equally old':'')+'.',!!nolink);
+    if(!p){if(qf){qnm++;return}todo.push({f:f,tg:tg});return}if(qf||f.t&&f.t>p.t+2000)todo.push({f:f,tg:tg});else if(p.size===f.size)same++;else kept++});
+  if(!todo.length)return say(qf&&!nolink?'Nothing to replace: no same-name file in the phone folder.':nolink?'No phone folder is linked for '+nolink+' file(s). Link one first (Upload app folder).':'Nothing to copy: '+same+' already the same'+(kept?', '+kept+' kept because the phone copy is newer or equally old':'')+'.',!!nolink);
   DQ.busy=true;
   todo.reduce(function(c,t){return c.then(function(){say('Copying '+(n+bad+1)+' of '+todo.length+'…');return dbGet(t.f.full).then(function(r){return b64(r.blob)}).then(function(d){return fp().write({uri:t.tg.uri,path:t.tg.path,data:d})}).then(function(){n++},function(){bad++})})},Promise.resolve())
   .then(function(){return qLoad()}).then(function(){var M={};(DQ.ph||[]).forEach(function(p){M[p.full]=p});
     return Promise.all(todo.map(function(t){var r=FL.filter(function(x){return x.name===t.f.full})[0],p=M[t.f.full];if(r&&p&&p.size===r.size&&p.t)return dbPut({name:r.name,type:r.type,size:r.size,added:p.t,blob:r.blob})}))})
-  .then(function(){return renderFiles()}).then(function(){return qDone(n+' file(s) copied to the phone folder.'+(same?' '+same+' already the same.':'')+(kept?' '+kept+' kept (phone copy is newer).':'')+(nolink?' '+nolink+' skipped (no linked phone folder).':'')+(bad?' '+bad+' failed.':''),!!bad)}).catch(dpFail).then(function(){DQ.busy=false})}
+  .then(function(){return renderFiles()}).then(function(){return qDone(n+' file(s) '+(qf?'replaced in':'copied to')+' the phone folder.'+(qnm?' '+qnm+' skipped (no same-name file).':'')+(same?' '+same+' already the same.':'')+(kept?' '+kept+' kept (phone copy is newer).':'')+(nolink?' '+nolink+' skipped (no linked phone folder).':'')+(bad?' '+bad+' failed.':''),!!bad)}).catch(dpFail).then(function(){DQ.busy=false})}
 function qDel(){if(DQ.act==='L')return say('The app cannot delete inside the phone folder. Delete there in File Explorer.',true);var fs=qFiles('R');if(!fs.length)return say('Tick files or folders on the app storage side first.',true);if(DQ.busy)return;
   twice('dqdel',$('dqdel'),'🗑 Delete ticked',function(){DQ.busy=true;fs.reduce(function(c,f){return c.then(function(){return trash(f.full)})},Promise.resolve()).then(function(){return renderFiles()}).then(function(){return qDone('Deleted '+fs.length+' file(s) (moved to the bin).')}).catch(dpFail).then(function(){DQ.busy=false})})}
 function dpPair(p,side){DQ.pair=p;LS.set('aibox_dpair',p);
