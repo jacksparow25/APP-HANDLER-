@@ -245,7 +245,7 @@ details.oai summary{color:var(--ink);font-size:.98rem;font-weight:700;margin:0}
 <p class="note">Pick Claude, ChatGPT, Gemini or any AI app. Files and prompt go together.</p>
 </details>
 </div>
-<button id="amore" class="big">Add more files ▾</button><div id="awrap" class="hidden"><select id="aapp" aria-label="App filter"></select><div class="row"><select id="asort" aria-label="Sort"><option value="az">Name A → Z</option><option value="za">Name Z → A</option><option value="new">Newest first</option><option value="old">Oldest first</option><option value="big">Largest first</option><option value="small">Smallest first</option></select><select id="atype" aria-label="File type"><option value="all">All types</option><option value="html">HTML</option><option value="code">Code (js, json, yml)</option><option value="note">Notes (md, txt)</option><option value="img">Images</option><option value="other">Other</option></select></div><div id="afiles"></div></div>
+<button id="amore" class="big">Add more files ▾</button><div id="awrap" class="hidden"><select id="aapp" aria-label="App filter"></select><div class="row"><select id="asort" aria-label="Sort"><option value="az">Name A → Z</option><option value="za">Name Z → A</option><option value="new">Newest first</option><option value="old">Oldest first</option><option value="big">Largest first</option><option value="small">Smallest first</option></select><select id="atype" aria-label="File type"><option value="all">All types</option><option value="html">HTML</option><option value="code">Code (js, json, yml)</option><option value="note">Notes (md, txt)</option><option value="img">Images</option><option value="other">Other</option></select></div><div class="row"><button id="aall" type="button">Tick all</button><button id="anone" type="button">Untick all</button></div><div id="afiles"></div></div>
 <div class="btnrow" id="asrcrow"><button type="button" id="asrcP">📱 Phone storage</button><button type="button" id="asrcG">🐙 GitHub <span class="ghdot"></span></button></div><p class="note" id="asrcn" style="margin:2px 2px 0"></p>
 <div class="btnrow"><label class="btn">📷 Add screenshot<input id="ashot" type="file" accept="image/*" multiple hidden></label><label class="btn">📎 Add files<input id="afadd" type="file" multiple hidden></label></div>
 <div class="btnrow"><button id="apick" type="button">🤖 AI picks files</button><button id="askb" type="button">🧩 Skills ▾</button></div>
@@ -2353,6 +2353,13 @@ function keepClean(repo,br){return ghx('GET','/repos/'+repo+'/git/trees/'+encode
   if(!k||b.length<2)return false;return commitItems(repo,br,[{path:'.gitkeep',mode:'100644',type:'blob',sha:null}],'Remove placeholder').then(function(){G.tree[repo]=null;return true})}).catch(function(){return false})}
 var _gpf513=ghPutFiles;ghPutFiles=function(full,br){var a=arguments;return _gpf513.apply(this,a).then(function(r){return keepClean(full,br).then(function(){return r})})};
 var _rpu513=rpUpload;rpUpload=function(items){var repo=RP.cur&&RP.cur.full_name,br=GH.branch;return _rpu513(items).then(function(r){if(!repo)return r;return keepClean(repo,br).then(function(ch){return ch?rpFiles():r})})};
+
+/* ---- v5.1.3: Send tab tick all; shares are picked up even when the app is already open (small window, split screen, dual view) ---- */
+function aTick(v){[].forEach.call($('afiles').querySelectorAll('input[data-p]'),function(c){c.checked=v;picked[c.dataset.p]=v});size();say(v?'Ticked '+$('afiles').querySelectorAll('input[data-p]').length+' file(s).':'Unticked all.')}
+$('aall').onclick=function(){aTick(true)};$('anone').onclick=function(){aTick(false)};
+var SHB=false;function pollShare(){if(document.hidden||SHB||!plugin()||$('inbox').open)return;SHB=true;try{checkShared()}catch(e){}setTimeout(function(){SHB=false},700)}
+setInterval(pollShare,1500);['pageshow','resize','touchstart'].forEach(function(ev){window.addEventListener(ev,pollShare,{passive:true})});
+try{var CAP=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(CAP&&CAP.addListener){CAP.addListener('resume',pollShare);CAP.addListener('appStateChange',function(st){if(st&&st.isActive)pollShare()});CAP.addListener('appUrlOpen',pollShare)}}catch(e){}
 var _dpDraw513=dpDraw;dpDraw=function(P){_dpDraw513(P);if(P==='R'){try{ghtFetch()}catch(e){GHTB=false}}};
 
 function qLoad(){if(!fp()){DQ.ph=[];DQ.msg='Phone folder access works in the installed app.';return Promise.resolve()}
