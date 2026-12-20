@@ -695,8 +695,8 @@ function unzip(blob){return blob.arrayBuffer().then(function(ab){var v=new DataV
     var st=off+30+v.getUint16(off+26,true)+v.getUint16(off+28,true);out.push({name:name,m:m,data:blob.slice(st,st+cs)})}
   var top=out.length?out[0].name.split('/')[0]+'/':'';if(top.charAt(0)!=='.'&&out.every(function(f){return f.name.indexOf(top)===0}))out.forEach(function(f){f.name=f.name.slice(top.length)});
   return Promise.all(out.map(function(f){return(f.m?new Response(f.data.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob():Promise.resolve(f.data)).then(function(b){return{name:f.name,blob:b.slice(0,b.size,mime(f.name))}})}))})}
-function addZip(blob,zname,d){d=d||addFolder(clean(zname.replace(/(-main)?\.zip$/i,''))||'App');return unzip(blob).then(function(fs){return Promise.all(fs.map(function(f){return dbPut({name:join(d,f.name),type:f.blob.type,size:f.blob.size,added:Date.now(),blob:f.blob})})).then(function(){addFolder(d);fold=d;return renderFiles()}).then(function(){say(fs.length+' file(s) unzipped into '+d+'.')})})}
-$('zip').addEventListener('change',function(){var f=this.files&&this.files[0],me=this;if(!f)return;addZip(f,f.name,cur_dir()).catch(function(e){say('ZIP failed: '+(e&&e.message||e),true)}).then(function(){me.value=''})});
+function addZip(blob,zname,d){d=d||addFolder(clean(zname.replace(/(-main)?\.zip$/i,''))||'App');return unzip(blob).then(function(fs){var inz={},rpl=0,ext=0;fs.forEach(function(f){inz[join(d,f.name)]=1;if(FL.some(function(x){return x.name===join(d,f.name)}))rpl++});FL.forEach(function(x){if(dirOf(x.name)===d&&!inz[x.name]&&!KEYF.test(x.name))ext++});return Promise.all(fs.map(function(f){return dbPut({name:join(d,f.name),type:f.blob.type,size:f.blob.size,added:Date.now(),blob:f.blob})})).then(function(){addFolder(d);fold=d;return renderFiles()}).then(function(){return dbAll().then(function(l){FL=l;try{if($('dpd').open){dpDraw('L');dpDraw('R')}}catch(e){}})}).then(function(){say(fs.length+' file(s) unzipped into '+d+': '+rpl+' replaced, '+(fs.length-rpl)+' new.'+(ext?' '+ext+' older file(s) are not in the ZIP and were kept.':''))})})}
+$('zip').addEventListener('change',function(){var f=this.files&&this.files[0],me=this;if(!f)return;addZip(f,f.name,zipTarget(f.name)).catch(function(e){say('ZIP failed: '+(e&&e.message||e),true)}).then(function(){me.value=''})});
 /* send an app */
 var TASKS={add:['Add a feature','Restate the feature in one line. Find the closest existing code and follow its style. Change only what is needed. Check the JavaScript syntax before giving the file back.'],
 fix:['Fix a bug','Find the cause before editing: trace from the button or screen named to its function. Make the smallest fix. Say the cause in one line.'],
@@ -1784,9 +1784,9 @@ var _th4=tabHook;tabHook=function(t){_th4(t);if(t==='gh')avTab((function(v){retu
 /* ---- Dual view: phone storage <-> GitHub ---- */
 var DP={L:{app:'',dir:'',sel:{},items:[]},R:{repo:'',br:'',dir:'',sel:{},items:[],tree:[]},act:'L',busy:false};
 function dpIcon(n,d){if(d)return'📁';return /\.html?$/i.test(n)?'🌐':/\.apk$/i.test(n)?'🤖':/\.json$/i.test(n)?'{ }':/\.(md|txt)$/i.test(n)?'📝':/\.(png|jpe?g|webp|gif|svg)$/i.test(n)?'🖼':/\.ya?ml$/i.test(n)?'⚙️':/\.(zip|rar|7z|tar|gz)$/i.test(n)?'📦':/\.js$/i.test(n)?'📜':/\.css$/i.test(n)?'🎨':/\.pdf$/i.test(n)?'📕':/\.(kt|java|gradle)$/i.test(n)?'☕':/\.(keystore|jks|pem|key)$/i.test(n)?'🔑':'📄'}
-function dpList(paths,dir){var pre=dir?dir+'/':'',ds={},fl=[];paths.forEach(function(p){if(pre&&p.rel.indexOf(pre)!==0)return;var r=p.rel.slice(pre.length);if(!r)return;var i=r.indexOf('/');if(i>0){var kk=r.slice(0,i);ds[kk]=Math.max(ds[kk]||1,p.t||1)}else fl.push({n:r,rel:p.rel,size:p.size,ref:p.ref,t:p.t})});
+function dpList(paths,dir){var pre=dir?dir+'/':'',ds={},dg={},fl=[];paths.forEach(function(p){if(pre&&p.rel.indexOf(pre)!==0)return;var r=p.rel.slice(pre.length);if(!r)return;var i=r.indexOf('/');if(i>0){var kk=r.slice(0,i);ds[kk]=Math.max(ds[kk]||1,p.t||1);dg[kk]=Math.max(dg[kk]||0,p.gt||0)}else fl.push({n:r,rel:p.rel,size:p.size,ref:p.ref,t:p.t,gt:p.gt})});
   fl.sort(function(a,b){return a.n.localeCompare(b.n,undefined,{sensitivity:'base',numeric:true})});
-  return Object.keys(ds).sort(function(a,b){return a.localeCompare(b,undefined,{sensitivity:'base'})}).map(function(d){return{d:1,n:d,rel:pre+d,t:ds[d]>1?ds[d]:0}}).concat(fl)}
+  return Object.keys(ds).sort(function(a,b){return a.localeCompare(b,undefined,{sensitivity:'base'})}).map(function(d){return{d:1,n:d,rel:pre+d,t:ds[d]>1?ds[d]:0,gt:dg[d]||0}}).concat(fl)}
 function dpAll(P){var s=DP[P];return P==='L'?(s.app?FL.filter(function(f){return dirOf(f.name)===s.app}).map(function(f){return{rel:base(f.name),size:f.size,ref:f.name,t:f.added}}):FL.filter(function(f){return dirOf(f.name)}).map(function(f){return{rel:f.name,size:f.size,ref:f.name,t:f.added}})):s.tree.map(function(t){return{rel:t.path,size:t.size,ref:t.sha}})}
 function dpBuild(P){var s=DP[P];
   if(P==='L'){if(!s.app){s.items=folders().map(function(a){return{d:1,root:1,n:a,rel:a,t:appT(a)}});return}}
@@ -1796,7 +1796,7 @@ function dpSum(){$('dpsum').textContent='Ticked: app storage '+Object.keys(DP.L.
 function dpActive(P){DP.act=P;$('dpL').classList.toggle('act',P==='L');$('dpR').classList.toggle('act',P==='R');$('dpact').textContent='Active side: '+(P==='L'?'app storage':'GitHub')+'. Delete works on the active side.'}
 function dpDraw(P){var s=DP[P],el=$(P==='L'?'dpLl':'dpRl'),t;dpBuild(P);
   t=P==='L'?'🗂 App storage'+(s.app?' / '+s.app+(s.dir?' / '+s.dir:''):''):'🐙 GitHub'+(s.repo?' / '+s.repo.split('/')[1]+(s.dir?' / '+s.dir:''):'');$(P==='L'?'dpLt':'dpRt').textContent=t;
-  el.innerHTML=s.items.map(function(x,i){return '<div class="f dpr">'+'<input type="checkbox" data-pc="'+P+'" data-i="'+i+'"'+(s.sel[x.rel]?' checked':'')+' aria-label="Tick">'+'<div class="n" data-pn="'+P+'" data-i="'+i+'"><b>'+dpIcon(x.n,x.d)+' '+esc(x.n)+'</b><small>'+(x.d?(x.root&&x.repo?(x.repo.private?'private':'public'):'folder'):kb(x.size||0))+(x.t?' · '+ts(x.t):'')+'</small></div>'+(P==='R'&&!x.d?'<button type="button" data-pw="'+i+'" aria-label="Open in browser">🌐</button>':'')+'</div>'}).join('')||'<div class="empty">'+(P==='R'&&!GH.token?'Add your GitHub token in Settings.':P==='R'&&!s.repo?'Loading repositories…':'Empty.')+'</div>';
+  el.innerHTML=s.items.map(function(x,i){return '<div class="f dpr">'+'<input type="checkbox" data-pc="'+P+'" data-i="'+i+'"'+(s.sel[x.rel]?' checked':'')+' aria-label="Tick">'+'<div class="n" data-pn="'+P+'" data-i="'+i+'"><b>'+dpIcon(x.n,x.d)+' '+esc(x.n)+'</b><small>'+(x.d?(x.root&&x.repo?(x.repo.private?'private':'public'):'folder'):kb(x.size||0))+((x.t||x.gt)?' · '+ts(x.t||x.gt):'')+'</small></div>'+(P==='R'&&!x.d?'<button type="button" data-pw="'+i+'" aria-label="Open in browser">🌐</button>':'')+'</div>'}).join('')||'<div class="empty">'+(P==='R'&&!GH.token?'Add your GitHub token in Settings.':P==='R'&&!s.repo?'Loading repositories…':'Empty.')+'</div>';
   dpSum()}
 function dpFiles(P){var s=DP[P],out=[],seen={},pre=s.dir?s.dir.length+1:0,all=dpAll(P);
   Object.keys(s.sel).forEach(function(k){var it=s.sel[k];all.forEach(function(f){if((it.d?f.rel.indexOf(k+'/')===0:f.rel===k)&&!seen[f.rel]){seen[f.rel]=1;out.push({rel:f.rel,name:f.rel.slice(pre),size:f.size,ref:f.ref})}})});return out}
@@ -2320,6 +2320,40 @@ function twinMark(A,B){[A,B].forEach(function(x){[].forEach.call($(x.el).querySe
 function twinAG(){if(DQ.pair!=='AG')return;twinMark({items:DP.L.items,el:'dpLl',at:'data-pn'},{items:DP.R.items,el:'dpRl',at:'data-pn'})}
 function twinPA(){twinMark({items:DQ.L.items,el:'paLl',at:'data-qn'},{items:DQ.R.items,el:'paRl',at:'data-qn'})}
 var _dpDraw3=dpDraw;dpDraw=function(P){_dpDraw3(P);try{twinAG()}catch(e){}};
+
+/* ---- v5.1.3: show the last-changed time on GitHub files (cached by file version, so each file is asked only once) ---- */
+var GHT={},GHTF={},GHTB=false;try{GHT=JSON.parse(LS.get('aibox_ghtimes','{}'))||{}}catch(e){GHT={}}
+function ghtKey(repo,t){return repo+'|'+t.path+'|'+t.sha}
+function ghtSave(){try{if(Object.keys(GHT).length>800)GHT={};LS.set('aibox_ghtimes',JSON.stringify(GHT))}catch(e){}}
+var _dpAll513=dpAll;dpAll=function(P){var a=_dpAll513(P);if(P!=='R'||!DP.R.repo)return a;var repo=DP.R.repo,m={};DP.R.tree.forEach(function(t){m[t.path]=t});a.forEach(function(x){var t=m[x.rel];if(t&&GHT[ghtKey(repo,t)])x.gt=GHT[ghtKey(repo,t)]});return a};
+function ghtFetch(){var R=DP.R;if(GHTB||!R.repo||!R.tree||!R.tree.length)return;var repo=R.repo,br=R.br,m={};R.tree.forEach(function(t){m[t.path]=t});
+  var todo=(R.items||[]).filter(function(x){return !x.d&&m[x.rel]&&!GHT[ghtKey(repo,m[x.rel])]&&!GHTF[ghtKey(repo,m[x.rel])]}).map(function(x){return m[x.rel]});
+  if(!todo.length)return;GHTB=true;
+  function one(t){var k=ghtKey(repo,t);return ghx('GET','/repos/'+repo+'/commits?path='+encodeURIComponent(t.path)+(br?'&sha='+encodeURIComponent(br):'')+'&per_page=1').then(function(c){var d=c&&c[0]&&c[0].commit&&(c[0].commit.committer&&c[0].commit.committer.date||c[0].commit.author&&c[0].commit.author.date);if(d)GHT[k]=Date.parse(d);else GHTF[k]=1},function(){GHTF[k]=1})}
+  function chunk(){var part=todo.splice(0,8);if(!part.length){GHTB=false;return Promise.resolve()}
+    var q=part.slice();function w(){var t=q.shift();return t?one(t).then(w):Promise.resolve()}
+    return Promise.all([w(),w(),w(),w()]).then(function(){ghtSave();if(DP.R.repo===repo){dpDraw('R')}return chunk()})}
+  chunk().catch(function(){GHTB=false})}
+
+/* ---- v5.1.3: ZIP lands in the right app; deleting every GitHub file keeps a placeholder; placeholder is removed when files come back ---- */
+function zipTarget(zn){if($('dpd')&&$('dpd').open&&DP.L.app)return DP.L.app;var c=cur_dir();if(c)return c;
+  function nz(x){return String(x).toLowerCase().replace(/\.zip$/,'').replace(/(-main|-master)$/,'').replace(/[\s_\-]*\(?v?\d+(\.\d+)*\)?$/,'').replace(/[^a-z0-9]/g,'')}
+  var k=nz(zn),m=k?folders().filter(function(a){return nz(a)===k}):[];return m.length===1?m[0]:''}
+var KEEPT='Placeholder so this repository is not empty. It is removed automatically when you copy files here.\n';
+var _ci513=commitItems;commitItems=function(repo,br,items,msg,n){
+  if(!items.some(function(x){return x.sha===null})||items.some(function(x){return x.path==='.gitkeep'}))return _ci513(repo,br,items,msg,n);
+  var rf='/repos/'+repo+'/git/';
+  return ghx('GET',rf+'ref/heads/'+encodeURIComponent(br)).then(function(r){return ghx('GET',rf+'commits/'+r.object.sha)}).then(function(c){return ghx('GET',rf+'trees/'+c.tree.sha+'?recursive=1')}).then(function(t){
+    var gone={},add={},left=0;items.forEach(function(x){if(x.sha===null)gone[x.path]=1;else add[x.path]=1});
+    (t.tree||[]).forEach(function(x){if(x.type==='blob'&&!gone[x.path])left++});left+=Object.keys(add).length;
+    if(t.truncated||left>0)return _ci513(repo,br,items,msg,n);
+    say('That removes every file, so a placeholder file (.gitkeep) is kept. Add your new files, then it goes away by itself.');
+    return _ci513(repo,br,items.concat([{path:'.gitkeep',mode:'100644',type:'blob',content:KEEPT}]),msg,n)},function(){return _ci513(repo,br,items,msg,n)})};
+function keepClean(repo,br){return ghx('GET','/repos/'+repo+'/git/trees/'+encodeURIComponent(br)+'?recursive=1').then(function(t){var b=(t.tree||[]).filter(function(x){return x.type==='blob'}),k=b.filter(function(x){return x.path==='.gitkeep'&&x.size===KEEPT.length})[0];
+  if(!k||b.length<2)return false;return commitItems(repo,br,[{path:'.gitkeep',mode:'100644',type:'blob',sha:null}],'Remove placeholder').then(function(){G.tree[repo]=null;return true})}).catch(function(){return false})}
+var _gpf513=ghPutFiles;ghPutFiles=function(full,br){var a=arguments;return _gpf513.apply(this,a).then(function(r){return keepClean(full,br).then(function(){return r})})};
+var _rpu513=rpUpload;rpUpload=function(items){var repo=RP.cur&&RP.cur.full_name,br=GH.branch;return _rpu513(items).then(function(r){if(!repo)return r;return keepClean(repo,br).then(function(ch){return ch?rpFiles():r})})};
+var _dpDraw513=dpDraw;dpDraw=function(P){_dpDraw513(P);if(P==='R'){try{ghtFetch()}catch(e){GHTB=false}}};
 
 function qLoad(){if(!fp()){DQ.ph=[];DQ.msg='Phone folder access works in the installed app.';return Promise.resolve()}
   var m=jget('aibox_src')||{},r=jget('aibox_root'),jobs=[],out={};Object.keys(m).forEach(function(k){jobs.push({uri:m[k].uri,app:k})});if(r)jobs.push({uri:r.uri,app:''});
