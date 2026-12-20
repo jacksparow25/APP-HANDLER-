@@ -361,6 +361,7 @@ details.oai summary{color:var(--ink);font-size:.98rem;font-weight:700;margin:0}
 <button id="asref" type="button" style="width:100%;margin-top:4px">Refresh from GitHub</button>
 <p class="note" id="asnote"></p><div id="aslist"></div></div></section>
 <section><details id="gexp"><summary style="margin-top:0">Explore other repositories</summary><p class="note">Add other authors’ repositories (owner/name) to follow their latest releases.</p>
+<input type="search" id="exq" placeholder="Search apps, e.g. newpipe, termux" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="exgo" type="button" class="pri" style="width:100%;margin-top:8px">Search</button><div id="exnote" class="note"></div><div id="exlist"></div>
 <input type="text" id="favin" placeholder="owner/name" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="favadd" type="button" style="width:100%;margin-top:8px">Add to favourites</button><div id="favlist"></div></details></section>
 </div>
 <div id="t-upd" class="hidden"><section id="hdsec" class="cc"><div class="sech"><h2>📣 Control center</h2></div><div class="cc-b">
@@ -1244,6 +1245,19 @@ $('favlist').addEventListener('click',function(e){var a=e.target.closest('[data-
   if(o)openWeb('https://github.com/'+l[+o.dataset.fo]+'/releases','_blank');
   if(x){l.splice(+x.dataset.fx,1);LS.set('aibox_favs',JSON.stringify(l));favRender()}});
 $('gexp').addEventListener('toggle',function(){if(this.open)favRender()});
+var EXR=[];
+function exStars(n){return n>=1000?(Math.round(n/100)/10)+'k':String(n)}
+function exRender(){$('exlist').innerHTML=EXR.map(function(r,i){var nm=r.full_name,fv=favs().indexOf(nm)>=0;return '<div class="rel"><div class="f">'+avIcon(nm,r.name)+'<div class="n"><b>'+esc(nm)+'</b><small>★ '+exStars(r.stargazers_count)+(r.language?' · '+esc(r.language):'')+'</small></div></div>'+(r.description?'<small>'+esc(r.description)+'</small>':'')+'<div class="row"><button class="pri" data-xd="'+i+'" type="button">Download APK</button><button data-xs="'+i+'" type="button">'+(fv?'★ Saved':'☆ Favourite')+'</button><button data-xo="'+i+'" type="button">Open</button></div></div>'}).join('')}
+function exSearch(){var q=$('exq').value.trim(),qq=q?q+' in:name,description':'topic:android stars:>1000';$('exnote').textContent='Searching…';$('exlist').innerHTML='';
+  ghx('GET','/search/repositories?q='+encodeURIComponent(qq)+'&sort=stars&order=desc&per_page=30').then(function(j){EXR=(j&&j.items)||[];$('exnote').textContent=EXR.length?EXR.length+' repositories, most popular first.':'Nothing found.';exRender()},function(e){$('exnote').textContent=(e&&e.status===403||e&&e.status===429)?'Too many searches. Wait a minute and try again.':'Search failed: '+((e&&e.message)||'no connection')})}
+$('exgo').onclick=exSearch;
+$('exq').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();exSearch()}});
+$('exlist').addEventListener('click',function(e){var d=e.target.closest('[data-xd]'),s=e.target.closest('[data-xs]'),o=e.target.closest('[data-xo]');
+  if(d){var r=EXR[+d.dataset.xd],bt=d;if(!r)return;bt.disabled=true;bt.textContent='Looking…';
+    ghx('GET','/repos/'+r.full_name+'/releases/latest').then(function(j){var as=((j&&j.assets)||[]).filter(function(x){return /\.apk$/i.test(x.name)});as.sort(function(x,y){return (/arm64|universal/i.test(y.name)?1:0)-(/arm64|universal/i.test(x.name)?1:0)});if(as.length)dlApk(as[0].browser_download_url);else say('No APK in the latest release.',true)},function(){say('No release with an APK found.',true)}).then(function(){bt.disabled=false;bt.textContent='Download APK'})}
+  if(s){var r2=EXR[+s.dataset.xs];if(!r2)return;var l=favs();if(l.indexOf(r2.full_name)<0){l.push(r2.full_name);LS.set('aibox_favs',JSON.stringify(l))}exRender();favRender();relScan(false)}
+  if(o){var r3=EXR[+o.dataset.xo];if(r3)openWeb('https://github.com/'+r3.full_name+'/releases','_blank')}});
+
 function updRepo(){var u=($('updUrl').value||CFG.updateUrl||''),m=/github\.com\/([^\/]+)\/([^\/]+)\//.exec(u);return m?m[1]+'/'+m[2]:''}
 function updRelEnter(){var r=updRepo();if(!r){$('updrel').innerHTML='<div class="empty">Set the update link below.</div>';return}
   $('updrel').innerHTML='<div class="empty">Loading…</div>';ghx('GET','/repos/'+r+'/releases?per_page=2').then(function(l){$('updrel').innerHTML=l.map(function(x){var a=relOf(x,r);return '<div class="rel"><b>'+esc(a.tag)+'</b><small>'+fmtD(a.date)+(a.body?' · '+esc(a.body):'')+'</small>'+(a.apk?'<div class="row"><button data-ua="'+esc(a.apk)+'" type="button">Download APK</button></div>':'')+'</div>'}).join('')||'<div class="empty">No releases yet.</div>'}).catch(function(e){$('updrel').innerHTML='<div class="empty">'+esc((e&&e.message)||'Could not load.')+'</div>'})}
