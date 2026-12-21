@@ -351,7 +351,8 @@ details.oai summary{color:var(--ink);font-size:.98rem;font-weight:700;margin:0}
 <div class="gh3">Desktop-style file access</div><div class="btnrow"><button id="gdev" type="button">🖥 Editor</button><button id="gfiles" type="button">📂 Files</button><button id="gupl" type="button">⬆ Upload</button></div><p class="note">Opens the chosen repository in your browser. For a desktop layout, tick “Desktop site” in Chrome’s ⋮ menu.</p>
 <button id="ghmkopen" type="button" style="width:100%;margin-top:8px">＋ Create repository ▾</button>
 <div id="ghmkbox"><input type="text" id="ghnew" placeholder="New repository name" autocomplete="off" autocapitalize="off" spellcheck="false"><label class="chk"><input type="checkbox" id="ghpriv"> Private (public is needed for in-app updates)</label><button class="pri" id="ghmk" type="button">Create repository</button></div>
-<button id="ghdelopen" type="button" class="bad" style="width:100%;margin-top:8px">🗑 Delete a repository…</button></section>
+<button id="ghdelopen" type="button" class="bad" style="width:100%;margin-top:8px">🗑 Delete a repository…</button>
+<button id="ghdelmulti" type="button" class="bad" style="width:100%;margin-top:8px">🗑 Delete several repositories…</button></section>
 <section id="avsec"><div class="btnrow seg" style="margin-top:0"><button id="avtA" type="button" class="on">Available apps</button><button id="avtH" type="button">Available html</button><button id="avtS" type="button">Assets</button></div>
 <div id="avpA"><p class="note" id="avanote"></p><button id="avarefresh" type="button" style="width:100%">Refresh from GitHub</button><div id="avalist"></div></div>
 <div id="avpH" class="hidden"><p class="note" id="avnote" style="margin-top:8px;white-space:pre-line;overflow-wrap:anywhere"></p>
@@ -472,6 +473,10 @@ details.oai summary{color:var(--ink);font-size:.98rem;font-weight:700;margin:0}
 <dialog id="rdd"><h2>Delete repository</h2><p class="note" style="margin-top:0">This deletes the whole repository on GitHub: all files, releases and history. It cannot be undone. Your token needs the delete_repo permission.</p>
 <select id="rdsel" aria-label="Repository"></select><input id="rdname" type="text" placeholder="Type the repository name to confirm" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button id="rdgo" type="button" class="bad big">Delete forever</button><button id="rdx" type="button" class="pri">Cancel</button></dialog>
+<dialog id="rmd"><h2>Delete several repositories</h2><p class="note" style="margin-top:0">Tick the repositories to delete. This removes them on GitHub for good: all files, releases and history. Your token needs the delete_repo permission.</p>
+<input id="rmq" type="search" placeholder="Search repositories" autocomplete="off"><div id="rml" style="max-height:40vh;overflow:auto"></div>
+<input id="rmpin" type="password" inputmode="numeric" placeholder="Enter PIN to confirm" autocomplete="off">
+<button id="rmgo" type="button" class="bad big">Delete ticked (0)</button><button id="rmx" type="button" class="pri">Cancel</button></dialog>
 <dialog id="ged" style="width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0;padding:8px">
 <div style="display:flex;flex-direction:column;height:100%;gap:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b id="gedt" style="overflow-wrap:anywhere"></b><button id="gedx" type="button" class="ico" aria-label="Close">✕</button></div>
 <textarea id="gedtext" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" style="flex:1;min-height:0;resize:none;font-family:monospace;font-size:13px"></textarea>
@@ -1904,6 +1909,26 @@ $('rdgo').onclick=function(){var full=$('rdsel').value,b=this;if(!full)return sa
     $('rdd').close();if($('rpd').open&&RP.cur&&RP.cur.full_name===full)$('rpback').click();if(G.sel&&G.sel.full_name===full)$('gmback').click();
     try{rpList();gmRender();relRender();favRender()}catch(e){}ntAdd('up','🗑 Deleted repository '+nm);say('Repository '+nm+' deleted.')})
   .catch(function(e){say(e&&(e.status===403||e.status===404)?'Cannot delete. The token needs the delete_repo permission, and you must own the repository.':('Delete failed: '+((e&&e.message)||e)),true)}).then(function(){b.disabled=false})};
+
+/* multi delete repositories (PIN) */
+var RM={sel:{}};
+function rmCount(){var n=Object.keys(RM.sel).filter(function(k){return RM.sel[k]}).length;$('rmgo').textContent='Delete ticked ('+n+')';return n}
+function rmDraw(){var q=$('rmq').value.trim().toLowerCase();var l=G.repos.slice().sort(function(a,b){return a.full_name.localeCompare(b.full_name)}).filter(function(r){return !q||r.full_name.toLowerCase().indexOf(q)>-1});
+  $('rml').innerHTML=l.length?l.map(function(r){return '<div class="pr"><label><input type="checkbox" data-f="'+esc(r.full_name)+'"'+(RM.sel[r.full_name]?' checked':'')+'><span style="overflow-wrap:anywhere">'+(r.private?'🔒 ':'')+esc(r.full_name)+'</span></label></div>'}).join(''):'<div class="empty">No repositories.</div>';
+  Array.prototype.forEach.call($('rml').querySelectorAll('input[type=checkbox]'),function(c){c.onchange=function(){RM.sel[c.getAttribute('data-f')]=c.checked;rmCount()}});rmCount()}
+function rmOpen(){if(!GH.token)return say('Paste the token in Settings > GitHub first.',true);RM.sel={};$('rmpin').value='';$('rmq').value='';var go=function(){rmDraw();if(!$('rmd').open)$('rmd').showModal()};
+  if(G.repos.length)return go();ghx('GET','/user/repos?per_page=100&sort=pushed&affiliation=owner').then(function(r){G.repos=r;go()}).catch(function(e){say('GitHub: '+((e&&e.message)||e),true)})}
+function rmClean(full){G.repos=G.repos.filter(function(r){return r.full_name!==full});RP.repos=RP.repos.filter(function(r){return r.full_name!==full});delete G.tree[full];RL.list=RL.list.filter(function(r){return r.full!==full});
+  var m=jget('aibox_link')||{};Object.keys(m).forEach(function(k){if(m[k]===full)delete m[k]});LS.set('aibox_link',JSON.stringify(m));
+  if(GH.repo===full){GH.repo='';GH.branch='';saveGH();$('ghrepo').value='';$('ghbranch').value=''}
+  return Promise.all(AV.list.filter(function(a){return a.repo===full}).map(function(a){return avDb('readwrite',function(st){return st.delete(a.id)})})).then(avLoad)}
+$('ghdelmulti').onclick=rmOpen;$('rmx').onclick=function(){$('rmd').close()};$('rmq').oninput=rmDraw;
+$('rmgo').onclick=function(){var b=this,ps=Object.keys(RM.sel).filter(function(k){return RM.sel[k]});if(!ps.length)return say('Tick the repositories to delete first.',true);
+  if($('rmpin').value.trim()!=='4897')return say('Wrong PIN.',true);b.disabled=true;var ok=0,bad=[];
+  ps.reduce(function(pr,full){return pr.then(function(){return ghx('DELETE','/repos/'+full).then(function(){return rmClean(full)}).then(function(){ok++;delete RM.sel[full];ntAdd('up','🗑 Deleted repository '+full.split('/')[1])}).catch(function(e){bad.push(full.split('/')[1])})})},Promise.resolve()).then(function(){
+    if($('rpd').open&&RP.cur&&ps.indexOf(RP.cur.full_name)>-1&&bad.indexOf(RP.cur.name)<0)$('rpback').click();if(G.sel&&ps.indexOf(G.sel.full_name)>-1&&bad.indexOf(G.sel.name)<0)$('gmback').click();
+    try{rpList();gmRender();relRender();favRender()}catch(e){}$('rmpin').value='';rmDraw();if(!bad.length)$('rmd').close();
+    say(bad.length?('Deleted '+ok+'. Failed: '+bad.join(', ')+'. The token needs delete_repo and you must own them.'):('Deleted '+ok+' repositories.'),!!bad.length)}).then(function(){b.disabled=false})};
 
 /* v-next: GitHub status light, phone/GitHub source, all-apps filter, msg only */
 var GHON=null;
