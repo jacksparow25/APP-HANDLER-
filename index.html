@@ -27,6 +27,7 @@ textarea{min-height:130px;resize:vertical}#prompt{min-height:260px}button.big{di
 .dot{width:26px;height:26px;border-radius:50%;background:var(--acc);color:var(--accink);display:grid;place-items:center;font-weight:700;flex:none}
 .sw{display:flex;gap:10px;margin-top:10px}.sw button{width:38px;height:38px;min-height:0;padding:0;border-radius:50%;border:3px solid var(--line)}.sw .on{border-color:var(--ink)}
 .empty{color:var(--dim);font-size:.9rem;padding:6px 0}label.btn{display:block;text-align:center;font-weight:600;margin-top:8px}
+#upProg{position:fixed;left:12px;right:12px;top:calc(8px + env(safe-area-inset-top,0px));background:var(--card);border:1px solid var(--ok);border-radius:10px;padding:10px 12px;font-size:.85rem;z-index:60;box-shadow:0 4px 18px #0006}#upProg.hidden{display:none !important}#upbw{height:10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);overflow:hidden;margin:6px 0 4px}#upb{height:100%;width:0;background:linear-gradient(90deg,var(--ok),#7ad7a0);transition:width .25s}#ups{display:block;overflow-wrap:anywhere;opacity:.8}
 #msg{position:fixed;left:12px;right:12px;bottom:calc(66px + env(safe-area-inset-bottom,0px));background:var(--card);border:1px solid var(--ok);border-radius:10px;padding:10px 12px;font-size:.85rem;z-index:50;box-shadow:0 4px 18px #0006}#msg.bad{border-color:var(--bad)}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:40}
 nav button{flex:1;border:0;border-radius:0;background:none;min-height:56px;color:var(--dim);font-weight:600}nav .on{color:var(--acc)}nav i{font-style:normal;background:var(--acc);color:var(--accink);border-radius:99px;padding:0 7px;font-size:.75rem;margin-left:4px}
@@ -424,6 +425,7 @@ details.oai summary{color:var(--ink);font-size:.98rem;font-weight:700;margin:0}
 <button id="updshare" type="button" style="width:100%;margin-top:8px">Open link in another browser</button></section>
 </div>
 </main>
+<div id="upProg" class="hidden" role="status"><b id="upt"></b><div id="upbw"><div id="upb"></div></div><small id="ups"></small></div>
 <div id="msg" class="hidden" role="status"></div>
 <nav id="nav"><button data-t="send" class="on">Send</button><button data-t="files">Files<i id="cnt" class="hidden"></i></button><button data-t="gh">GitHub <span class="ghdot"></span></button><button data-t="upd">Updates</button><button data-t="set">Settings</button></nav>
 <dialog id="drawer"><div id="dtop"><div class="dh"><b>Bookmarks</b><button id="dplus" aria-label="Add">＋</button></div>
@@ -895,7 +897,7 @@ function doSave(){var SV=[],OLD={},gho=$('igh').checked,ghr=$('ighrun').checked,
     function free(n){var k=2,x=n;while(used.indexOf(x)>-1)x=n.replace(/(\.[^.\/]*)?$/,' ('+(k++)+')$1');used.push(x);return x}
     return Promise.all(names.map(function(n,i){if(mode==='share'&&/\.zip$/i.test(n)){var z=atob(inc[i].data),a=new Uint8Array(z.length);for(var k=0;k<z.length;k++)a[k]=z.charCodeAt(k);return addZip(new Blob([a]),n,d)}var b;if(mode==='note')b=new Blob([$('itext').value],{type:mime(n)});else{var r=atob(inc[i].data),u=new Uint8Array(r.length);for(var j=0;j<r.length;j++)u[j]=r.charCodeAt(j);b=new Blob([u],{type:mime(n)})}
       var full=tg[i]||free(join(d,n));SV.push(full);if(mode==='note'&&/handover/i.test(n))setHand(d,full);var ex=all.filter(function(x){return x.name===full})[0];return(ex?gitSha(ex.blob).then(function(s){OLD[full]=s}):Promise.resolve()).then(function(){return dbPut({name:full,type:b.type,size:b.size,added:Date.now(),blob:b})})}))})
-  .then(function(){d=d||fold==='*'?d:fold;addFolder(d);if(mode==='share'&&d)LS.set('aibox_lastshare',d);fold=d||'*';saveSel();closeBox();show('files');return renderFiles()}).then(function(){say(REP?'Replaced.':'Saved.');if(!gho&&d)ghNeed(d);if(gho&&SV.length)return inboxGh(d,SV,gho&&ghr,ghv,OLD)}).catch(function(e){say('Could not save: '+(e&&e.message||e),true)})}
+  .then(function(){d=d||fold==='*'?d:fold;addFolder(d);if(mode==='share'&&d)LS.set('aibox_lastshare',d);fold=d||'*';saveSel();closeBox();show('files');return renderFiles()}).then(function(){var stm='💾 App storage '+(REP?'replaced: ':'saved: ')+SV.map(leaf).join(', ');say(stm);ntAdd('ok',stm);if(!gho&&d)ghNeed(d);if(gho&&SV.length)return inboxGh(d,SV,gho&&ghr,ghv,OLD)}).catch(function(e){say('Could not save: '+(e&&e.message||e),true)})}
 $('isave').onclick=function(){REP=false;RMODE=false;doSave()};$('irep').onclick=function(){if(!RMODE){RMODE=true;targets();return}REP=true;doSave()};$('ilist').addEventListener('input',function(){markBtns()});$('ighrepo').onchange=function(){$('ighver').value='';syncIgh()};$('igh').onchange=syncIgh;$('ighrun').onchange=syncIgh;
 function checkShared(){if(!plugin()||$('inbox').open)return;plugin().take().then(function(r){if(r.skipped)say(r.skipped+' file(s) could not be read or are over 25 MB.',true);if(r.files&&r.files.length&&!$('inbox').open){inc=r.files;if($('viewer').open)$('viewer').close();openBox('share')}}).catch(function(){})}
 document.addEventListener('visibilitychange',function(){if(!document.hidden)checkShared()});window.addEventListener('focus',checkShared);
@@ -1325,12 +1327,12 @@ function cfResolve(full,br,items,OLD){var fresh=[],clash=[];
     $('cfl').innerHTML=clash.map(function(x){return '<div class="f"><div class="n"><b>'+esc(x.path)+'</b><small>GitHub is different from your earlier copy</small></div></div>'}).join('');
     $('cfm').onclick=function(){fin('mine')};$('cft').onclick=function(){fin('theirs')};$('cfs').onclick=function(){fin('skip')};d.oncancel=function(e){e.preventDefault();fin('skip')};d.showModal()})}
 function inboxGh(d,names,run,ver,OLD){var pk=$('ighrepo').value,full=pk||linkOf(d)||ghRepo();if(pk&&d)setLink(d,pk);if(!full||!GH.token)return say('Saved. GitHub not updated: set the repo and token first.',true);
-  var ri=repoInfo(full),br=(ri&&ri.default_branch)||GH.branch||'main';say('Updating GitHub…');
+  var ri=repoInfo(full),br=(ri&&ri.default_branch)||GH.branch||'main',UPN=names.map(leaf);say('Updating GitHub…');
   return treeOf(full,br,true).then(function(tr){var paths=tr.map(function(x){return x.path}),rs={};tr.forEach(function(x){rs[x.path]=x.sha});return Promise.all(names.map(function(n){return dbGet(n).then(function(r){var p=destFor(base(n),paths);return gitSha(r.blob).then(function(sh){return{path:p,blob:r.blob,name:n,sha:sh,rsha:rs[p]||''}})})})).then(function(items){return cfResolve(full,br,items,OLD||{})})})
-  .then(function(items){if(!items.length){say('GitHub already has these files, or nothing was chosen.');return items}return ghPutFiles(full,br,items,'Update '+items.length+' file(s) from app').then(function(ch){G.tree[full]=null;say(ch?'GitHub updated: '+items.map(function(x){return x.path}).join(', '):'GitHub already has these files.');return items})})
+  .then(function(items){if(!items.length){say('GitHub already has these files, or nothing was chosen.');return items}return ghPutFiles(full,br,items,'Update '+items.length+' file(s) from app').then(function(ch){G.tree[full]=null;var gm=ch?'☁ GitHub updated: '+items.map(function(x){return x.path}).join(', '):'☁ GitHub already has these files.';say(gm);ntAdd('ok',gm,'https://github.com/'+full);return items})})
   .then(function(){if(!run)return;if(!/^\d+\.\d+\.\d+$/.test(ver))return say('Workflow not started: version must look like 1.0.1',true);say('Starting the workflow '+ver+'…');var prev=0;
     return ghx('GET','/repos/'+full+'/actions/runs?event=workflow_dispatch&per_page=1').then(function(j){prev=((j.workflow_runs||[])[0]||{}).id||0},function(){}).then(function(){return wfDispatch(full,br,{version:ver,notes:'Update from shared file'})}).then(function(){verSave(full,ver);say('Workflow started. It takes about 3 to 8 minutes.');return pubWatch(full,prev)}).then(function(){say('Build finished for '+ver+'. Open the GitHub tab > Download latest APK.');relScan(false)})})
-  .catch(function(e){say('GitHub: '+(e&&e.message||e),true)})}
+  .catch(function(e){say('GitHub not updated: '+(e&&e.message||e),true);if(!(e&&e._nt))ntAdd('bad','❌ GitHub not updated. Not uploaded: '+UPN.join(', ')+' ('+((e&&e.message)||e)+')','https://github.com/'+full)})}
 
 /* ---- GitHub files (live) and differences ---- */
 /*DIFF-START*/
@@ -1722,7 +1724,10 @@ function ntPoll(){if(NT.busy||!GH.token||document.hidden)return;NT.busy=true;
 function ntRel(){if(!RL.list.length)return;var m=jget('aibox_ntrel'),add=[];if(!m){m={};RL.list.forEach(function(r){m[r.full]=r.tag});LS.set('aibox_ntrel',JSON.stringify(m));return}
   RL.list.forEach(function(r){if(m[r.full]!==undefined&&m[r.full]!==r.tag)add.push({t:'⬇ New update: '+r.full.split('/')[1]+' '+r.tag,u:'https://github.com/'+r.full+'/releases'});m[r.full]=r.tag});LS.set('aibox_ntrel',JSON.stringify(m));add.forEach(function(x){ntAdd('upd',x.t,x.u)})}
 var _rb=relBell;relBell=function(){try{ntRel()}catch(e){}_rb();ntBell()};
-var _ps=pushSafe;pushSafe=function(repo,br,entries,msg,prog){return _ps.apply(this,arguments).then(function(r){ntAdd('up','⬆ Uploaded '+entries.length+' file(s) to '+repo.split('/')[1],'https://github.com/'+repo+'/commits');return r},function(e){ntAdd('bad','❌ Upload failed: '+repo.split('/')[1]+' - '+((e&&e.message)||e),'https://github.com/'+repo);throw e})};
+/* v5.1.15: live upload progress notification */
+function upShow(t,d,n,cur){var el=$('upProg');if(!el)return;el.classList.remove('hidden');$('upt').textContent=t+' · '+d+' of '+n;$('upb').style.width=(n?Math.min(100,Math.round(d*100/n)):0)+'%';$('ups').textContent=cur?(d<n?'Now: ':'')+cur:''}
+function upHide(){var el=$('upProg');if(el)el.classList.add('hidden')}
+var _ps=pushSafe;pushSafe=function(repo,br,entries,msg,prog){var nm=repo.split('/')[1],all=entries.map(function(x){return x.path}),dn=0;upShow('⬆ Uploading to '+nm,0,all.length,all[0]);var p2=function(d,n){dn=d;upShow('⬆ Uploading to '+nm,d,n,all[d]||'committing…');if(prog)prog(d,n)};return _ps.call(this,repo,br,entries,msg,p2).then(function(r){upHide();ntAdd('up','⬆ Uploaded '+all.length+' file(s) to '+nm+': '+all.join(', '),'https://github.com/'+repo+'/commits');return r},function(e){upHide();var m=String((e&&e.message)||e),f=/\| File: (.+)$/.exec(m),bad=f?[f[1]].concat(all.slice(dn+1)):(dn>=all.length?all:all.slice(dn));ntAdd('bad','❌ Upload failed: '+nm+'. Not uploaded: '+bad.join(', ')+(dn?' (uploaded OK: '+all.slice(0,dn).join(', ')+')':'')+' - '+m.replace(/ \| File: .+$/,''),'https://github.com/'+repo);if(e&&typeof e==='object')e._nt=1;throw e})};
 setTimeout(ntPoll,6000);setInterval(ntPoll,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)ntPoll()});
 ntDraw();ntBell();
 /* ---- Files tab: app icons + ideas, time and NEW / untouched tags ---- */
@@ -2040,7 +2045,7 @@ function asEnter(){asRepos();
 function asLoad(force,quiet){var full=asFull();if(!full){asRender();return}
   var d=AS.data[full];if(d&&!d.err&&!force&&Date.now()-d.at<30000){asRender();return}
   if(!(quiet&&d))$('aslist').innerHTML='<div class="empty">Loading…</div>';
-  ghx('GET','/repos/'+full+'/releases?per_page=30'+(force?'&_='+Date.now():'')).then(function(l){AS.data[full]={at:Date.now(),list:l||[]}},function(e){AS.data[full]={at:Date.now(),list:[],err:(e&&e.message)||'Could not load.'}}).then(function(){if(asFull()!==full)return;asRender();if(force&&!quiet){var dd=AS.data[full];say(dd.err?dd.err:'Refreshed · '+dd.list.length+' release(s), latest '+(dd.list[0]?dd.list[0].tag_name:'none'),!!dd.err)}})}
+  ghx('GET','/repos/'+full+'/releases?per_page=5'+(force?'&_='+Date.now():'')).then(function(l){AS.data[full]={at:Date.now(),list:(l||[]).slice(0,5)}},function(e){AS.data[full]={at:Date.now(),list:[],err:(e&&e.message)||'Could not load.'}}).then(function(){if(asFull()!==full)return;asRender();if(force&&!quiet){var dd=AS.data[full];say(dd.err?dd.err:'Refreshed · '+dd.list.length+' release(s), latest '+(dd.list[0]?dd.list[0].tag_name:'none'),!!dd.err)}})}
 function asRender(){var full=asFull(),d=AS.data[full],el=$('aslist'),ft=AS.ft,sr=selfRepo(),mine=!!sr&&sr.toLowerCase()===full.toLowerCase();asChips(d);
   if(!full){el.innerHTML='<div class="empty">Add a GitHub token in Settings, then choose a repository.</div>';$('asnote').textContent='';return}
   if(!d){el.innerHTML='<div class="empty">Loading…</div>';return}
