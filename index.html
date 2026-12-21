@@ -165,7 +165,6 @@ details.oai summary{color:var(--ink);font-size:.98rem;font-weight:700;margin:0}
 #ghapk:active,#pubapk:active,#rpapk:active,#updInstallBtn:active{transform:scale(.98);box-shadow:0 2px 8px rgba(31,184,102,.4) !important}
 #ghapk:disabled,#pubapk:disabled,#rpapk:disabled,#updInstallBtn:disabled{opacity:.6}
 #anocode{margin-top:8px}#anocode .dlbtn{display:flex;align-items:center;justify-content:center;min-height:54px;font-weight:700;border-radius:12px;background:var(--acc);color:var(--accink);border-color:var(--acc);cursor:pointer}
-<style>
 /* v5.0.15 storage pairs, 1-2-3 storage buttons, timestamps, same-name badges */
 .pairsw{display:flex;gap:6px;margin-top:8px}.pairsw button{flex:1;min-height:46px;font-size:.82rem;border:1px solid var(--line);background:var(--chip);border-radius:12px;color:var(--ink);padding:4px 6px}.pairsw button.on{border-color:var(--acc);color:var(--acc);font-weight:800}
 .fsmap.fs3{gap:4px}.fsmap.fs3>button{flex:1;min-width:0;border:1px solid var(--line);background:var(--chip);border-radius:12px;padding:8px 4px;text-align:center;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:84px}
@@ -221,6 +220,48 @@ details.oai summary{color:var(--ink);font-size:.98rem;font-weight:700;margin:0}
 #relbox .relin{min-width:0;max-width:100%;overflow-wrap:anywhere}#relbox .relin b,#relbox .relin small{display:block}#relbox details{font-size:.76rem;max-width:100%}#relbox .row{margin-top:auto;justify-content:center}
 #relbox[data-view=list]{grid-template-columns:minmax(0,1fr)}#relbox[data-view=list] .rel{flex-direction:row;flex-wrap:wrap;text-align:left}#relbox[data-view=list] .relin{flex:1}#relbox[data-view=list] details{order:3;width:100%}#relbox[data-view=list] .row{margin:0}
 .ibtn{min-height:28px;min-width:28px;justify-content:center;padding:2px 8px}
+/* v5.3.0 design */
+body{overscroll-behavior-y:contain}
+header{position:sticky;top:0;z-index:30;padding:10px 14px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+h1{font-weight:800}
+#menu,#bell{min-width:44px;min-height:44px}
+section{border-radius:18px;padding:16px}
+h2{font-size:1.05rem;letter-spacing:-.01em}
+input[type=text],input[type=search],input[type=password],textarea,select{min-height:48px;border-radius:12px}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
+input[type=password]{font:inherit;width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:10px;margin-top:8px}
+button,.btn{min-height:44px}
+button.pri{min-height:50px}
+dialog{border-radius:20px;padding:16px}
+nav{gap:2px;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:14px;min-height:56px;position:relative}
+nav button::before{font-size:1.25rem;line-height:26px;width:52px;border-radius:99px;text-align:center}
+nav button[data-t=send]::before{content:"📤"}nav button[data-t=files]::before{content:"📁"}nav button[data-t=gh]::before{content:"🐙"}nav button[data-t=upd]::before{content:"📣"}nav button[data-t=set]::before{content:"⚙️"}
+nav .on{box-shadow:none}nav .on::before{background:color-mix(in srgb,var(--acc) 20%,transparent)}
+nav i{position:absolute;top:2px;right:8px}nav .ghdot{position:absolute;top:6px;right:14px;margin:0}
+.sl-l{animation:sll .2s ease-out}.sl-r{animation:slr .2s ease-out}
+@keyframes sll{from{opacity:.3;transform:translateX(36px)}}@keyframes slr{from{opacity:.3;transform:translateX(-36px)}}
+#ptr{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:55;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:8px 16px;font-size:.85rem;font-weight:700;box-shadow:var(--sh);white-space:nowrap}
+#ptr.go{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+@media (prefers-reduced-motion:reduce){.sl-l,.sl-r{animation:none}}
+#msg{bottom:calc(78px + env(safe-area-inset-bottom,0px))}main{padding-bottom:110px}
+/* v5.4.0 design presets */
+:root[data-design=glass] body{background:radial-gradient(520px 420px at 0% 0%,color-mix(in srgb,var(--acc) 34%,transparent),transparent),radial-gradient(520px 480px at 100% 45%,rgba(168,85,247,.26),transparent),radial-gradient(520px 420px at 10% 100%,rgba(20,184,166,.24),transparent),var(--bg);background-attachment:fixed}
+:root[data-design=glass] section{background:color-mix(in srgb,var(--card) 66%,transparent);border-color:color-mix(in srgb,var(--ink) 14%,transparent);border-radius:24px}
+:root[data-design=glass] nav{left:10px;right:10px;bottom:8px;border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:24px;background:color-mix(in srgb,var(--card) 84%,transparent);backdrop-filter:blur(14px);padding-bottom:6px}
+:root[data-design=glass] button.pri{border-radius:99px}
+:root[data-design=material] section{border:0;border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.24),0 3px 8px rgba(0,0,0,.12)}
+:root[data-design=material] button,:root[data-design=material] .btn{border-radius:99px;border-color:transparent}
+:root[data-design=material] button.pri{background:var(--acc)}
+:root[data-design=material] body{background:var(--bg)}
+:root[data-design=minimal] body{background:var(--card)}
+:root[data-design=minimal] section{box-shadow:none;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:18px 2px}
+:root[data-design=minimal] button,:root[data-design=minimal] .btn{border-radius:8px}
+:root[data-design=minimal] button.pri{background:var(--acc);box-shadow:none}
+:root[data-design=cyber]{--bg:#07060f;--card:#100e1f;--ink:#e8f7ff;--dim:#9aa6c8;--line:#322b5c;--chip:#1a1633;--ok:#3dffa8;--bad:#ff5c8a;color-scheme:dark}
+:root[data-design=cyber] section{border-color:var(--acc);border-radius:6px;box-shadow:0 0 12px color-mix(in srgb,var(--acc) 40%,transparent)}
+:root[data-design=cyber] button,:root[data-design=cyber] .btn{border-radius:4px}
+:root[data-design=cyber] h1,:root[data-design=cyber] h2{text-shadow:0 0 8px var(--acc);letter-spacing:.04em}
 </style>
 </head>
 <body>
@@ -414,7 +455,7 @@ details.oai summary{color:var(--ink);font-size:.98rem;font-weight:700;margin:0}
 <div id="boxlist"></div>
 </div></details>
 <section><h2>Send an app to</h2><select id="sendto" aria-label="Send an app to"></select><p class="note">With an AI app chosen, files are saved to your phone and the app opens. Attach the saved file there.</p></section>
-<section><h2>Appearance</h2><select id="theme" aria-label="Theme" style="margin-top:0"><option value="auto">Automatic (phone setting)</option><option value="dark">Dark</option><option value="light">Light</option></select><div id="sw" class="sw"></div></section>
+<section><h2>Appearance</h2><select id="theme" aria-label="Theme" style="margin-top:0"><option value="auto">Automatic (phone setting)</option><option value="dark">Dark</option><option value="light">Light</option></select><select id="dsg" aria-label="Design"><option value="glass">Design: Glassmorphism</option><option value="material">Design: Material (Android)</option><option value="minimal">Design: Minimal</option><option value="cyber">Design: Cyberpunk</option><option value="classic">Design: Classic</option></select><div id="sw" class="sw"></div></section>
 <section id="brsec"><h2>Open web links in</h2><p class="note" style="margin-top:0">Where 🌐 links, GitHub pages and “Open in browser” go.</p><select id="brsel" aria-label="Open links in" style="margin-top:0"></select><p class="note" id="brnote"></p><button id="brtest" type="button" style="width:100%;margin-top:8px">Test link</button></section>
 <section id="apkdlSec"><h2>Default APK download</h2><p class="note" style="margin-top:0">What happens when a build finishes.</p><select id="apkdlsel" aria-label="Default APK download" style="margin-top:0"><option value="">Show Download APK button</option><option value="auto">Download here automatically</option><option value="browser">Open in browser to download</option></select></section>
 
@@ -444,6 +485,7 @@ details.oai summary{color:var(--ink);font-size:.98rem;font-weight:700;margin:0}
 </main>
 <div id="upProg" class="hidden" role="status"><b id="upt"></b><div id="upbw"><div id="upb"></div></div><small id="ups"></small></div>
 <div id="msg" class="hidden" role="status"></div>
+<div id="ptr" class="hidden" role="status"></div>
 <nav id="nav"><button data-t="send" class="on">Send</button><button data-t="files">Files<i id="cnt" class="hidden"></i></button><button data-t="gh">GitHub <span class="ghdot"></span></button><button data-t="upd">Updates</button><button data-t="set">Settings</button></nav>
 <dialog id="drawer"><div id="dtop"><div class="dh"><b>Bookmarks</b><button id="dplus" aria-label="Add">＋</button></div>
 <div id="dmenu" class="hidden"><div class="note" id="dwhere"></div><button data-a="files">Upload files</button><button data-a="zip">Upload ZIP</button><button data-a="dir">Upload app folder</button><button data-a="app">New app</button><button data-a="gh">Push app to GitHub</button><button data-a="pub">Publish app &amp; build APK</button><button data-a="repos">My repositories</button></div>
@@ -556,6 +598,22 @@ try{sel=JSON.parse(LS.get('aibox_sel','[]'))||[]}catch(e){}
 function saveSel(){LS.set('aibox_sel',JSON.stringify(sel))}
 function show(t){tab=t;['send','files','gh','upd','set'].forEach(function(x){$('t-'+x).classList.toggle('hidden',x!==t)});Array.prototype.forEach.call($('nav').children,function(b){b.classList.toggle('on',b.dataset.t===t)});window.scrollTo(0,0);if(typeof tabHook==='function')tabHook(t)}
 $('nav').addEventListener('click',function(e){var b=e.target.closest('button');if(b)show(b.dataset.t)});
+/* swipe left/right: change page · pull down: refresh */
+(function(){var TABS=['send','files','gh','upd','set'],x=null,y=0,t0=0,top0=false,pull=false,busy=false;
+function skip(el){for(;el&&el!==document.body;el=el.parentElement){if(/^(INPUT|TEXTAREA|SELECT|PRE|NAV)$/.test(el.tagName))return true;var o=getComputedStyle(el).overflowX,v=getComputedStyle(el).overflowY;if(((o==='auto'||o==='scroll')&&el.scrollWidth>el.clientWidth+2)||((v==='auto'||v==='scroll')&&el.scrollHeight>el.clientHeight+2))return true}return false}
+function hide(){$('ptr').classList.add('hidden');$('ptr').classList.remove('go')}
+function cur(){var b=$('nav').querySelector('.on');return b?b.dataset.t:'send'}
+function refresh(){busy=true;var t=cur();$('ptr').textContent='Refreshing…';$('ptr').classList.remove('hidden');var p=[];
+  try{tabHook(t);ghDot();if(t==='send'||t==='files')p.push(renderFiles());if(t==='upd'&&GH.token)p.push(relScan())}catch(e){}
+  var done=function(){setTimeout(function(){busy=false;hide();say('Page refreshed.')},500)};Promise.all(p).then(done,done)}
+document.addEventListener('touchstart',function(e){var p=e.touches[0];x=null;pull=false;if(busy||e.touches.length>1||document.querySelector('dialog[open]')||skip(e.target))return;x=p.clientX;y=p.clientY;t0=Date.now();top0=window.scrollY<=0},{passive:true});
+document.addEventListener('touchmove',function(e){if(x===null||!top0)return;var p=e.touches[0],dy=p.clientY-y,dx=Math.abs(p.clientX-x);if(e.touches.length===1&&dy>30&&dy>dx*2&&window.scrollY<=0){pull=true;var go=dy>110;$('ptr').textContent=go?'↻ Release to refresh':'↓ Pull to refresh';$('ptr').classList.toggle('go',go);$('ptr').classList.remove('hidden')}else if(pull){pull=false;hide()}},{passive:true});
+document.addEventListener('touchcancel',function(){x=null;pull=false;if(!busy)hide()},{passive:true});
+document.addEventListener('touchend',function(e){if(x===null)return;var p=e.changedTouches[0],dx=p.clientX-x,dy=p.clientY-y,sx0=x;x=null;
+  if(pull){pull=false;if(dy>110)refresh();else hide();return}
+  if(sx0<24||sx0>window.innerWidth-24||Math.abs(dx)<80||Math.abs(dy)>Math.abs(dx)*.5||Date.now()-t0>700||String(window.getSelection()||''))return;
+  var i=TABS.indexOf(cur())+(dx<0?1:-1);if(i<0||i>=TABS.length)return;show(TABS[i]);var el=$('t-'+TABS[i]);el.classList.remove('sl-l','sl-r');void el.offsetWidth;el.classList.add(dx<0?'sl-l':'sl-r')},{passive:true});
+})();
 $('tofiles').onclick=function(){$('filesec').classList.remove('hidden');show('files')};
 /* folders: a file in a folder is stored as "Folder/name" */
 function base(n){return n.slice(n.indexOf('/')+1)}
@@ -686,9 +744,10 @@ $('apps').addEventListener('click',function(e){var b=e.target.closest('[data-a]'
 $('mode').value=LS.get('aibox_mode','app');$('mode').onchange=function(){LS.set('aibox_mode',this.value)};
 /* theme */
 var ACC=[['#1f6feb','#fff'],['#7c4dff','#fff'],['#0fa37f','#04150f'],['#e8590c','#fff'],['#d6336c','#fff']];
-function theme(){var t={};try{t=JSON.parse(LS.get('aibox_theme','{}'))||{}}catch(e){}var m=t.mode||'auto',a=ACC[t.acc||0],r=document.documentElement;if(m==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',m);r.style.setProperty('--acc',a[0]);r.style.setProperty('--accink',a[1]);
+function theme(){var t={};try{t=JSON.parse(LS.get('aibox_theme','{}'))||{}}catch(e){}var m=t.mode||'auto',a=ACC[t.acc||0],r=document.documentElement;r.setAttribute('data-design',t.ds||'glass');$('dsg').value=t.ds||'glass';if(m==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',m);r.style.setProperty('--acc',a[0]);r.style.setProperty('--accink',a[1]);
   $('theme').value=m;$('sw').innerHTML=ACC.map(function(c,i){return '<button data-i="'+i+'" style="background:'+c[0]+'"'+(i===(t.acc||0)?' class="on"':'')+' aria-label="Colour '+(i+1)+'"></button>'}).join('');
   var dark=m==='dark'||(m==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);if(window.nativeTheme)nativeTheme(dark?'#0f1417':'#f3f6f9',dark)}
+$('dsg').onchange=function(){setT('ds',this.value)};
 function setT(k,v){var t={};try{t=JSON.parse(LS.get('aibox_theme','{}'))||{}}catch(e){}t[k]=v;LS.set('aibox_theme',JSON.stringify(t));theme()}
 $('theme').onchange=function(){setT('mode',this.value)};$('sw').onclick=function(e){var b=e.target.closest('button');if(b)setT('acc',+b.dataset.i)};
 /* backup */
@@ -852,11 +911,12 @@ function hoTree(app,fs,hs){var old=(hoAll()[app]||{}).h||{},sent={};var rows=fs.
   appFiles().forEach(function(f){if(!sent[f.name]&&!hoDup(f))rows.push('- '+base(f.name)+' · not attached (ask only if the task needs it)')});
   var log=(hoAll()[app]||{}).log||[];return '\n\n## File status\n'+rows.join('\n')+(log.length?'\n\n## Earlier requests (newest first)\n'+log.map(function(x){return '- '+x.d+': '+x.r}).join('\n'):'')}
 function hoSave(){if(!HOP)return;var a=hoAll(),c=a[HOP.app]||{},h=c.h||{},log=c.log||[];for(var k in HOP.hs)if(HOP.hs[k])h[k]=HOP.hs[k];if(HOP.req)log.unshift({d:new Date().toLocaleDateString(),r:HOP.req.slice(0,160)});a[HOP.app]={h:h,log:log.slice(0,5)};LS.set('aibox_hosent',JSON.stringify(a));HOP=null}
-function howTo(app,fs,req){fs=fs.filter(function(f){return !hoDup(f)});var hs={};var k=TASKS[$('atask').value],h=$('ahand').value;if(h&&hoDup({name:h}))h='';var t='# How to read this app: '+app+'\nMade: '+new Date().toLocaleString()+'\n\n## Task: '+k[0]+'\n'+k[1]+(/^(apk|way)$/.test($('atask').value)?buildText('a'):'')+'\nRequest: '+(req||'(I will type it in the chat next. Wait for it before changing anything.)')+'\n\n## Save tokens\n1. Read this file'+(h&&h.slice(0,2)!=='p:'?' and '+leaf(h):'')+' first. My rules: Android phone only, GitHub website, no computer.\n2. Never read or print a whole code file. Use the map, then grep -n and sed -n A,Bp to open only the needed lines.\n3. No unrelated review or explanation.\n4. Keep saved user data working.\n5. Return every changed file COMPLETE, as a download with the same file name, not code in chat. Do this without being asked.\n6. Read and edit the file with small targeted changes to save tokens, but the file you return must be the whole updated file, never a patch or snippet. Do not re-read a file after editing; run the syntax check only.'+OUT+incText()+skillsText()+'\n\n## Files attached\n';
+var BESTUI='\n\n## Design\nUse your best UI design skill on every screen you add or change: clear hierarchy, consistent spacing and radius, one accent colour, touch targets 44px or more, readable in light and dark, short smooth transitions. No generic template look. Keep the rest of the current look unless I ask for a redesign. No new external files if the app works offline.';
+function howTo(app,fs,req){fs=fs.filter(function(f){return !hoDup(f)});var hs={};var k=TASKS[$('atask').value],h=$('ahand').value;if(h&&hoDup({name:h}))h='';var t='# How to read this app: '+app+'\nMade: '+new Date().toLocaleString()+'\n\n## Task: '+k[0]+'\n'+k[1]+(/^(apk|way)$/.test($('atask').value)?buildText('a'):'')+'\nRequest: '+(req||'(I will type it in the chat next. Wait for it before changing anything.)')+BESTUI+'\n\n## Save tokens\n1. Read this file'+(h&&h.slice(0,2)!=='p:'?' and '+leaf(h):'')+' first. My rules: Android phone only, GitHub website, no computer.\n2. Never read or print a whole code file. Use the map, then grep -n and sed -n A,Bp to open only the needed lines.\n3. No unrelated review or explanation.\n4. Keep saved user data working.\n5. Return every changed file COMPLETE, as a download with the same file name, not code in chat. Do this without being asked.\n6. Read and edit the file with small targeted changes to save tokens, but the file you return must be the whole updated file, never a patch or snippet. Do not re-read a file after editing; run the syntax check only.'+BESTUI+OUT+incText()+skillsText()+'\n\n## Files attached\n';
   var fp=Promise.all(fs.map(function(f){var h=(window.crypto&&crypto.subtle&&f.size<8e6)?f.blob.arrayBuffer().then(function(b){return crypto.subtle.digest('SHA-256',b)}).then(function(d){return Array.prototype.map.call(new Uint8Array(d),function(x){return ('0'+x.toString(16)).slice(-2)}).join('').slice(0,12)}).catch(function(){return ''}):Promise.resolve('');return h.then(function(x){hs[base(f.name)]=x;return '- '+base(f.name)+' ('+kb(f.size)+', '+f.size+' bytes'+(x?', sha256 '+x:'')+')'})}));
   var own='';
   return Promise.all(fs.filter(function(f){return /\.html?$/i.test(f.name)}).sort(function(a,b){return b.added-a.added||b.size-a.size}).filter(function(f,i,a){return a.map(function(g){return leaf(g.name)}).indexOf(leaf(f.name))===i}).map(function(f){return f.blob.text().then(function(x){var map=[],me=isAib(x);if(me)own=selfText(x);x.split('\n').forEach(function(l,i){if(l.length>2000){map.push((i+1)+': LONG DATA LINE ('+kb(l.length)+'), never print or read it');return}var hit=[],m,re=/function\s+([\w$]+)|<(?:section|div|dialog)[^>]*\sid="([^"]+)"|<h2[^>]*>([^<]+)</g;while((m=re.exec(l)))hit.push(m[1]?m[1]+'()':m[2]?'#'+m[2]:'"'+m[3]+'"');if(hit.length)map.push((i+1)+': '+hit.join(' '))});return '\n\n## Map of '+base(f.name)+' (line: names)\n'+mapPack(me?map:map.slice(0,250))})})).then(function(maps){return fp.then(function(fl){var sp=presets.filter(function(p){return 'p:'+p.title===h})[0];HOP={app:app,hs:hs,req:req};return t+fl.join('\n')+fileMap(app,fs)+hoTree(app,fs,hs)+(sp?'\n\n## Extra instructions\n'+sp.text.replace(/\{request\}/g,req):'')+own+maps.join('')+'\n'})})}
-function newText(){return '# Build a new app\nMade: '+new Date().toLocaleString()+'\n\n## What I want\n'+($('areq').value.trim()||'(Ask me what the app should do before building.)')+'\n\n## Rules\nCreate it from scratch using the build method below. Work offline and keep saved data in the app. Return files as downloads with short steps.'+OUT+incText()+skillsText()+buildText('a')}
+function newText(){return '# Build a new app\nMade: '+new Date().toLocaleString()+'\n\n## What I want\n'+($('areq').value.trim()||'(Ask me what the app should do before building.)')+'\n\n## Rules\nCreate it from scratch using the build method below. Work offline and keep saved data in the app. Return files as downloads with short steps.'+BESTUI+OUT+incText()+skillsText()+buildText('a')}
 function sendApp(withHtml){if(needBuild())return;if($('atask').value==='new'){var t=newText(),to=APPS.filter(function(x){return x.id===$('sendto').value})[0];if(to)return openAI(to,t);copy(t);if(navigator.share)return navigator.share({text:t}).catch(function(){});return say('Prompt copied. Paste it into any AI app.')}var app=$('asel').value;if(!app)return say('Choose an app first. Add one in the Files tab.',true);
   var c=chosen(withHtml),req=$('areq').value.trim();if(withHtml&&!c.code.length)return say('This app has no code file yet. Tap Load code file.',true);
   if(!req&&!HOW)return askTask(withHtml);HOW=0;
@@ -1653,6 +1713,9 @@ $('atask').addEventListener('change',hintDraw);$('ahand').addEventListener('chan
 function dlMB(n){return (n/1048576).toFixed(n>=104857600?0:1)+' MB'}
 function dlApk(url){var m=/^https:\/\/github\.com\/([^\/]+\/[^\/]+)\/releases\/download\/([^\/]+)\/([^?#]+)/.exec(url||'');if(!m){openWeb(url);return}
   var full=m[1],tag=decodeURIComponent(m[2]),name=decodeURIComponent(m[3]);if(DLC)return say('A download is already running.',true);DLR=url;
+  $('dli').classList.add('hidden');$('dlbw').classList.remove('hidden');
+  if(NATIVE){$('dlt').textContent=name;$('dlbw').classList.add('hidden');$('dls').textContent='Your browser downloads this file. When it finishes, tap “Open” (or the notification), then Install. Saved in: Files app > Downloads.';$('dlc').textContent='Close';$('dlc').dataset.m='close';$('dlc').className='big';$('dlw').classList.add('hidden');$('dli').textContent='⬇ Download again';$('dli').classList.remove('hidden');if(!$('dld').open)$('dld').showModal();
+    var go=function(){var L=nat('AppLauncher');if(L&&L.openUrl)L.openUrl({url:url}).then(function(r){if(r&&r.completed===false)link(url)},function(){link(url)});else link(url)};$('dli').onclick=go;go();return}
   var ctl=new AbortController();DLC=ctl;$('dlt').textContent=name;$('dlb').style.width='0';$('dls').textContent='Starting…';$('dlc').textContent='Cancel';$('dlc').dataset.m='cancel';$('dlc').className='big';$('dlw').classList.remove('hidden');if(!$('dld').open)$('dld').showModal();
   function fail(e){DLC=null;var ab=e&&e.name==='AbortError';$('dls').textContent=ab?'Cancelled.':'Could not download here: '+((e&&e.message)||e);if(!ab){DLF++;if(DLF>=2){DLF=0;$('dls').textContent+=' Failed twice, so it opens as a normal browser download.';openWeb(url,'_blank')}$('dlw').classList.remove('hidden')}$('dlc').textContent='Retry';$('dlc').dataset.m='retry';$('dlc').className='big pri'}
   ghx('GET','/repos/'+full+'/releases/tags/'+encodeURIComponent(tag)).then(function(r){var a=(r.assets||[]).filter(function(x){return x.name===name})[0];if(!a)throw new Error('File not found in the release.');
