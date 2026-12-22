@@ -273,12 +273,13 @@ nav i{position:absolute;top:2px;right:8px}nav .ghdot{position:absolute;top:6px;r
 :root[data-design=cyber] button,:root[data-design=cyber] .btn{border-radius:4px}
 :root[data-design=cyber] h1,:root[data-design=cyber] h2{text-shadow:0 0 8px var(--acc);letter-spacing:.04em}
 header h1{font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}header .ico{flex:none}
+html,body{overflow-x:clip}header{gap:8px;padding-left:10px;padding-right:10px}header>div:first-child{flex:1;min-width:0}header>div:last-child{flex:none;gap:6px !important}header #menu{flex:none}.htt{min-width:0}.htt h1{margin:0}header #ver{display:block;line-height:1.2;font-size:.72rem}
 #ixbar{display:flex;gap:6px;align-items:stretch;margin:0 0 8px}#ixbulb{flex:none;width:48px;min-height:48px;margin:0;padding:0;font-size:1.25rem;border-radius:12px}#ixbulb.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}#ixbar .pairsw{flex:1;min-width:0;margin:0}#ix>.note,#dpd .dpt,#atnote,#ahnote,#asft,#asref{display:none !important}
 #aslist .rel.old>.sech{cursor:pointer;min-height:44px;margin:0}#aslist .rel.old>.sech b::after{content:' ▸';opacity:.55}#aslist .rel.old.open>.sech b::after{content:' ▾'}#aslist .rel.old:not(.open)>:not(.sech){display:none !important}
 </style>
 </head>
 <body>
-<header><div style="display:flex;align-items:center;gap:8px"><button id="menu" aria-label="Menu">☰</button><h1>AI Handover Box</h1></div><div style="display:flex;align-items:center;gap:8px"><button id="acbtn" class="ico" type="button" aria-label="Switch GitHub account">👤</button><button id="dlbtn" class="ico" type="button" aria-label="Download last built app">⬇</button><button id="bell" class="ico" type="button" aria-label="New releases" style="position:relative">🔔<i id="bellc" class="hidden"></i></button><span id="ver"></span></div></header>
+<header><div style="display:flex;align-items:center;gap:8px"><button id="menu" aria-label="Menu">☰</button><div class="htt"><h1>AI Handover Box</h1><span id="ver"></span></div></div><div style="display:flex;align-items:center;gap:8px"><button id="acbtn" class="ico" type="button" aria-label="Switch GitHub account">👤</button><button id="dlbtn" class="ico" type="button" aria-label="Download last built app">⬇</button><button id="bell" class="ico" type="button" aria-label="New releases" style="position:relative">🔔<i id="bellc" class="hidden"></i></button></div></header>
 <div id="livebar" class="hidden" role="status" style="position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:50;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:8px 12px;box-shadow:0 6px 18px #0004"><b id="livetx"></b><progress id="livepg" max="100" value="0" style="width:100%;display:block"></progress></div>
 <main>
 <div id="t-send">
