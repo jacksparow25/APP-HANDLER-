@@ -273,6 +273,8 @@ nav i{position:absolute;top:2px;right:8px}nav .ghdot{position:absolute;top:6px;r
 :root[data-design=cyber] button,:root[data-design=cyber] .btn{border-radius:4px}
 :root[data-design=cyber] h1,:root[data-design=cyber] h2{text-shadow:0 0 8px var(--acc);letter-spacing:.04em}
 header h1{font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}header .ico{flex:none}
+#ixbar{display:flex;gap:6px;align-items:stretch;margin:0 0 8px}#ixbulb{flex:none;width:48px;min-height:48px;margin:0;padding:0;font-size:1.25rem;border-radius:12px}#ixbulb.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}#ixbar .pairsw{flex:1;min-width:0;margin:0}#ix>.note,#dpd .dpt,#atnote,#ahnote,#asft,#asref{display:none !important}
+#aslist .rel.old>.sech{cursor:pointer;min-height:44px;margin:0}#aslist .rel.old>.sech b::after{content:' ▸';opacity:.55}#aslist .rel.old.open>.sech b::after{content:' ▾'}#aslist .rel.old:not(.open)>:not(.sech){display:none !important}
 </style>
 </head>
 <body>
@@ -331,11 +333,11 @@ header h1{font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellips
 <p class="note">Copies your prompt, then opens the AI. Links can’t attach files, so use the button above for files.</p></details></section>
 </div>
 <div id="t-files" class="hidden">
-<section id="ix"><h2>💡 My apps &amp; update ideas</h2><p class="note" style="margin-top:0">Tap an app icon to write your feature ideas for it.</p><div id="ixicons" class="ixr"></div><div id="ixbox" class="hidden"></div></section>
+<div id="ixbar"><button type="button" id="ixbulb" aria-label="My apps and update ideas" aria-expanded="false">💡</button><div class="pairsw" id="pairsw"><button type="button" id="pairPA" data-pair="PA">📱 Phone ⇄ 🗂 App</button><button type="button" id="pairAG" data-pair="AG" class="on">🗂 App ⇄ 🐙 GitHub</button></div></div>
+<section id="ix" class="hidden"><h2>💡 My apps &amp; update ideas</h2><p class="note" style="margin-top:0">Tap an app icon to write your feature ideas for it.</p><div id="ixicons" class="ixr"></div><div id="ixbox" class="hidden"></div></section>
 <section id="dpd">
 <div class="dpw"><div class="dpt"><b id="dpttl">Files: App storage ⇄ GitHub</b><button id="dpx" type="button" class="ico hidden" aria-label="Close">✕</button></div>
-<div class="pairsw" id="pairsw"><button type="button" id="pairPA" data-pair="PA">📱 Phone ⇄ 🗂 App</button><button type="button" id="pairAG" data-pair="AG" class="on">🗂 App ⇄ 🐙 GitHub</button></div>
-<div style="display:flex;gap:8px;align-items:center"><input id="q" type="search" placeholder="Search files" style="margin-top:8px;flex:1"><button id="fsortb" type="button" class="ico" aria-label="Sort and filter" style="margin-top:8px">⇅</button></div>
+<div class="hidden"><input id="q" type="search" placeholder="Search files" style="margin-top:8px;flex:1"><button id="fsortb" type="button" class="ico" aria-label="Sort and filter" style="margin-top:8px">⇅</button></div>
 <div id="fpanel" class="hidden"><div class="row"><select id="fsort" aria-label="Sort"><option value="az">Name A → Z</option><option value="za">Name Z → A</option><option value="new">Newest first</option><option value="old">Oldest first</option><option value="big">Largest first</option><option value="small">Smallest first</option></select><select id="ftype" aria-label="File type"><option value="all">All types</option><option value="html">HTML</option><option value="code">Code (js, json, yml)</option><option value="note">Notes (md, txt)</option><option value="img">Images</option><option value="other">Other</option></select></div></div>
 <div class="dpp" id="dppg">
 <div class="dp" id="dpL"><div class="dph" data-hp="L"><b id="dpLt"></b><span><button type="button" class="sm" data-pall="L" aria-label="Tick all">✔</button><button type="button" class="sm" data-pref="L" aria-label="Refresh">↻</button><button type="button" class="sm" data-pup="L" aria-label="Up">↑</button></span></div><div class="dpl" id="dpLl"></div></div>
@@ -634,12 +636,24 @@ function asFill(cur){$('asel').innerHTML=opts([['','Choose an app…']].concat(s
 function phoneOf(d){var p=appPairs().filter(function(x){return x.ph===d||x.gh===d})[0];return p?p.ph||p.gh:d}
 function phoneOpts(v){return opts([['','Not in an app']].concat(appPairs().map(function(p){return[p.ph||p.gh,'📱 '+p.name]})),phoneOf(v))}
 function pairSig(d){var fs=FL.filter(function(f){return dirOf(f.name)===d&&!hoDup(f)});return Promise.all(fs.map(function(f){return gitSha(f.blob).then(function(h){return base(f.name)+':'+h})})).then(function(a){return{sig:a.sort().join('|'),t:fs.reduce(function(t,f){return Math.max(t,f.added)},0),n:fs.length}})}
-function askSide(app){var p=appPairs().filter(function(x){return x.ph===app||x.gh===app})[0],seq=++ASKSEQ;if(!p||!p.ph||!p.gh)return;
-  Promise.all([pairSig(p.ph),pairSig(p.gh)]).then(function(r){if(seq!==ASKSEQ||$('asel').value!==app||r[0].sig===r[1].sig)return;
+/* compare App storage with the LIVE repository, never with an old stored copy */
+function ghCopy(p,full,paths,live,rels,when){var dir=p.gh||'GitHub - '+full.replace('/','_'),have={},want={};
+  FL.forEach(function(f){if(dirOf(f.name)===dir&&!hoDup(f)&&!KEYF.test(f.name)){var r=base(f.name);have[destFor(r,paths)]=f;want[destFor(r,paths)]=1}});rels.forEach(function(r){want[destFor(r,paths)]=1});
+  return Object.keys(want).reduce(function(c,path){return c.then(function(){var lv=live[path],old=have[path];if(!lv||lv.size>5e6)return;
+    return (old?gitSha(old.blob):Promise.resolve('')).then(function(sh){if(sh===lv.sha)return;return ghGetBlob(full,lv.sha).then(function(b){var n=old?old.name:dir+'/'+path,bl=new Blob([b],{type:mime(n)});return(old?binAdd(old):Promise.resolve()).then(function(){return dbPut({name:n,type:bl.type,size:bl.size,added:when||Date.now(),blob:bl})})})})})},Promise.resolve()).then(function(){addFolder(dir);return renderFiles()}).then(function(){return dir})}
+function askSide(app){var p=appPairs().filter(function(x){return x.ph===app||x.gh===app})[0],seq=++ASKSEQ;if(!p||!p.ph||!GH.token)return;var full=linkOf(p.ph);if(!full)return;var br,when=0,tree;
+  function stale(){return seq!==ASKSEQ||$('asel').value!==app}
+  function pick(v){APICK[p.name]=v;asFill(v);AF='';$('asel').dispatchEvent(new CustomEvent('change',{detail:'side'}))}
+  function fail(){say('Could not check the live GitHub files.'+(app===p.gh?' The GitHub copy on this phone may be old.':''),true)}
+  ghx('GET','/repos/'+full).then(function(r){br=r.default_branch||'main';return ghx('GET','/repos/'+full+'/commits?per_page=1&sha='+encodeURIComponent(br))}).then(function(c){when=Date.parse(c[0].commit.committer.date)||0;return treeOf(full,br,true)}).then(function(t){tree=t;return dbAll()}).then(function(l){FL=l;return storedList(p.ph)}).then(function(ph){
+    if(stale())return;var live={},paths=tree.map(function(x){return x.path}),rels=[],n=0,t=0;tree.forEach(function(x){live[x.path]=x});
+    ph.forEach(function(f){if(hoDup(f))return;rels.push(f.rel);var lv=live[destFor(f.rel,paths)];if(lv&&lv.sha!==f.sha){n++;t=Math.max(t,f.added)}});
+    function useGh(){say('Getting the live GitHub files…');return ghCopy(p,full,paths,live,rels,when).then(pick)}
+    if(!n){if(app===p.gh)return ghCopy(p,full,paths,live,rels,when).then(function(){renderApp()});return}
     var d=document.createElement('dialog');d.style.width='min(86vw,360px)';
-    d.innerHTML='<p style="margin-top:0"><b>Files are different. Use which?</b></p>'+[['📱 Phone storage',p.ph,r[0],r[1]],['🐙 GitHub',p.gh,r[1],r[0]]].map(function(x){return '<button type="button" data-d="'+esc(x[1])+'" style="display:block;width:100%;min-height:60px;margin-top:8px;text-align:left"><b>'+x[0]+'</b>'+(x[2].t>x[3].t?'<span class="tagn g">NEWER</span>':'')+'<small style="display:block;color:var(--dim)">'+(x[2].t?fmtT(x[2].t):'No files')+' · '+x[2].n+' file(s)</small></button>'}).join('');
-    d.onclick=function(e){var b=e.target.closest('[data-d]');if(!b)return;var v=b.dataset.d;APICK[p.name]=v;d.close();d.remove();asFill(v);AF='';$('asel').dispatchEvent(new CustomEvent('change',{detail:'side'}))};
-    d.addEventListener('cancel',function(){d.remove()});document.body.appendChild(d);d.showModal()}).catch(function(){say('Could not compare the two copies.',true)})}
+    d.innerHTML='<p style="margin-top:0"><b>'+n+' file(s) differ from GitHub. Use which?</b></p>'+[['ph','🗂 App storage',t,t>when],['gh','🐙 GitHub (live)',when,when>t]].map(function(x){return '<button type="button" data-s="'+x[0]+'" style="display:block;width:100%;min-height:60px;margin-top:8px;text-align:left"><b>'+x[1]+'</b>'+(x[3]?'<span class="tagn g">NEWER</span>':'')+'<small style="display:block;color:var(--dim)">'+fmtT(x[2])+'</small></button>'}).join('');
+    d.onclick=function(e){var b=e.target.closest('[data-s]');if(!b)return;d.close();d.remove();if(b.dataset.s==='ph')pick(p.ph);else useGh().catch(fail)};
+    d.addEventListener('cancel',function(){d.remove()});document.body.appendChild(d);d.showModal()}).catch(fail)}
 function dirOpts(v){return opts([['','Not in an app']].concat(folders().map(function(d){return[d,appLabel(d)]})),v)}
 function cur_dir(){return fold==='*'?'':fold}
 /* files */
@@ -1003,8 +1017,14 @@ function frRec(a,app,files){if(!a)return;var d=frData();if(d.accs.indexOf(a)<0)d
 $('iaccsel').onchange=function(){$('iaccnew').classList.toggle('hidden',this.value!=='+')};
 var _frOpen=openBox;openBox=function(m){var r=_frOpen.apply(this,arguments),d=frData();$('iacc').classList.toggle('hidden',m!=='share');$('iaccsel').innerHTML=opts([['','Not set']].concat(d.accs.map(function(a){return[a,a]}),[['+','＋ New account…']]),d.last);$('iaccnew').value='';$('iaccnew').classList.add('hidden');return r};
 /* after a GitHub update, copy the saved files into the linked phone folder */
-function phoneCopy(app,names){var src=(jget('aibox_src')||{})[app];if(!src||!src.uri||!fp())return say('Phone folder not updated: link one to this app in Folder sync.',true);var done=0,bad=0;
-  return names.reduce(function(c,n){return c.then(function(){return dbGet(n).then(function(r){return b64(r.blob).then(function(d){return fp().write({uri:src.uri,path:base(r.name),data:d})})}).then(function(){done++},function(){bad++})})},Promise.resolve()).then(function(){say(done+' file(s) updated in the phone folder.'+(bad?' '+bad+' failed.':''),!!bad)})}
+function phoneCopy(app,names){if(!fp())return say('Phone folder not updated: use the installed app.',true);var nm=appName(app),m=jget('aibox_src')||{},src=m[app]||m[nm],root=jget('aibox_root');
+  function write(uri,pre){var done=0,bad=0;return names.reduce(function(c,n){return c.then(function(){return dbGet(n).then(function(r){return b64(r.blob).then(function(d){return fp().write({uri:uri,path:pre+base(r.name),data:d})})}).then(function(){done++},function(){bad++})})},Promise.resolve()).then(function(){say(done+' file(s) updated in the phone folder.'+(bad?' '+bad+' failed.':''),!!bad)})}
+  function ask(){var d=document.createElement('dialog');d.style.width='min(86vw,360px)';d.innerHTML='<p style="margin-top:0"><b>Phone folder for '+esc(nm)+' is not linked</b></p><button type="button" class="pri" data-y="1">📁 Choose folder and update</button><button type="button" data-n="1" style="width:100%;margin-top:8px;min-height:44px">Skip</button>';
+    d.onclick=function(e){var y=e.target.closest('[data-y]');if(!y&&!e.target.closest('[data-n]'))return;d.close();d.remove();if(!y)return;pickDir(function(x){var o=jget('aibox_src')||{};o[nm]={uri:x.uri,name:x.name};LS.set('aibox_src',JSON.stringify(o));write(x.uri,'')})};
+    d.addEventListener('cancel',function(){d.remove()});document.body.appendChild(d);d.showModal()}
+  if(src&&src.uri)return write(src.uri,'');
+  if(!root||!root.uri)return ask();
+  return fp().list({uri:root.uri}).then(function(r){return r.files.some(function(f){return f.path.indexOf(nm+'/')===0})?write(root.uri,nm+'/'):ask()},ask)}
 function doSave(){var FRM=mode==='share',FRA=FRM?frPick():'',SV=[],OLD={},gho=$('igh').checked,ghr=$('ighrun').checked,ghv=$('ighver').value.trim(),PK=$('ighrepo').value,NN=repoName($('ighname').value),PRIV=$('ighpriv').checked;if(gho&&mode!=='folder'&&PK==='+new'){if(!GH.token)return say('Add your GitHub token in Settings first.',true);if(!NN)return say('Type a repository name.',true);if(!clean($('inew').value)&&!$('ifold').value&&!inc.some(function(x){return /\.zip$/i.test(x.name)}))return say('Type a new app name first.',true);if(ghr)NN=slug(NN);if(ghr&&!/^\d+\.\d+\.\d+$/.test(ghv))return say('Version must look like 1.0.0',true)}var ZF=[];var d=clean($('inew').value)||$('ifold').value;if(mode==='folder'){d=clean($('inew').value);if(!d)return say('Type an app name.',true);addFolder(d);fold=d;closeBox();return renderFiles()}
   var rows=[].slice.call($('ilist').querySelectorAll('input')),names=rows.map(function(i){return clean(i.value)||'file.txt'}),tg=rows.map(function(i){var el=i.nextElementSibling,v=REP?(el.value||(el.dataset&&el.dataset.same)||''):'';return v&&dirOf(v)===d?v:''});
   dbAll().then(function(all){var used=all.map(function(f){return f.name});
@@ -1220,7 +1240,7 @@ function pubCommit(repo,br,head,treeOld,entries,msg){return gqRun(function(){ret
 var PS='pubstat';
 /* live progress: a bar in the app and one silent phone notification that updates in place */
 var LIVE={at:0,ch:false,t:0};
-function liveShow(id,title,pct,note,done){var bar=$('livebar');pct=Math.max(0,Math.min(100,Math.round(pct)));clearTimeout(LIVE.t);bar.classList.remove('hidden');$('livetx').textContent=title+' · '+pct+'%'+(note?' · '+note:'');$('livepg').value=pct;
+function liveShow(id,title,pct,note,done){var bar=$('livebar');pct=Math.max(0,Math.min(100,Math.round(pct)));clearTimeout(LIVE.t);var U=$('upProg'),dup=id===9001&&!done&&U&&!U.classList.contains('hidden');if(!dup){bar.classList.remove('hidden');$('livetx').textContent=title+' · '+pct+'%'+(note?' · '+note:'');$('livepg').value=pct}
   if(done)LIVE.t=setTimeout(function(){bar.classList.add('hidden')},5000);
   if(!done&&Date.now()-LIVE.at<1500)return;LIVE.at=Date.now();
   try{var LN=nat('LocalNotifications');if(!LN||!LN.schedule)return;var go=function(){var n=Math.round(pct/10),body='█'.repeat(n)+'░'.repeat(10-n)+' '+pct+'%'+(note?' · '+note:'');LN.schedule({notifications:[{id:id,title:title,body:body,channelId:'aibox_live'}]}).catch(function(){})};
@@ -1966,6 +1986,7 @@ function ixDraw(){var el=$('ixicons');if(!el)return;var ds=folders();if(!ds.leng
   var info={},best=0;ds.forEach(function(a){info[a]=appInfo(a);best=Math.max(best,info[a].act)});
   el.innerHTML=ds.map(function(a){var u=ixIcon(a),i=info[a];return '<button type="button" class="ixi'+(IX.app===a?' on':'')+'" data-ix="'+esc(a)+'">'+(u?'<img alt="" src="'+u+'">':'<span class="av">'+esc((a.charAt(0)||'?').toUpperCase())+'</span>')+'<small>'+esc(a)+'</small><small>'+(i.act?agoT(i.act):'')+(i.n?' · 💡'+i.n:'')+'</small>'+(i.act&&i.act===best&&ds.length>1?'<span class="tagn">NEW</span>':'')+(i.un?'<span class="tagu" style="position:absolute;top:-2px;left:-2px;margin:0;font-size:.6rem;padding:0 5px">untouched</span>':'')+'</button>'}).join('');
   if(IX.app&&ds.indexOf(IX.app)<0){IX.app='';$('ixbox').classList.add('hidden')}}
+$('ixbulb').onclick=function(){var x=$('ix'),h=x.classList.toggle('hidden');x.classList.remove('cb-closed');this.classList.toggle('on',!h);this.setAttribute('aria-expanded',String(!h))};
 function ixOpen(a){IX.app=a;IXQ=[];ixBox();ixDraw();$('ixbox').classList.remove('hidden')}
 function ixBox(){var a=IX.app,it=ixAll()[a]||[];
   $('ixbox').innerHTML='<div class="rel" style="border-top:0"><div class="sech"><b>💡 '+esc(a)+'</b><button type="button" class="mini" data-ixc="1" aria-label="Close">✕</button></div><textarea id="ixin" placeholder="Write a feature idea for '+esc(a)+'…" style="min-height:64px"></textarea><div class="btnrow"><label class="btn" style="margin:0;flex:none;display:flex;align-items:center;min-height:38px;padding:6px 10px">📷 Screenshot<input id="ixshot" type="file" accept="image/*" multiple hidden></label><input id="ixsn" type="text" placeholder="File name (optional), e.g. home-screen" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:0;flex:1;min-width:0"></div><div id="ixq" class="chips">'+IXQ.map(function(f,i){return '<span data-ixqx="'+i+'">'+esc(f.name)+' ✕</span>'}).join('')+'</div><button id="ixadd" type="button" class="pri" style="width:100%">＋ Add idea</button>'
@@ -2277,12 +2298,13 @@ function asRender(){var full=asFull(),d=AS.data[full],el=$('aslist'),ft=AS.ft,sr
     var rows=as.map(function(a){return '<div class="f"><span class="ficon">'+asIcon(a.name)+'</span><div class="n"><b>'+esc(a.name)+'</b><small>'+kb(a.size)+(a.updated_at?' · '+ts(Date.parse(a.updated_at)):'')+'</small></div><button type="button" class="dlb'+(isNew?' new':'')+'" data-ad="'+esc(a.browser_download_url)+'" aria-label="Download">'+(isNew?'⬇ New':'⬇')+'</button></div>'}).join('');
     if(!hasH&&(ft==='all'||ft==='html'))rows+='<div class="f"><span class="ficon">🌐</span><div class="n"><b>index.html</b><small>Source at '+esc(r.tag_name)+' · no copy was attached to this release</small></div><button type="button" class="dlb'+(isNew?' new':'')+'" data-as="'+i+'" aria-label="Download source">'+(isNew?'⬇ New':'⬇')+'</button></div>';
     if(!as.length&&hasH===false&&ft!=='all'&&ft!=='html')rows+='<div class="empty" style="padding:6px 0">No '+ft+' files in this release.</div>';
-    return '<div class="rel'+(i===0?' isnew':'')+'"><div class="sech"><b>'+esc(r.name||r.tag_name)+(i===0?'<span class="tagn g">LATEST</span>':'')+(r.prerelease?'<span class="tagn">PRE</span>':'')+'</b><button type="button" class="mini" data-ar="'+i+'" aria-label="Open on GitHub">🌐</button></div><small>'+esc(r.tag_name)+' · '+fmtD(r.published_at||r.created_at)+(first?' · '+esc(first):'')+'</small>'+rows+'</div>'}).join('');
+    return '<div class="rel'+(i===0?' isnew':' old'+(AS.open&&AS.open[r.tag_name]?' open':''))+'" data-tag="'+esc(r.tag_name)+'"><div class="sech"><b>'+esc(r.name||r.tag_name)+(i===0?'<span class="tagn g">LATEST</span>':'')+(r.prerelease?'<span class="tagn">PRE</span>':'')+'</b><button type="button" class="mini" data-ar="'+i+'" aria-label="Open on GitHub">🌐</button></div><small>'+esc(r.tag_name)+' · '+fmtD(r.published_at||r.created_at)+(first?' · '+esc(first):'')+'</small>'+rows+'</div>'}).join('');
   $('asnote').textContent=d.list.length+' release(s) · updated '+new Date(d.at).toLocaleTimeString()}
 function asSrc(full,tag){var h={'Accept':'application/vnd.github.raw+json'};if(GH.token)h.Authorization='Bearer '+GH.token;
   say('Downloading index.html at '+tag+'…');
   fetch('https://api.github.com/repos/'+full+'/contents/index.html?ref='+encodeURIComponent(tag),{headers:h}).then(function(r){if(!r.ok)throw new Error(r.status===404?'No index.html at the top of the repo for '+tag+'.':'GitHub error '+r.status);return r.blob()})
   .then(function(b){var n=full.split('/')[1]+'-'+tag+'.html';dl(new Blob([b],{type:'text/html'}),n);say('Saving '+n+'…')}).catch(function(e){say((e&&e.message)||'Could not download.',true)})}
+$('aslist').addEventListener('click',function(e){var h=e.target.closest('.rel.old>.sech');if(!h||e.target.closest('button'))return;var r=h.parentNode;AS.open=AS.open||{};AS.open[r.dataset.tag]=r.classList.toggle('open')});
 $('asrepo').onchange=function(){LS.set('aibox_asrepo',this.value);asLoad()};
 $('asall').onchange=asRender;$('asref').onclick=function(){say('Refreshing…');asLoad(true)};
 $('asft').addEventListener('click',function(e){var b=e.target.closest('[data-ft]');if(!b)return;AS.ft=b.dataset.ft;asRender()});
@@ -2798,7 +2820,7 @@ function bxLoad(){var o=jget('aibox_boxes')||{};BX.mode=/^(auto|open|closed)$/.t
 function bxSave(){LS.set('aibox_boxes',JSON.stringify({mode:BX.mode,st:BX.st}))}
 var BXTAB={'t-send':'📤 Send','t-files':'📁 Files','t-gh':'🐙 GitHub','t-upd':'📣 Updates','t-set':'⚙️ Settings'},BXL=[];
 function bxSecs(){return [].slice.call(document.querySelectorAll('#t-send section,#t-files section,#t-gh section,#t-upd section,#t-set section'))}
-function bxPrep(){var cnt={};bxSecs().forEach(function(sc){if(sc.classList.contains('cb'))return;var H=sc.id==='dpd'?sc.querySelector('.dpt'):sc.querySelector('h2');if(!H)return;
+function bxPrep(){var cnt={};bxSecs().forEach(function(sc){if(sc.classList.contains('cb')||sc.id==='dpd')return;var H=sc.id==='dpd'?sc.querySelector('.dpt'):sc.querySelector('h2');if(!H)return;
   var HR=H.parentNode.classList&&H.parentNode.classList.contains('sech')?H.parentNode:H,tb=sc.closest('[id^="t-"]').id;cnt[tb]=(cnt[tb]||0)+1;
   sc.dataset.bk=sc.id||(tb+':'+cnt[tb]);sc.classList.add('cb');H.classList.add('cbi');HR.classList.add('cbh');
   var n=HR;while(n!==sc){n.classList.add('cbp');n=n.parentNode}})}
