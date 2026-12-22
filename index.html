@@ -657,10 +657,11 @@ function zipFiles(files,title){return Promise.all(files.map(function(f){return f
     out.push(h,n,u);dir.push(e,n);off+=h.length+n.length+u.length;dl+=e.length+n.length});
   var end=le([[0x06054b50,4],[0,2],[0,2],[files.length,2],[files.length,2],[dl,4],[off,4],[0,2]]);
   return new File(out.concat(dir,[end]),(title||'App')+'.zip',{type:'application/zip'})})}
+function zipRows(rows){var seen={},one=rows.every(function(r){return dirOf(r.name)===dirOf(rows[0].name)});return rows.filter(function(r){if(seen[r.name])return false;seen[r.name]=1;return true}).map(function(r){var n=one?base(r.name):r.name;return new File([r.blob],n,{type:mime(n,r.type)})})}
 function uniq(rows){var u={};return rows.map(function(r){var n=leaf(r.name);if(u[n])n=r.name.replace(/\//g,' - ');u[n]=1;return new File([r.blob],n,{type:mime(n,r.type)})})}
 function sendSel(wp,wf){var text=wp?buildPrompt():'';if(wp&&!text)return say('Write or choose a prompt first.',true);if(wf&&!sel.length)return say('Tick some files first (Choose files).',true);if(wp)copy(text);if(!navigator.share)return say('No share list here. Prompt copied: open an AI app and attach your files.',true);
-  Promise.all((wf?sel:[]).map(dbGet)).then(function(rows){rows=rows.filter(Boolean);rows=rows.map(function(r){var b=leaf(r.name),dup=rows.filter(function(x){return leaf(x.name)===b}).length>1;return{name:dup?r.name.replace(/\//g,' - '):b,type:r.type,blob:r.blob}});var fs=rows.map(function(r){return new File([r.blob],r.name,{type:mime(r.name,r.type)})}),d=wp?{text:text}:{},note='';
-    var ap=wf&&sel.length?dirOf(sel[0]):'';return(fs.length>5?zipFiles(fs,ap).then(function(z){fs=[z];rows=[{name:z.name,type:z.type,blob:z}]}):Promise.resolve()).then(function(){
+  Promise.all((wf?sel:[]).map(dbGet)).then(function(rows){rows=rows.filter(Boolean);rows=rows.map(function(r){var b=leaf(r.name),dup=rows.filter(function(x){return leaf(x.name)===b}).length>1;return{name:dup?r.name.replace(/\//g,' - '):b,path:r.name,type:r.type,blob:r.blob}});var fs=rows.map(function(r){return new File([r.blob],r.name,{type:mime(r.name,r.type)})}),d=wp?{text:text}:{},note='';
+    var ap=wf&&sel.length?dirOf(sel[0]):'';return(fs.length>5?zipFiles(zipRows(rows.map(function(r){return{name:r.path,type:r.type,blob:r.blob}})),ap).then(function(z){fs=[z];rows=[{name:z.name,type:z.type,blob:z}]}):Promise.resolve()).then(function(){
     if(fs.length){if(!navigator.canShare||navigator.canShare({files:fs}))d.files=fs;else{var f2=rows.map(function(r){return new File([r.blob],r.name+'.txt',{type:'text/plain'})});if(navigator.canShare({files:f2})){d.files=f2;note=' Files got .txt added to their names.'}else note=' Attach the files inside the AI app.'}}
     return navigator.share(d).then(function(){say('Shared.'+(wp?' The prompt is also copied.':'')+note)})}).catch(function(e){if(e&&e.name!=='AbortError')say('Sharing failed ('+(e.message||e.name)+').',true)})})}
 $('share').onclick=function(){sendSel(true,true)};$('sprompt').onclick=function(){sendSel(true,false)};$('sfiles').onclick=function(){sendSel(false,true)};
@@ -851,9 +852,9 @@ function sendApp(withHtml){if(needBuild())return;if($('atask').value==='new'){va
   howTo(app,c.all,req).then(function(md){var to=APPS.filter(function(x){return x.id===$('sendto').value})[0];
   if(to){var ask='Request: '+(req||'wait for my next message.');
     if(!c.all.length){openAI(to,md+'\n\n'+ask);return}
-    var all=[new File([md],'HOW-TO-READ.md',{type:'text/markdown'})].concat(uniq(c.all));
+    var all=[new File([md],'HOW-TO-READ.md',{type:'text/markdown'})].concat(zipRows(c.all).filter(function(f){return f.name!=='HOW-TO-READ.md'}));
     return zipFiles(all,app).then(function(z){dl(z,z.name);setTimeout(function(){openAI(to,'Read HOW-TO-READ.md in the attached zip first and follow it. App: '+app+'. '+ask,'Saved '+z.name+'. Attach it in '+to.n+'.')},1200)})}var doc=new File([md],'HOW-TO-READ.md',{type:'text/markdown'}),used={},rest=(c.all.map(function(f){var n=leaf(f.name);if(used[n])n=base(f.name).replace(/\//g,' - ');used[n]=1;return new File([f.blob],n,{type:mime(n,f.type)})}));
-  return(rest.length>5?zipFiles(rest,app).then(function(z){return[z]}):Promise.resolve(rest)).then(function(rs){var files=[doc].concat(rs);
+  return(rest.length>5?zipFiles(zipRows(c.all),app).then(function(z){return[z]}):Promise.resolve(rest)).then(function(rs){var files=[doc].concat(rs);
     var text='Read HOW-TO-READ.md first and follow it. App: '+app+'. Request: '+(req||'wait for my next message.');copy(text);
     if(!navigator.share)return say('No share list here. Use the installed app.',true);
     if(navigator.canShare&&!navigator.canShare({files:files}))files=files.map(function(f){return new File([f],f.name+'.txt',{type:'text/plain'})});
@@ -1895,8 +1896,8 @@ $('aideabtn').onclick=function(){var a=$('asel').value,v=$('aideasel').value,it=
 $('asel').addEventListener('change',function(){axSync()});$('atask').addEventListener('change',function(){axSync();$('afonly').classList.toggle('hidden',this.value==='new')});
 $('afonly').onclick=function(){var app=$('asel').value;if(!app)return say('Choose an app first. Add one in the Files tab.',true);touchApp(app);var c=chosen(false);if(!c.all.length)return say('Tick some files first (Add more files).',true);
   var to=APPS.filter(function(x){return x.id===$('sendto').value})[0];
-  if(to)return zipFiles(uniq(c.all),app).then(function(z){dl(z,z.name);setTimeout(function(){openAI(to,'Files for '+app+' are attached.','Saved '+z.name+'. Attach it in '+to.n+'.')},1200)});
-  var rest=uniq(c.all);return(rest.length>5?zipFiles(rest,app).then(function(z){return[z]}):Promise.resolve(rest)).then(function(files){if(!navigator.share)return say('No share list here. Use the installed app.',true);
+  if(to)return zipFiles(zipRows(c.all),app).then(function(z){dl(z,z.name);setTimeout(function(){openAI(to,'Files for '+app+' are attached.','Saved '+z.name+'. Attach it in '+to.n+'.')},1200)});
+  var rest=uniq(c.all);return(rest.length>5?zipFiles(zipRows(c.all),app).then(function(z){return[z]}):Promise.resolve(rest)).then(function(files){if(!navigator.share)return say('No share list here. Use the installed app.',true);
     if(navigator.canShare&&!navigator.canShare({files:files}))files=files.map(function(f){return new File([f],f.name+'.txt',{type:'text/plain'})});return navigator.share({files:files}).then(function(){say('Files shared.')})}).catch(function(e){if(e&&e.name!=='AbortError')say('Sharing failed: '+(e.message||e.name),true)})};
 ['ahtml','aprompt','aponly'].forEach(function(i){$(i).addEventListener('click',function(){touchApp($('asel').value)})});
 var _us=usSync;usSync=function(r){return _us(r).then(function(x){if(x)touchApp(r.app);return x})};
@@ -2464,7 +2465,7 @@ $('gupl').onclick=function(){deskOpen(function(r,b){return 'https://github.com/'
 $('acodein').onchange=function(){var fs=this.files;if(!fs||!fs.length)return;axAdd(fs,false);this.value=''};
 $('anozip').onclick=function(){var app=$('asel').value;if(!app)return say('Choose an app first. Add one in the Files tab.',true);var fs=appFiles();if(!fs.length)return say('This app has no files yet.',true);
   fs.forEach(function(f){picked[f.name]=true});[].forEach.call($('afiles').querySelectorAll('input[data-p]'),function(c){c.checked=true});size();touchApp(app);
-  zipFiles(uniq(fs),app).then(function(z){var to=APPS.filter(function(x){return x.id===$('sendto').value})[0];
+  zipFiles(zipRows(fs),app).then(function(z){var to=APPS.filter(function(x){return x.id===$('sendto').value})[0];
     if(to){dl(z,z.name);setTimeout(function(){openAI(to,'Files for '+app+' are attached.','Saved '+z.name+'. Attach it in '+to.n+'.')},1200);return}
     if(!navigator.share){dl(z,z.name);return say('Saved '+z.name+'. Attach it in your AI app.')}
     var files=[z];if(navigator.canShare&&!navigator.canShare({files:files}))files=[new File([z],z.name+'.txt',{type:'text/plain'})];
