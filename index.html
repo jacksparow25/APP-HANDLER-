@@ -272,10 +272,12 @@ nav i{position:absolute;top:2px;right:8px}nav .ghdot{position:absolute;top:6px;r
 :root[data-design=cyber] section{border-color:var(--acc);border-radius:6px;box-shadow:0 0 12px color-mix(in srgb,var(--acc) 40%,transparent)}
 :root[data-design=cyber] button,:root[data-design=cyber] .btn{border-radius:4px}
 :root[data-design=cyber] h1,:root[data-design=cyber] h2{text-shadow:0 0 8px var(--acc);letter-spacing:.04em}
+header h1{font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}header .ico{flex:none}
 </style>
 </head>
 <body>
-<header><div style="display:flex;align-items:center;gap:8px"><button id="menu" aria-label="Menu">☰</button><h1>AI Handover Box</h1></div><div style="display:flex;align-items:center;gap:8px"><button id="acbtn" class="ico" type="button" aria-label="Switch GitHub account">👤</button><button id="bell" class="ico" type="button" aria-label="New releases" style="position:relative">🔔<i id="bellc" class="hidden"></i></button><span id="ver"></span></div></header>
+<header><div style="display:flex;align-items:center;gap:8px"><button id="menu" aria-label="Menu">☰</button><h1>AI Handover Box</h1></div><div style="display:flex;align-items:center;gap:8px"><button id="acbtn" class="ico" type="button" aria-label="Switch GitHub account">👤</button><button id="dlbtn" class="ico" type="button" aria-label="Download last built app">⬇</button><button id="bell" class="ico" type="button" aria-label="New releases" style="position:relative">🔔<i id="bellc" class="hidden"></i></button><span id="ver"></span></div></header>
+<div id="livebar" class="hidden" role="status" style="position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:50;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:8px 12px;box-shadow:0 6px 18px #0004"><b id="livetx"></b><progress id="livepg" max="100" value="0" style="width:100%;display:block"></progress></div>
 <main>
 <div id="t-send">
 <section><h2>Send an app</h2>
@@ -1210,16 +1212,30 @@ function addUpd(tx){if(tx.indexOf('capacitor-bridge.js')<0)tx=tx.replace(/<head(
 function withUpd(repo,br,entries){var ix=entries.filter(function(e){return e.path==='index.html'})[0];if(!ix)return Promise.resolve(entries);
   var apk=entries.some(function(e){return e.path==='capacitor-bridge.js'})?Promise.resolve(true):ghx('GET','/repos/'+repo+'/contents/capacitor-bridge.js?ref='+encodeURIComponent(br)).then(function(){return true},function(e){if(e.status===404)return false;throw e});
   return apk.then(function(yes){if(!yes)return entries;return ix.blob.text().then(function(tx){var blob=new Blob([addUpd(tx)],{type:'text/html'});return entries.map(function(e){return e===ix?{path:e.path,blob:blob}:e})})})}
-function pushSafe(repo,br,entries,msg,prog){var items=[],i=0;
+function pushSafe(repo,br,entries,msg,prog){var items=[],i=0,p0=prog,nm=repo.split('/')[1];LS.set('aibox_liveup',nm);liveShow(9001,'Uploading '+nm,0,'');
+  prog=function(d,n){liveShow(9001,'Uploading '+nm,d*95/n,d+' of '+n+' files');if(p0)p0(d,n)};
   function up(){if(i>=entries.length)return Promise.resolve();var e=entries[i++];return b64f(e.blob).then(function(d){return tryAgain(function(){return ghx('POST','/repos/'+repo+'/git/blobs',{content:d,encoding:'base64'})})}).catch(function(x){x.message+=' | File: '+e.path;throw x}).then(function(b){items.push({path:e.path,mode:'100644',type:'blob',sha:b.sha});if(prog)prog(items.length,entries.length);return up()})}
-  return withUpd(repo,br,entries).then(function(es){entries=es;return up()}).then(function(){return commitItems(repo,br,items,msg)})}
+  return withUpd(repo,br,entries).then(function(es){entries=es;return up()}).then(function(){return commitItems(repo,br,items,msg)}).then(function(r){LS.set('aibox_liveup','');liveShow(9001,'Uploaded '+nm,100,'',true);return r},function(e){LS.set('aibox_liveup','');liveShow(9001,'Upload failed',0,nm,true);throw e})}
 function pubCommit(repo,br,head,treeOld,entries,msg){return gqRun(function(){return pushSafe(repo,br,entries,msg,function(d,n){var el=$(PS);if(el)el.textContent='Uploading '+d+' of '+n+'…'})},function(){var el=$(PS);if(el)el.textContent='Waiting for the earlier upload to finish…'})}
 var PS='pubstat';
-function pubWatch(repo,prev){var n=0;function poll(){return ghx('GET','/repos/'+repo+'/actions/runs?event=workflow_dispatch&per_page=5').then(function(j){var r=(j.workflow_runs||[]).filter(function(x){return x.id>prev})[0];n++;
+/* live progress: a bar in the app and one silent phone notification that updates in place */
+var LIVE={at:0,ch:false,t:0};
+function liveShow(id,title,pct,note,done){var bar=$('livebar');pct=Math.max(0,Math.min(100,Math.round(pct)));clearTimeout(LIVE.t);bar.classList.remove('hidden');$('livetx').textContent=title+' · '+pct+'%'+(note?' · '+note:'');$('livepg').value=pct;
+  if(done)LIVE.t=setTimeout(function(){bar.classList.add('hidden')},5000);
+  if(!done&&Date.now()-LIVE.at<1500)return;LIVE.at=Date.now();
+  try{var LN=nat('LocalNotifications');if(!LN||!LN.schedule)return;var go=function(){var n=Math.round(pct/10),body='█'.repeat(n)+'░'.repeat(10-n)+' '+pct+'%'+(note?' · '+note:'');LN.schedule({notifications:[{id:id,title:title,body:body,channelId:'aibox_live'}]}).catch(function(){})};
+    if(LIVE.ch)return go();Promise.resolve(LN.requestPermissions&&LN.requestPermissions()).then(function(){return LN.createChannel&&LN.createChannel({id:'aibox_live',name:'Upload and build progress',importance:2})}).then(function(){LIVE.ch=true;go()},function(){})}catch(e){}}
+function buildPct(repo,run){return ghx('GET','/repos/'+repo+'/actions/runs/'+run.id+'/jobs').then(function(j){var st=[];(j.jobs||[]).forEach(function(x){st=st.concat(x.steps||[])});var d=st.filter(function(x){return x.status==='completed'}).length,now=st.filter(function(x){return x.status==='in_progress'})[0];liveShow(9002,'Building '+repo.split('/')[1],st.length?d*100/st.length:0,now?now.name:'starting')},function(){})}
+function liveResume(){if(LS.get('aibox_liveup','')){LS.set('aibox_liveup','');liveShow(9001,'Upload stopped',0,'the app reloaded, please send again',true)}
+  var b=jget('aibox_livebuild');if(b&&GH.token&&Date.now()-b.t<18e5)pubWatch(b.repo,b.prev).then(function(){say('Build finished. Tap ⬇ to download.')},function(e){say(e.message||'Could not check the build.',true)})}
+$('dlbtn').onclick=function(){var r=LS.get('aibox_lastbuild','')||ghRepo();if(!r)return say('Build an app first.',true);say('Finding the latest APK of '+r.split('/')[1]+'…');
+  ghx('GET','/repos/'+r+'/releases/latest').then(function(j){var a=(j.assets||[]).filter(function(x){return /\.apk$/i.test(x.name)})[0];if(!a)return say('No APK in the latest release of '+r+'.',true);dlApk(a.browser_download_url)},function(e){say(e.message||'No release found.',true)})};
+setTimeout(liveResume,2500);
+function pubWatch(repo,prev){var n=0;LS.set('aibox_livebuild',JSON.stringify({repo:repo,prev:prev,t:Date.now()}));liveShow(9002,'Building '+repo.split('/')[1],0,'waiting to start');function poll(){return ghx('GET','/repos/'+repo+'/actions/runs?event=workflow_dispatch&per_page=5').then(function(j){var r=(j.workflow_runs||[]).filter(function(x){return x.id>prev})[0];n++;
   if(!r){if(n>12)throw new Error('The build did not start. Tap Open Actions to check.');$(PS).textContent='Waiting for the build to start…';return wait(8000).then(poll)}
-  if(r.status!=='completed'){if(n>150)throw new Error('The build is taking too long. Tap Open Actions to check.');$(PS).textContent='Building… ('+r.status.replace('_',' ')+'). This takes about 3 to 8 minutes.';return wait(15000).then(poll)}
+  if(r.status!=='completed'){if(n>150)throw new Error('The build is taking too long. Tap Open Actions to check.');$(PS).textContent='Building… ('+r.status.replace('_',' ')+'). This takes about 3 to 8 minutes.';return buildPct(repo,r).then(function(){return wait(15000)}).then(poll)}
   if(r.conclusion!=='success')throw new Error('Build failed. Tap Open Actions and open the red step, or send me a screenshot.');return r})}
-  return poll()}
+  return poll().then(function(r){LS.set('aibox_livebuild','');LS.set('aibox_lastbuild',repo);liveShow(9002,'Build finished',100,repo.split('/')[1],true);return r},function(e){LS.set('aibox_livebuild','');liveShow(9002,'Build problem',0,e.message||'check Actions',true);throw e})}
 function pubRun(){var btn=$('pubrun'),app=$('pubapp').value,name=slug($('pubname').value),title=$('pubtitle').value.trim()||app,ver=$('pubver').value.trim();
   if(!GH.token)return say('Paste the token in Settings > GitHub first.',true);if(!app)return say('Choose an app.',true);if(!/^\d+\.\d+\.\d+$/.test(ver))return say('Version must look like 1.0.0',true);var _lt=pubLatest(name);if(_lt&&vcmp(ver,_lt)<=0)return say('Version must be higher than the latest release '+_lt+'.',true);
   var files=FL.filter(function(f){return dirOf(f.name)===app&&!KEYF.test(f.name)&&!/(^|\/)\.git\//.test(base(f.name))});
