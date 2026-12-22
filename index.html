@@ -160,8 +160,12 @@ details.oai summary{color:var(--ink);font-size:.98rem;font-weight:700;margin:0}
 .ibtn{display:inline-flex;align-items:center;gap:6px;min-height:34px;margin:6px 0 0;padding:4px 12px;border-radius:999px;font-size:.82rem;font-weight:700;color:var(--acc);background:var(--chip);border:1px solid var(--line);width:auto !important}
 .ibtn[aria-expanded="true"]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
 .hnote{margin-top:6px !important}
-button.ibtn{display:flex;justify-content:center;align-items:center;align-self:flex-end;justify-self:end;flex:none;width:44px !important;min-height:44px !important;height:44px;margin:4px 0 0 auto;padding:0;background:transparent;border:0;box-shadow:none;font-size:1.15rem;border-radius:50%}
+button.ibtn{position:relative;display:inline-block;vertical-align:middle;flex:none;width:28px !important;min-height:28px !important;height:28px;margin:-6px 0 -6px 6px;padding:0;background:transparent;border:0;box-shadow:none;border-radius:50%;font-size:1rem;font-weight:400;line-height:28px;color:var(--acc);text-transform:none}
+button.ibtn::before{content:'ⓘ'}
+button.ibtn::after{content:'';position:absolute;inset:-8px}
 button.ibtn[aria-expanded="true"]{background:var(--chip);color:var(--acc)}
+button.ibtn[aria-expanded="true"]::before{content:'✕'}
+:not(h2):not(h3):not(summary):not(.gh3):not(.fx-t)>button.ibtn{display:block;margin:-4px 0 -4px auto;align-self:flex-end;justify-self:end}
 #acbtn,#bell{width:44px;min-height:44px}
 .acf{position:relative;display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--acc);color:var(--accink);font-weight:800;overflow:hidden;flex:none}
 .acf img{position:absolute;inset:0;width:100%;height:100%}
@@ -1029,8 +1033,8 @@ var GQ=Promise.resolve(),GQN=0;
 function gqRun(fn,waitMsg){if(GQN&&waitMsg)waitMsg();GQN++;var p=GQ.then(fn);GQ=p.then(function(){},function(){});return p.then(function(v){GQN--;return v},function(e){GQN--;throw e})}
 function tryAgain(fn,n){n=n||1;return fn().catch(function(x){if(n<4&&(!x||!x.status||x.status>=500||x.status===429))return wait(1200*n).then(function(){return tryAgain(fn,n+1)});throw x})}
 function commitItems(repo,br,items,msg,n){n=n||1;var rf='/repos/'+repo+'/git/';
-  return ghx('GET',rf+'ref/heads/'+encodeURIComponent(br)).then(function(r){var head=r.object.sha;return ghx('GET',rf+'commits/'+head).then(function(c){return ghx('POST',rf+'trees',{base_tree:c.tree.sha,tree:items}).then(function(t){if(t.sha===c.tree.sha)return false;return ghx('POST',rf+'commits',{message:msg,tree:t.sha,parents:[head]}).then(function(c2){return ghx('PATCH',rf+'refs/heads/'+encodeURIComponent(br),{sha:c2.sha})}).then(function(){return true})})})})
-  .catch(function(x){if(n<5&&x&&(x.status===409||/fast.?forward/i.test(x.message||'')))return wait(900*n).then(function(){return commitItems(repo,br,items,msg,n+1)});throw x})}
+  return ghx('GET',rf+'ref/heads/'+encodeURIComponent(br)+'?t='+Date.now()).then(function(r){var head=r.object.sha;return ghx('GET',rf+'commits/'+head).then(function(c){return ghx('POST',rf+'trees',{base_tree:c.tree.sha,tree:items}).then(function(t){if(t.sha===c.tree.sha)return false;return ghx('POST',rf+'commits',{message:msg,tree:t.sha,parents:[head]}).then(function(c2){return ghx('PATCH',rf+'refs/heads/'+encodeURIComponent(br),{sha:c2.sha})}).then(function(){return true})})})})
+  .catch(function(x){if(n<8&&x&&(x.status===409||/failed to fetch|networkerror|fast.?forward/i.test(x.message||'')))return wait(Math.min(8000,1500*n)+Math.floor(Math.random()*500)).then(function(){return commitItems(repo,br,items,msg,n+1)});throw x})}
 /* Update prompt: goes into every APK app. Shows only when the owner announces an update. Optional, never blocks the app. */
 function HEAD_CLIENT(){
   if(window.__aiboxHead)return;window.__aiboxHead=1;
@@ -2466,12 +2470,17 @@ $('anozip').onclick=function(){var app=$('asel').value;if(!app)return say('Choos
     var files=[z];if(navigator.canShare&&!navigator.canShare({files:files}))files=[new File([z],z.name+'.txt',{type:'text/plain'})];
     return navigator.share({files:files}).then(function(){say('All '+fs.length+' file(s) shared as a ZIP.')})}).catch(function(e){if(e&&e.name!=='AbortError')say('Sharing failed: '+(e.message||e.name),true)})};
 $('acoderef').onclick=function(){renderFiles().then(function(){say(appFiles().length+' file(s) in this app.')})};
+function helpHead(n){var box=n.closest('section,details,dialog');if(!box)return null;var h=null;
+  [].forEach.call(box.querySelectorAll('h2,h3,summary,.gh3,.fx-t'),function(x){if(x.compareDocumentPosition(n)&4)h=x});return h}
 function helpNotes(){[].forEach.call(document.querySelectorAll('p.note,div.note'),function(n){
-  if(n.dataset.h||n.id||n.closest('#updCard')||n.closest('#anocode')||(n.textContent||'').trim().length<55)return;
-  n.dataset.h='1';n.classList.add('hnote','hidden');
-  var b=document.createElement('button');b.type='button';b.className='ibtn';b.setAttribute('aria-label','Help');b.setAttribute('aria-expanded','false');b.textContent='ⓘ';
-  b.onclick=function(){var h=n.classList.toggle('hidden');b.setAttribute('aria-expanded',h?'false':'true');b.textContent=h?'ⓘ':'✕'};
-  n.parentNode.insertBefore(b,n)})}
+  if(n.id||n.closest('#updCard')||n.closest('#anocode'))return;if(!n.dataset.h&&(n.textContent||'').trim().length<55)return;
+  var b=n._hb;if(b&&b.isConnected)return;
+  if(!n.dataset.h){n.dataset.h='1';n.classList.add('hnote','hidden')}
+  var h=helpHead(n),old=h&&h.querySelector(':scope>.ibtn');
+  if(old){old._notes.push(n);n._hb=old;return}
+  b=document.createElement('button');b.type='button';b.className='ibtn';b.setAttribute('aria-label','Help');b.setAttribute('aria-expanded','false');b._notes=[n];n._hb=b;
+  b.onclick=function(e){e.preventDefault();e.stopPropagation();var open=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',open?'true':'false');b._notes.forEach(function(x){x.classList.toggle('hidden',!open)})};
+  if(h)h.appendChild(b);else n.parentNode.insertBefore(b,n)})}
 var _hnT;try{new MutationObserver(function(){clearTimeout(_hnT);_hnT=setTimeout(helpNotes,250)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 helpNotes();
 var _th514=tabHook;tabHook=function(t){_th514(t);if(t==='send'){try{renderFiles()}catch(e){}}helpNotes()};
@@ -2515,7 +2524,7 @@ var KEEPT='Placeholder so this repository is not empty. It is removed automatica
 var _ci513=commitItems;commitItems=function(repo,br,items,msg,n){
   if(!items.some(function(x){return x.sha===null})||items.some(function(x){return x.path==='.gitkeep'}))return _ci513(repo,br,items,msg,n);
   var rf='/repos/'+repo+'/git/';
-  return ghx('GET',rf+'ref/heads/'+encodeURIComponent(br)).then(function(r){return ghx('GET',rf+'commits/'+r.object.sha)}).then(function(c){return ghx('GET',rf+'trees/'+c.tree.sha+'?recursive=1')}).then(function(t){
+  return ghx('GET',rf+'ref/heads/'+encodeURIComponent(br)+'?t='+Date.now()).then(function(r){return ghx('GET',rf+'commits/'+r.object.sha)}).then(function(c){return ghx('GET',rf+'trees/'+c.tree.sha+'?recursive=1')}).then(function(t){
     var gone={},add={},left=0;items.forEach(function(x){if(x.sha===null)gone[x.path]=1;else add[x.path]=1});
     (t.tree||[]).forEach(function(x){if(x.type==='blob'&&!gone[x.path])left++});left+=Object.keys(add).length;
     if(t.truncated||left>0)return _ci513(repo,br,items,msg,n);
@@ -2537,6 +2546,16 @@ function wgCheck(repo,br,x){var key=repo+'|'+br+'|'+x.sha;if(x.sha&&WG[key])retu
     if(x.sha)WG[key]=1})}
 var _ciWG=commitItems;commitItems=function(repo,br,items,msg,n){var a=arguments,x=items.filter(function(i){return i.path==='index.html'&&i.sha!==null})[0];
   return x?wgCheck(repo,br,x).then(function(){return _ciWG.apply(null,a)}):_ciWG.apply(null,a)};
+
+/* ---- commit queue: one commit at a time per repo, a short gap between them, double taps joined ---- */
+var CQ={tail:{},n:{},same:{}},CQGAP=1500;
+var _ciQ=commitItems;commitItems=function(repo,br,items,msg,n){var a=arguments;if(n>1)return _ciQ.apply(null,a);
+  var k=repo+'|'+br,id=k+'|'+JSON.stringify(items);if(CQ.same[id])return CQ.same[id];
+  if(CQ.n[k])say('Queued. Waiting for the earlier upload to finish…');CQ.n[k]=(CQ.n[k]||0)+1;
+  var run=(CQ.tail[k]||Promise.resolve()).then(function(){return _ciQ.apply(null,a)});
+  function end(){CQ.n[k]--;delete CQ.same[id]}
+  CQ.tail[k]=run.then(function(){end();return wait(CQGAP)},function(){end();return wait(CQGAP)});
+  CQ.same[id]=run;return run};
 
 /* ---- v5.1.3: Send tab tick all; shares are picked up even when the app is already open (small window, split screen, dual view) ---- */
 function aTick(v){[].forEach.call($('afiles').querySelectorAll('input[data-p]'),function(c){c.checked=v;picked[c.dataset.p]=v});size();say(v?'Ticked '+$('afiles').querySelectorAll('input[data-p]').length+' file(s).':'Unticked all.')}
