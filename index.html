@@ -372,6 +372,8 @@ html body #ahtml+.btnrow>button{min-height:44px;padding:4px 2px;font-size:.72rem
 html body #ahtml{margin-top:6px}
 #fsrow{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;margin-bottom:8px}html body #fsrow>#fsync{flex:1 1 100%;min-width:0;margin:0}html body #fsrow>#fsync.cb-closed{flex:0 1 calc(50% - 4px)}
 html body #fsrow>#trbtn{margin:0 0 0 auto;flex:none}
+html body button.oldapk{background:var(--chip) !important;color:var(--ink) !important;border:1px solid var(--line) !important;box-shadow:none !important}
+html body #relbox .rel.isnew button[data-ra]{background:var(--ok) !important;color:#06210f !important;border-color:transparent !important}
 </style>
 </head>
 <body>
@@ -1128,11 +1130,11 @@ function split(){return dbAll().then(function(l){var apps={};l.forEach(function(
 /* save dialog: new folder, new note, files shared into the app */
 var mode='',inc=[],RMODE=false;
 function openBox(m){mode=m;RMODE=false;REP=false;$('ighrepo').value='';$('ighname').value='';$('ighpriv').checked=false;$('ighver').value='';$('it').textContent=m==='folder'?'New app folder':m==='note'?'New note / spec':'Save '+inc.length+' shared file(s)';
-  $('ifold').innerHTML=phoneOpts(cur_dir());$('ifold').classList.toggle('hidden',m==='folder');$('inew').value='';$('inew').classList.toggle('hidden',m!=='folder');$('iplus').classList.toggle('hidden',m==='folder');$('iplus').textContent='＋';$('itext').value='';$('itext').classList.toggle('hidden',m!=='note');
+  $('ifold').innerHTML=phoneOpts(cur_dir());$('ifold').classList.toggle('hidden',m==='folder');$('inew').value='';$('inew').classList.toggle('hidden',m!=='folder');$('ifold').insertAdjacentHTML('beforeend','<option value="" data-new="1">＋ New app</option>');$('iplus').classList.add('hidden');$('iplus').textContent='＋';$('itext').value='';$('itext').classList.toggle('hidden',m!=='note');
   $('isubbox').classList.toggle('hidden',m==='folder');$('isub').value='';$('isubnew').value='';$('isubnew').classList.add('hidden');
   var names=m==='note'?['APP-SPEC.md']:m==='share'?inc.map(function(x){return x.name}):[];
   $('ilist').innerHTML=names.map(function(n){return '<input type="text" aria-label="File name" value="'+esc(n)+'">'+(m==='share'&&!/\.zip$/i.test(n)?'<select class="hidden" aria-label="Replace which file"></select>':'<span></span>')}).join('');
-  if(m==='share'){var hit=FL.filter(function(f){return inc.some(function(x){return leaf(f.name)===x.name})&&dirOf(f.name)});var last=LS.get('aibox_lastshare','');var ds=hit.map(function(f){return dirOf(f.name)}).filter(function(x){return !isBox(x)}).map(phoneOf).filter(function(x,i,a){return a.indexOf(x)===i});if(isBox($('ifold').value))$('ifold').value='';if(last&&folders().indexOf(last)>-1)$('ifold').value=phoneOf(last);else if(!cur_dir()&&ds.length===1)$('ifold').value=ds[0];targets()}subFill();if(m==='share')targets();markBtns();syncIgh();if(!$('inbox').open)$('inbox').showModal()}
+  if(m==='share'){var hit=FL.filter(function(f){return inc.some(function(x){return leaf(f.name)===x.name})&&dirOf(f.name)});var last=LS.get('aibox_lastshare','');var ds=hit.map(function(f){return dirOf(f.name)}).filter(function(x){return !isBox(x)}).map(phoneOf).filter(function(x,i,a){return a.indexOf(x)===i});if(isBox($('ifold').value))$('ifold').value='';if(last&&folders().indexOf(last)>-1)$('ifold').value=phoneOf(last);else if(!cur_dir()&&ds.length===1)$('ifold').value=ds[0];targets()}subFill();if(m==='share')targets();markBtns();inShow();syncIgh();if(!$('inbox').open)$('inbox').showModal()}
 var XP={};
 function subPath(){var v=$('isub').value;if(v==='+')v=$('isubnew').value;return v.replace(/\\/g,'/').split('/').map(function(x){return x.trim()}).filter(function(x){return x&&x!=='.'&&x!=='..'}).join('/')}
 function subFill(){var d=$('ifold').value,was=$('isub').value,a=['.github/workflows','screenshots','assets','android','native'];FL.forEach(function(f){if(d&&dirOf(f.name)===d){var b=base(f.name),i=b.lastIndexOf('/');if(i>0&&a.indexOf(b.slice(0,i))<0)a.push(b.slice(0,i))}});
@@ -1144,7 +1146,9 @@ function targets(){var d=$('ifold').value,sb=subPath(),fs=FL.filter(function(f){
   var list=m.hits.concat(fs.filter(function(f){return m.hits.indexOf(f)<0}));
   el.innerHTML=opts((same?[]:[['',m.hits.length>1?'Choose which '+n:'No match: save as new']]).concat(list.map(function(f){return[f.name,'Replace '+base(f.name)]})),same?same.name:'');el.dataset.same=same?same.name:'';el.dataset.many=!same&&m.hits.length>1?n:''});markBtns()}
 $('iplus').onclick=function(){var i=$('inew'),open=i.classList.contains('hidden');i.classList.toggle('hidden',!open);this.textContent=open?'✕':'＋';if(open)i.focus();else{i.value='';if(mode==='share')syncIgh()}};
-$('ifold').onchange=function(){subFill();if(mode==='share')targets();markBtns();syncIgh()};
+function inShow(){var on=mode==='folder'||!$('ifold').value;$('inew').classList.toggle('hidden',!on);if(!on)$('inew').value=''}
+function inNew(){var o=$('ifold').selectedOptions[0];return mode!=='folder'&&!!o&&!!o.dataset.new&&!clean($('inew').value)}
+$('ifold').onchange=function(){inShow();if(inNew())$('inew').focus();subFill();if(mode==='share')targets();markBtns();syncIgh()};
 function plugin(){return NATIVE&&window.Capacitor.Plugins&&Capacitor.Plugins.ShareIn}
 function closeBox(){$('inbox').close();if(mode==='share'){var ids=inc.map(function(x){return x.id});inc=[];mode='';if(plugin())plugin().done({ids:ids}).then(checkShared)}}
 $('icancel').onclick=closeBox;$('inbox').addEventListener('cancel',function(e){e.preventDefault();closeBox()});
@@ -1173,7 +1177,7 @@ function doSave(){var FRM=mode==='share',FRA=FRM?frPick():'',SV=[],OLD={},gho=$(
     if(PK!=='+new')return Promise.resolve(inboxGh(d,SV,ghr,ghv,OLD,PK||linkOf(d)||'-')).then(function(){return phoneCopy(d,SV)});
     phoneCopy(d,SV);
     say('Creating repository '+NN+'…');return newRepo(NN,PRIV).then(function(full){setLink(d,full);ntAdd('ok','Repository created: '+full,'https://github.com/'+full);if(!ghr)return inboxGh(d,SV,false,'',OLD,full,true);openPub(function(){$('pubapp').value=d;pubFill();$('pubname').value=NN;$('pubver').value=ghv;$('pubnotes').value=$('ighlog').value.trim();pubRun()})},function(e){say('Saved. Repository not created: '+e.message,true)})}).catch(function(e){if(e==='keep')return say('Not saved. Your old file is unchanged.');say('Could not save: '+(e&&e.message||e),true)})}
-$('isave').onclick=function(){REP=false;RMODE=false;doSave()};$('irep').onclick=function(){if(!RMODE){RMODE=true;targets();return}var q=[].filter.call($('ilist').querySelectorAll('select'),function(x){return x.dataset.many&&!x.value})[0];if(q)return say('Several files are named '+q.dataset.many+'. Choose which one to replace.',true);REP=true;doSave()};$('ilist').addEventListener('input',function(){markBtns()});$('ighrepo').onchange=function(){$('ighver').value='';syncIgh()};$('igh').onchange=syncIgh;$('inew').addEventListener('input',function(){if(mode==='share')syncIgh()});$('ighrun').onchange=syncIgh;
+$('isave').onclick=function(){if(inNew())return say('Type the new app name.',true);REP=false;RMODE=false;doSave()};$('irep').onclick=function(){if(inNew())return say('Type the new app name.',true);if(!RMODE){RMODE=true;targets();return}var q=[].filter.call($('ilist').querySelectorAll('select'),function(x){return x.dataset.many&&!x.value})[0];if(q)return say('Several files are named '+q.dataset.many+'. Choose which one to replace.',true);REP=true;doSave()};$('ilist').addEventListener('input',function(){markBtns()});$('ighrepo').onchange=function(){$('ighver').value='';syncIgh()};$('igh').onchange=syncIgh;$('inew').addEventListener('input',function(){if(mode==='share')syncIgh()});$('ighrun').onchange=syncIgh;
 function checkShared(){if(!plugin()||$('inbox').open)return;plugin().take().then(function(r){if(r.skipped)say(r.skipped+' file(s) could not be read or are over 25 MB.',true);if(r.files&&r.files.length&&!$('inbox').open){inc=r.files;if($('viewer').open)$('viewer').close();openBox('share')}}).catch(function(){})}
 document.addEventListener('visibilitychange',function(){if(!document.hidden)checkShared()});window.addEventListener('focus',checkShared);
 /* hooks for the Android bridge */
@@ -1316,6 +1320,8 @@ $('pubapp').onchange=pubFill;$('pubname').onchange=function(){$('pubver').value=
 $('pubgo').onclick=openPub;$('fpub').onclick=openPub;document.addEventListener('click',function(e){var b=e.target.closest('[data-ghweb]');if(b)openWeb(b.dataset.ghweb)});
 $('pubclose').onclick=function(){$('pubd').close()};
 $('pubact').onclick=function(){ghLink('/actions')};
+function apkLook(id,isNew,tag){var b=$(id);b.classList.toggle('good',isNew);b.classList.toggle('oldapk',!isNew);b.textContent='⬇ Download '+(isNew?'new':'old')+' APK'+(tag?' · '+tag:'')}
+new MutationObserver(function(){if($('pubstat').textContent&&!$('pubapk').classList.contains('hidden'))apkLook('pubapk',false,'')}).observe($('pubstat'),{childList:true});
 var PUBAPK='';$('pubapk').onclick=function(){if(PUBAPK)dlApk(PUBAPK)};
 /* safe GitHub push: one file at a time, one push at a time, retry when the branch moved */
 var GQ=Promise.resolve(),GQN=0;
@@ -1451,7 +1457,7 @@ function pubRun(){var btn=$('pubrun'),app=$('pubapp').value,name=slug($('pubname
   .then(function(){if(noBuild())return;plog('Starting the build for '+ver+'…');function disp(k){return wfDispatch(repo,br,{version:ver,notes:$('pubnotes').value.trim()||'Published from AI box'}).catch(function(e){if(k<=0||(e.status!==404&&e.status!==422))throw e;$('pubstat').textContent='Waiting for GitHub to see the workflow…';return wait(4000).then(function(){return disp(k-1)})})}return disp(8)})
   .then(function(){if(noBuild())return;var v=pubVers();v[name]=ver;LS.set('aibox_pubv',JSON.stringify(v));return pubWatch(repo,prev)})
   .then(function(){if(noBuild())return null;return ghx('GET','/repos/'+repo+'/releases/latest')})
-  .then(function(j){if(!j){$('pubstat').textContent='';plog('Done. Files are on GitHub. No index.html and no workflow file (.github/workflows/*.yml) here, so no build was started. Add your own workflow to build.');say('Pushed to GitHub.');return}var a=(j.assets||[]).filter(function(x){return /\.apk$/i.test(x.name)})[0];if(!a)throw new Error('Build finished but no APK was found in the release.');PUBAPK=a.browser_download_url;$('pubstat').textContent='';plog('Done. '+j.tag_name+' is ready.');$('pubapk').classList.remove('hidden');say('Build finished.');apkReady(PUBAPK)})
+  .then(function(j){if(!j){$('pubstat').textContent='';plog('Done. Files are on GitHub. No index.html and no workflow file (.github/workflows/*.yml) here, so no build was started. Add your own workflow to build.');say('Pushed to GitHub.');return}var a=(j.assets||[]).filter(function(x){return /\.apk$/i.test(x.name)})[0];if(!a)throw new Error('Build finished but no APK was found in the release.');PUBAPK=a.browser_download_url;$('pubstat').textContent='';plog('Done. '+j.tag_name+' is ready.');$('pubapk').classList.remove('hidden');apkLook('pubapk',true,j.tag_name);say('Build finished.');apkReady(PUBAPK)})
   .catch(function(e){$('pubstat').textContent='';plog('Stopped: '+(e&&e.message||e));say('Publish stopped.',true)}).then(function(){btn.disabled=false})}
 function apkReady(url){var m=LS.get('aibox_apkdl','');if(!url)return;if(m==='auto')dlApk(url);else if(m==='browser')openWeb(url,'_blank')}
 function pubBuild(){var btn=$('pubbuild'),name=slug($('pubname').value),ver=$('pubver').value.trim();
@@ -1463,7 +1469,7 @@ function pubBuild(){var btn=$('pubbuild'),name=slug($('pubname').value),ver=$('p
   .then(function(){plog('Starting the build for '+ver+'…');return wfDispatch(repo,br,{version:ver,notes:$('pubnotes').value.trim()||'Built from AI box'}).catch(function(e){if(e.status===404||e.status===422)throw new Error('This repo has no workflow that can be started (any .github/workflows/*.yml with workflow_dispatch). Use Create, push & build first.');throw e})})
   .then(function(){var v=pubVers();v[name]=ver;LS.set('aibox_pubv',JSON.stringify(v));return pubWatch(repo,prev)})
   .then(function(){return ghx('GET','/repos/'+repo+'/releases/latest')})
-  .then(function(j){var a=(j.assets||[]).filter(function(x){return /\.apk$/i.test(x.name)})[0];if(!a)throw new Error('Build finished but no APK was found in the release.');PUBAPK=a.browser_download_url;$('pubstat').textContent='';plog('Done. '+j.tag_name+' is ready.');$('pubapk').classList.remove('hidden');say('Build finished.');apkReady(PUBAPK)})
+  .then(function(j){var a=(j.assets||[]).filter(function(x){return /\.apk$/i.test(x.name)})[0];if(!a)throw new Error('Build finished but no APK was found in the release.');PUBAPK=a.browser_download_url;$('pubstat').textContent='';plog('Done. '+j.tag_name+' is ready.');$('pubapk').classList.remove('hidden');apkLook('pubapk',true,j.tag_name);say('Build finished.');apkReady(PUBAPK)})
   .catch(function(e){$('pubstat').textContent='';plog('Stopped: '+(e&&e.message||e));say('Build stopped.',true)}).then(function(){btn.disabled=false;$('pubrun').disabled=false})}
 $('pubbuild').onclick=pubBuild;
 $('pubrun').onclick=pubRun;
@@ -1481,7 +1487,7 @@ $('rpitems').addEventListener('click',function(e){var b=e.target.closest('[data-
 function rpOpen(r){RP.cur=r;GH.repo=r.full_name;GH.branch=r.default_branch||'main';LS.set('aibox_gh',JSON.stringify(GH));$('ghrepo').value=GH.repo;$('ghbranch').value=GH.branch;
   $('rplistv').classList.add('hidden');$('rpview').classList.remove('hidden');$('rptitle').textContent=r.name;$('rpinfo').textContent=r.full_name+' · branch '+GH.branch+(r.private?' · private':' · public');
   $('rpapk').classList.add('hidden');RPAPK='';$('rpstat').textContent='';$('rpput').classList.add('hidden');$('rpdel').classList.add('hidden');$('rpnote').textContent='';RP.sel={};RP.app='';$('rpver').value='';$('rpfq').value='';rpFiles();
-  ghx('GET','/repos/'+r.full_name+'/releases/latest').then(function(j){var lt=String(j.tag_name||'').replace(/^v/,''),kv=knownVer(r.full_name);if(/^\d+\.\d+\.\d+$/.test(lt)&&(!kv||vcmp(lt,kv)>0))kv=lt;$('rpver').value=kv?bumpVer(kv):'1.0.0';var ap=(j.assets||[]).filter(function(x){return /\.apk$/i.test(x.name)})[0];RPAPK=ap?ap.browser_download_url:'';$('rpapk').classList.toggle('hidden',!RPAPK)},function(){$('rpver').value=nextVerFor(r.full_name,'1.0.0')})}
+  ghx('GET','/repos/'+r.full_name+'/releases/latest').then(function(j){var lt=String(j.tag_name||'').replace(/^v/,''),kv=knownVer(r.full_name);if(/^\d+\.\d+\.\d+$/.test(lt)&&(!kv||vcmp(lt,kv)>0))kv=lt;$('rpver').value=kv?bumpVer(kv):'1.0.0';var ap=(j.assets||[]).filter(function(x){return /\.apk$/i.test(x.name)})[0];RPAPK=ap?ap.browser_download_url:'';apkLook('rpapk',false,(ap&&/\/download\/([^\/]+)\//.exec(ap.browser_download_url)||[])[1]||'');$('rpapk').classList.toggle('hidden',!RPAPK)},function(){$('rpver').value=nextVerFor(r.full_name,'1.0.0')})}
 $('rpback').onclick=function(){$('rpview').classList.add('hidden');$('rplistv').classList.remove('hidden');$('rptitle').textContent='My repositories'};
 $('rpweb').onclick=function(){openWeb('https://github.com/'+RP.cur.full_name,'_blank')};
 function rpSay(t,bad){var n=$('rpnote');n.textContent=t;n.style.color=bad?'var(--bad)':'var(--ok)';say(t,bad)}
@@ -1526,7 +1532,7 @@ $('rprun').onclick=function(){var btn=this,v=$('rpver').value.trim();if(!/^\d+\.
   ghx('GET','/repos/'+repo+'/actions/runs?event=workflow_dispatch&per_page=1').then(function(j){prev=((j.workflow_runs||[])[0]||{}).id||0},function(){prev=0})
   .then(function(){return wfDispatch(repo,br,{version:v,notes:$('rpnotes').value.trim()||'Update from app'}).catch(function(e){if(e.status===404||e.status===422)throw new Error('This repo has no workflow that can be started (any .github/workflows/*.yml with workflow_dispatch).');throw e})})
   .then(function(){verSave(repo,v);return pubWatch(repo,prev)}).then(function(){return ghx('GET','/repos/'+repo+'/releases/latest')})
-  .then(function(j){var a=(j.assets||[]).filter(function(x){return /\.apk$/i.test(x.name)})[0];RPAPK=a?a.browser_download_url:'';$('rpstat').textContent='Build finished: '+(j.tag_name||v);$('rpapk').classList.toggle('hidden',!RPAPK);$('rpver').value=v.split('.').slice(0,2).join('.')+'.'+((+v.split('.')[2]||0)+1);say('Build finished.');apkReady(RPAPK)})
+  .then(function(j){var a=(j.assets||[]).filter(function(x){return /\.apk$/i.test(x.name)})[0];RPAPK=a?a.browser_download_url:'';$('rpstat').textContent='Build finished: '+(j.tag_name||v);apkLook('rpapk',true,j.tag_name||v);$('rpapk').classList.toggle('hidden',!RPAPK);$('rpver').value=v.split('.').slice(0,2).join('.')+'.'+((+v.split('.')[2]||0)+1);say('Build finished.');apkReady(RPAPK)})
   .catch(function(e){$('rpstat').textContent='Stopped: '+(e&&e.message||e)}).then(function(){PS='pubstat';btn.disabled=false})};
 $('rpapk').onclick=function(){if(RPAPK)dlApk(RPAPK)};
 $('rpgo').onclick=openRp;$('rpclose').onclick=function(){$('rpd').close()};
