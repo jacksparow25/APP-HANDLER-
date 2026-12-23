@@ -276,7 +276,7 @@ nav i{position:absolute;top:2px;right:8px}nav .ghdot{position:absolute;top:6px;r
 :root[data-design=cyber] h1,:root[data-design=cyber] h2{text-shadow:0 0 8px var(--acc);letter-spacing:.04em}
 header h1{font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}header .ico{flex:none}
 html,body{overflow-x:clip}header{gap:8px;padding-left:10px;padding-right:10px}header>div:first-child{flex:1;min-width:0}header>div:last-child{flex:none;gap:6px !important}header #menu{flex:none}.htt{min-width:0}.htt h1{margin:0}header #ver{display:block;line-height:1.2;font-size:.72rem}
-#ixbar{display:flex;gap:6px;align-items:stretch;margin:0 0 8px}#ixbulb{flex:none;width:48px;min-height:48px;margin:0;padding:0;font-size:1.25rem;border-radius:12px}#ixbulb.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}#ixbar .pairsw{flex:1;min-width:0;margin:0}#lkbtn{flex:none;width:44px;min-height:48px;margin:0;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:12px;transition:background .2s,border-color .2s,color .2s}#lkbtn.on{border-color:var(--acc);color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}#lkbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}#ixbar{gap:4px}#ixbar #ixbulb,#ixbar #lkbtn{width:44px;min-width:44px}#ixbar .pairsw{display:flex;flex-wrap:nowrap;gap:4px}#ixbar .pairsw button{flex:1 1 0;min-width:0;margin:0;padding:4px 2px;white-space:nowrap;letter-spacing:-.01em;font-size:clamp(.6rem,2.75vw,.82rem)}#ix>.note,#dpd .dpt,#atnote,#ahnote,#asft,#asref{display:none !important}
+#ixbar{display:flex;gap:6px;align-items:stretch;margin:0 0 8px}#ixbulb{flex:none;width:48px;min-height:48px;margin:0;padding:0;font-size:1.25rem;border-radius:12px}#ixbulb.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}#ixbar .pairsw{flex:1;min-width:0;margin:0}#lkbtn{flex:none;width:44px;min-height:48px;margin:0;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:12px;transition:background .2s,border-color .2s,color .2s}#lkbtn.on{border-color:var(--acc);color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}#lkbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}#ixbar{gap:4px}#ixbar #ixbulb,#ixbar #lkbtn{width:44px;min-width:44px}#ixbar .pairsw{display:flex;flex-wrap:nowrap;gap:4px}#ixbar .pairsw button{flex:1 1 0;min-width:0;margin:0;padding:4px 2px;white-space:nowrap;letter-spacing:-.01em;font-size:clamp(.6rem,2.75vw,.82rem)}#trbtn{display:flex;align-items:center;justify-content:center;width:48px;height:48px;min-height:48px;margin:8px 0 0 auto;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--chip);color:var(--acc);font-size:1.35rem;transition:background .2s,border-color .2s}#trbtn.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}#dpopsAG.shut,#dpopsPA.shut{display:none !important}#dpd .dpr{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#ix>.note,#dpd .dpt,#atnote,#ahnote,#asft,#asref{display:none !important}
 #aslist .rel.old>.sech{cursor:pointer;min-height:44px;margin:0}#aslist .rel.old>.sech b::after{content:' ▸';opacity:.55}#aslist .rel.old.open>.sech b::after{content:' ▾'}#aslist .rel.old:not(.open)>:not(.sech){display:none !important}
 
 /* top bar and panels */
@@ -383,7 +383,7 @@ header #bell #bellc{top:2px;right:0}
 <div class="dp" id="paL"><div class="dph" data-qh="L"><b id="paLt"></b><span><button type="button" class="sm" data-qall="L" aria-label="Tick all">✔</button><button type="button" class="sm" data-qref="L" aria-label="Refresh">↻</button><button type="button" class="sm" data-qup="L" aria-label="Up">↑</button></span></div><div class="dpl" id="paLl"></div></div>
 <div class="dp" id="paR"><div class="dph" data-qh="R"><b id="paRt"></b><span><button type="button" class="sm" data-qall="R" aria-label="Tick all">✔</button><button type="button" class="sm" data-qref="R" aria-label="Refresh">↻</button><button type="button" class="sm" data-qup="R" aria-label="Up">↑</button></span></div><div class="dpl" id="paRl"></div></div>
 </div>
-<div class="dpops hidden" id="dpopsPA"><div class="fx-t">⇄ Transfer ticked files</div><div class="note" id="dqsum" style="margin:0"></div>
+<button type="button" id="trbtn" aria-expanded="false" aria-label="Open transfer box">⇄</button><div class="dpops hidden" id="dpopsPA"><div class="fx-t">⇄ Transfer ticked files</div><div class="note" id="dqsum" style="margin:0"></div>
 <div class="btnrow"><button id="dqcp" type="button">Copy → App storage</button><button id="dqph" type="button">Copy → Phone</button></div>
 <div class="btnrow"><button id="dqra" type="button">Replace → App storage</button><button id="dqrp" type="button">Replace → Phone</button></div>
 <button id="dqdel" type="button" class="bad" style="width:100%">🗑 Delete ticked</button>
@@ -2993,6 +2993,27 @@ function chAll(){return jget('aibox_chlog')||{}}
 function chDraw(){var p=$('ighrepo').value,full=p==='+new'?'':p||linkOf(ighApp()),l=(chAll()[full]||[]).slice(0,3);$('ighhist').textContent=l.length?'Earlier changes:\n'+l.map(function(x){return x.v+' · '+fmtD(x.t)+' · '+x.n}).join('\n'):''}
 var _wfd=wfDispatch;wfDispatch=function(repo,ref,inputs){return _wfd(repo,ref,inputs).then(function(r){var n=String((inputs&&inputs.notes)||'').trim();if(n===$('ighlog').value.trim())$('ighlog').value='';
   if(n&&!/^(Update|Published from AI box|Built from AI box|Update from app|Update from shared file|Update from AI box)$/.test(n)){var m=chAll(),l=m[repo]||[];l.unshift({v:inputs.version||'',t:Date.now(),n:n});m[repo]=l.slice(0,30);LS.set('aibox_chlog',JSON.stringify(m))}return r})};
+
+
+
+/* ---- transfer box: closed until ticked, long-pressed or opened by its button ---- */
+var TR={man:null,n:0,t:0,x:0,y:0,held:false};
+function trCount(){var s=DQ.pair==='PA'?DQ:DP;return Object.keys(s.L.sel).length+Object.keys(s.R.sel).length}
+function trDraw(){var n=trCount();if(n!==TR.n){TR.n=n;TR.man=null}var open=TR.man===null?n>0:TR.man,b=$('trbtn');
+  $('dpopsAG').classList.toggle('shut',!open);$('dpopsPA').classList.toggle('shut',!open);b.classList.toggle('on',open);b.textContent=open?'✕':'⇄';b.setAttribute('aria-expanded',open?'true':'false');b.setAttribute('aria-label',open?'Close transfer box':'Open transfer box')}
+var _trS=dpSum;dpSum=function(){_trS();trDraw()};
+var _trQ=qSum;qSum=function(){_trQ();trDraw()};
+var _trP=dpPair;dpPair=function(p,side){_trP(p,side);TR.man=null;trDraw()};
+$('trbtn').onclick=function(){TR.man=$('dpopsAG').classList.contains('shut');trDraw();if(TR.man)$(DQ.pair==='PA'?'dpopsPA':'dpopsAG').scrollIntoView({behavior:'smooth',block:'nearest'})};
+function trStop(){clearTimeout(TR.t)}
+$('dpd').addEventListener('pointerdown',function(e){trStop();TR.held=false;var row=e.target.closest('.dpr');if(!row||e.target.closest('input,button'))return;TR.x=e.clientX;TR.y=e.clientY;
+  TR.t=setTimeout(function(){var c=row.querySelector('input[type=checkbox]');if(!c||!row.isConnected)return;TR.held=true;if(!c.checked)c.click();TR.man=true;trDraw();if(navigator.vibrate)navigator.vibrate(20)},500)});
+$('dpd').addEventListener('pointermove',function(e){if(Math.abs(e.clientX-TR.x)>10||Math.abs(e.clientY-TR.y)>10)trStop()});
+['pointerup','pointercancel'].forEach(function(v){$('dpd').addEventListener(v,trStop)});
+$('dpd').addEventListener('scroll',trStop,true);
+$('dpd').addEventListener('click',function(e){if(TR.held&&e.target.closest('.dpr')){TR.held=false;e.stopPropagation();e.preventDefault()}},true);
+$('dpd').addEventListener('contextmenu',function(e){if(e.target.closest('.dpr'))e.preventDefault()});
+trDraw();
 
 
 
