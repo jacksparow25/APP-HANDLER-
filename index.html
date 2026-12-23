@@ -466,7 +466,7 @@ html body #ntlist[data-view=list] .n{flex-wrap:wrap;gap:0}html body #ntlist[data
 <div class="note" id="dpact" style="margin:0"></div></div>
 <section id="fsync" class="fsx"><div class="sech"><h2>🔁 Folder sync</h2><span class="fsflow">Phone ⇄ App storage ⇄ GitHub</span></div>
 <div class="fsmap fs3 hidden"><button type="button" id="st1" data-st="1"><span class="em">📱</span><b>Phone</b><small>File Explorer<br>folder</small></button><span>⇄</span><button type="button" id="st2" data-st="2"><span class="em">🗂</span><b>App storage</b><small>Inside<br>AI box</small></button><span>⇄</span><button type="button" id="st3" data-st="3"><span class="em">🐙</span><b>GitHub</b><small>Online<br>repos</small></button></div>
-<button id="fsnow" type="button" class="pri">Sync all now</button>
+<button id="fsnow" type="button" class="pri">Update everything</button>
 <div class="btnrow"><button id="fscheck" type="button">Check folders</button></div>
 <div id="fslist" style="margin-top:6px"></div>
 <p class="note" id="fsnote"></p>
@@ -1951,7 +1951,7 @@ var FSB=false;
 function fsCompare(files,app){var M={},tops={},seen={},nw=0,df=0,cnt=0;FL.forEach(function(f){M[f.name]=f});if(app)tops[app]=1;
   files.forEach(function(f){var nm=app?app+'/'+f.path:f.path;if(nm.indexOf('/')<0)return;cnt++;tops[dirOf(nm)]=1;seen[nm]=1;var o=M[nm];if(!o)nw++;else if(o.size!==f.size||(f.mtime&&f.mtime>o.added+2000))df++});
   var only=FL.filter(function(x){var d=dirOf(x.name);return d&&tops[d]&&!seen[x.name]}).length;return{folder:cnt,nw:nw,df:df,only:only}}
-function fsLine(c){var m=SM(),a=['Folder '+c.folder+' file(s)'];if(c.nw)a.push(c.nw+' new in folder');if(c.df)a.push(c.df+' differ');if(c.only)a.push(c.only+(m==='folder'?' stored will be removed':' only in stored files'));if(!c.nw&&!c.df&&!c.only)a.push('✅ same as stored');return a.join(' · ')}
+function fsLine(c){var a=[];if(c.nw)a.push('📥 '+c.nw+' on phone, not in app yet');if(c.df)a.push('✏️ '+c.df+' different');if(c.only)a.push('🗂 '+c.only+(SM()==='folder'?' in app will be REMOVED':' only in app (kept)'));if(!c.nw&&!c.df&&!c.only)a.push('✅ Up to date');if(c.nw>20&&c.nw>c.folder/2)a.push('⚠️ Many new files: check this is the right folder');return a.join('\n')}
 function fsCheck(){var el=$('fslist');if(!el)return Promise.resolve();fsInit();
   if(!fp()){el.innerHTML='<div class="empty">Folder sync works in the installed app.</div>';return Promise.resolve()}
   var m=jget('aibox_src')||{},r=jget('aibox_root'),jobs=[];
@@ -1959,7 +1959,7 @@ function fsCheck(){var el=$('fslist');if(!el)return Promise.resolve();fsInit();
   if(!jobs.length){el.innerHTML='<div class="empty">No phone folder linked yet. Use Upload app folder in the Files tab, or Auto-load folder above.</div>';return Promise.resolve()}
   if(FSB)return Promise.resolve();FSB=true;
   return jobs.reduce(function(c,j){return c.then(function(){return fp().list({uri:j.uri}).then(function(x){j.c=fsCompare(x.files||[],j.app)},function(){j.err=1})})},Promise.resolve()).then(function(){FSB=false;
-    el.innerHTML=jobs.map(function(j,i){return '<div class="fsr"><div class="f" style="border:0;padding:0"><div class="n"><b>'+(j.root?'📂 All folders in ':'📁 ')+esc(j.root?j.name:j.app)+'</b><small>'+(j.err?'Folder not readable. Choose it again.':esc(fsLine(j.c)))+'</small></div><button type="button" class="sm" data-fsy="'+i+'">Sync</button>'+(j.root?'':'<button type="button" class="sm bad" data-fsx="'+esc(j.key)+'" aria-label="Unlink">✕</button>')+'</div></div>'}).join('');el._jobs=jobs},function(){FSB=false})}
+    el.innerHTML=jobs.map(function(j,i){return '<div class="fsr"><div class="f" style="border:0;padding:0"><div class="n"><b>'+(j.root?'📂 All folders in ':'📁 ')+esc(j.root?j.name:j.app)+'</b><small style="white-space:pre-line">'+(j.err?'Folder not readable. Choose it again.':esc(fsLine(j.c)))+'</small></div><button type="button" class="sm" data-fsy="'+i+'">Copy in</button>'+(j.root?'':'<button type="button" class="sm bad" data-fsx="'+esc(j.key)+'" aria-label="Unlink">✕</button>')+'</div></div>'}).join('');el._jobs=jobs},function(){FSB=false})}
 $('fslist').addEventListener('click',function(e){var y=e.target.closest('[data-fsy]'),x=e.target.closest('[data-fsx]');
   if(y){var j=($('fslist')._jobs||[])[+y.dataset.fsy];if(!j||busy)return say(busy?'Still reading, try again in a moment.':'Check the folders first.',true);say('Syncing…');load(j.uri,j.app||undefined).then(function(){if($('msg').textContent==='Syncing…')say('Already the same.');return fsCheck()})}
   if(x){twice('fsx:'+x.dataset.fsx,x,'✕',function(){var m=jget('aibox_src')||{};delete m[x.dataset.fsx];LS.set('aibox_src',JSON.stringify(m));say('Folder unlinked. Stored files are kept.');fsCheck()})}});
@@ -1986,7 +1986,7 @@ $('fsnow').onclick=function(){var b=this;if(FSG||busy)return say('Still working,
   step1.then(function(){say('Syncing 2 of 2: GitHub…');return fsGhAll(t)}).catch(function(e){t.err.push((e&&e.message)||String(e))})
   .then(function(){FSG=false;b.disabled=false;var g=t.note||('GitHub: '+t.up+' uploaded, '+t.dn+' downloaded in '+t.apps+' app(s).'),m=ph+' '+g+(t.skip?' '+t.skip+' file(s) need a look in the GitHub tab (skipped).':'')+(t.err.length?' Problem: '+t.err[0]:'');
     say(m,!!t.err.length);return Promise.all([fsCheck(),renderFiles()]).catch(function(){})})};
-$('fsnote').textContent='Sync all now: phone ⇄ app storage ⇄ GitHub (linked apps). Nothing is deleted. The app can read your phone folder but cannot write into it, so a stored-files change stays in the app and goes to GitHub. Run the workflow from the Updates tab when you want a build.';
+$('fsnote').style.whiteSpace='pre-line';$('fsnote').textContent='Copy in: 📱 Phone → 🗂 App, for that one folder.\nUpdate everything: 📱 Phone → 🗂 App, then 🗂 App ⇄ 🐙 GitHub.\nThe app never writes into your phone folder.';
 
 /* GitHub: sync a whole folder */
 $('gdbody').addEventListener('click',function(e){var b=e.target.closest('[data-gs]');if(b)gsOpen(b.dataset.gs)});
