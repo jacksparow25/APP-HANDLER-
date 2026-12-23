@@ -394,6 +394,32 @@ html body #t-gh .gh3{margin-top:10px}
 .ghman{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
 html body #t-gh .ghman>button{width:100%;min-height:44px !important;margin:0 !important;padding:6px !important;font-size:.9rem !important}
 .ghman>#ghmkbox{grid-column:1/-1;order:1}
+
+/* snug spacing */
+html body main{padding:8px 10px 100px}
+html body section{padding:10px;margin-bottom:8px}
+html body dialog{padding:12px}
+html body .sech{margin-bottom:4px}
+html body .row,html body .grid,html body .btnrow{gap:6px;margin-top:6px}
+html body input[type=text],html body input[type=search],html body input[type=password],html body select{min-height:44px;margin-top:6px;padding-top:8px;padding-bottom:8px}
+html body textarea{margin-top:6px}
+html body button.pri{min-height:46px;margin-top:6px}
+html body .f{gap:8px;padding:4px 0}
+html body .rel{padding:6px 0}
+html body .rvc{padding:0 8px;margin-bottom:6px}
+html body .rvc .f{padding:3px 0}
+html body .appc{margin-top:6px;padding:10px 12px}
+html body .bxr{padding:5px 0}
+html body .pr{padding:4px 0}
+html body details.card{margin-top:6px}
+html body details.card>summary{padding:8px 10px}
+html body details.card>.in{padding:0 10px 10px}
+html body #relbox{gap:6px}
+html body #relbox .rel{padding:6px}
+html body #updCard{margin:12px 0;padding:10px}
+html body #ghapk,html body #pubapk,html body #rpapk,html body #updInstallBtn{min-height:52px!important;padding:10px 14px!important;margin-top:8px!important}
+html body .big{min-height:46px!important;margin-top:6px}
+html body nav button{min-height:52px}
 </style>
 </head>
 <body>
@@ -552,9 +578,9 @@ html body #t-gh .ghman>button{width:100%;min-height:44px !important;margin:0 !im
 <div id="rsdbox" class="hidden"><p class="note">🕙 Go back to this date and time</p><input id="rstime" type="datetime-local" aria-label="Restore date and time" style="width:100%;min-height:44px">
 <button id="rsfind" class="pri" type="button" style="width:100%;margin-top:8px;min-height:44px">Show uploads up to this time</button><div id="rslist"></div></div>
 <div class="rvseg"><button id="rstC" type="button" class="on" aria-pressed="true">Code</button><button id="rstR" type="button" aria-pressed="false">Releases</button></div>
-<p class="note" id="rsnote"></p><select id="rsver" class="hidden" aria-label="Saved version"><option value="">Choose a version…</option></select>
+<p class="note" id="rsnote"></p><button type="button" id="rsgo" class="big pri hidden">🔨 Build APK</button><select id="rsver" class="hidden" aria-label="Saved version"><option value="">Choose a version…</option></select>
 <div id="rsvlist"></div>
-<label style="display:flex;align-items:center;gap:8px;min-height:44px"><input id="rsbuild" type="checkbox" checked> Build the APK after restore</label>
+<label style="display:flex;align-items:center;gap:8px;min-height:44px"><input id="rsbuild" type="checkbox" checked> Show a Build button after restore</label>
 <label style="display:flex;align-items:center;gap:8px;min-height:44px"><input id="rsphone" type="checkbox" checked> Also update the app storage on this phone</label></section>
 <details id="rsmore" class="hidden"><summary>Available apps, HTML &amp; all assets</summary>
 <section id="avsec"><div class="btnrow seg" style="margin-top:0"><button id="avtA" type="button" class="on">Available apps</button><button id="avtH" type="button">Available html</button><button id="avtS" type="button">Assets</button></div>
@@ -3406,7 +3432,7 @@ var RS={br:'main',list:[],rel:[],busy:false};
 function rsNote(t){$('rsnote').textContent=t||''}
 function rsFail(e){RS.busy=false;rsNote('');say((e&&e.message)||'Restore failed.',true)}
 function rsApps(){if(!GH.token)return rsNote('Add your GitHub token in Settings first.');if(RS.loading)return;RS.loading=true;rsNote('Loading apps…');var cur=$('rsapp').value;ghx('GET','/user/repos?per_page=100&sort=pushed&affiliation=owner').then(function(l){$('rsapp').innerHTML=opts([['','Choose an app…']].concat(l.map(function(r){return[r.full_name,r.name]})),cur);RS.loading=false;rsNote(l.length?'':'No apps found for this GitHub account.');var me=selfRepo();if(!cur&&me){var hit=l.filter(function(r){return lw(r.full_name)===lw(me)})[0];if(hit){$('rsapp').value=hit.full_name;rsPick()}}}).catch(function(e){RS.loading=false;rsFail(e)})}
-function rsPick(){var repo=$('rsapp').value;RS.list=[];RS.rel=[];RS.vers=[];$('rslist').innerHTML='';$('rsvlist').innerHTML='';$('rsver').innerHTML=opts([['','Choose a version…']],'');if(!repo)return rsNote('');rsNote('Loading versions…');
+function rsPick(){var repo=$('rsapp').value;$('rsgo').classList.toggle('hidden',!RS.go||RS.go.repo!==repo);RS.list=[];RS.rel=[];RS.vers=[];$('rslist').innerHTML='';$('rsvlist').innerHTML='';$('rsver').innerHTML=opts([['','Choose a version…']],'');if(!repo)return rsNote('');rsNote('Loading versions…');
   ghx('GET','/repos/'+repo).then(function(r){RS.br=r.default_branch||'main';return ghx('GET','/repos/'+repo+'/releases?per_page=50')}).then(function(l){if($('rsapp').value!==repo)return;l.sort(function(a,b){return vcmp(b.tag_name,a.tag_name)||String(b.published_at||b.created_at).localeCompare(String(a.published_at||a.created_at))});rsVList(l);RS.rel=l.map(function(x){return x.tag_name});$('rsver').innerHTML=opts([['','Choose a version…']].concat(l.map(function(x){return[x.tag_name,x.tag_name+' · '+fmtT(x.published_at||x.created_at)]})),'');rsNote(l.length?'':'No built versions yet. Use date and time.')}).catch(rsFail)}
 /* built versions, newest first, with details of what changed */
 function rsIBtn(attr,i){return '<button type="button" '+attr+'="'+i+'" aria-label="What changed" aria-expanded="false" style="min-height:44px;min-width:44px">ⓘ</button>'}
@@ -3490,11 +3516,12 @@ function rsPhone(repo,base,oldSha,newSha){var was,now,cache={},n={up:0,del:0,ski
         .then(function(){return gone.reduce(function(c,g){return c.then(function(){return trash(g).then(function(){n.del++})})},Promise.resolve())})})},Promise.resolve())})
   .then(function(){return renderFiles()}).then(function(){return n})}
 function base_(n){return base(n)}
-function rsDo(sha,label){var repo=$('rsapp').value,build=$('rsbuild').checked,phone=$('rsphone').checked,ver=rsNext(repo),base='/repos/'+repo+'/git/';if(RS.busy)return;
-  if(!confirm('Restore '+repo.split('/')[1]+' to '+label+'?\n\nFiles added after that are removed. Old uploads stay in history, so you can undo this.'+(phone?'\n\nApp storage on this phone is replaced too. Old copies go to the Recycle bin.':'')+(build?'\n\nThen build '+ver+'.':'')))return;
-  RS.busy=true;rsNote('Restoring…');var head,made;
+function rsDo(sha,label){var repo=$('rsapp').value,build=$('rsbuild').checked,phone=$('rsphone').checked,base='/repos/'+repo+'/git/';if(RS.busy)return;
+  if(!confirm('Restore '+repo.split('/')[1]+' to '+label+'?\n\nFiles added after that are removed. Old uploads stay in history, so you can undo this.'+(phone?'\n\nApp storage on this phone is replaced too. Old copies go to the Recycle bin.':'')))return;
+  RS.busy=true;RS.go=null;$('rsgo').classList.add('hidden');rsNote('Restoring…');var head,made;
   ghx('GET',base+'ref/heads/'+encodeURIComponent(RS.br)).then(function(r){head=r.object.sha;return ghx('GET',base+'commits/'+sha)}).then(function(c){return ghx('POST',base+'commits',{message:'Restore to '+label,tree:c.tree.sha,parents:[head]})}).then(function(n){made=n.sha;return ghx('PATCH',base+'refs/heads/'+encodeURIComponent(RS.br),{sha:n.sha})}).then(function(){G.tree={};if(!phone)return'';return rsPhone(repo,base,head,made).then(function(n){return' Phone: '+n.up+' updated, '+n.del+' removed'+(n.skip?', '+n.skip+' too large':'')+'.'},function(e){say('GitHub restored, but the phone copy failed. Restore again to retry.',true);return' Phone copy failed: '+((e&&e.message)||e)})}).then(function(info){RS.busy=false;rsNote('Restored to '+label+'.'+info);$('rslist').innerHTML='';if(info.indexOf('failed')<0)say('Restored to '+label+'.');
-    if(build)openPub(function(){$('pubname').value=repo.split('/')[1];$('pubver').value=ver;$('pubnotes').value='Restored to '+label;pubBuild()})}).catch(rsFail)}
+    if(build){RS.go={repo:repo,label:label};$('rsgo').classList.toggle('hidden',$('rsapp').value!==repo)}}).catch(rsFail)}
+$('rsgo').addEventListener('click',function(){var g=RS.go;if(!g)return;if($('pubbuild').disabled)return say('A build is already running.',true);var ver=rsNext(g.repo);this.classList.add('hidden');RS.go=null;openPub(function(){$('pubname').value=g.repo.split('/')[1];$('pubver').value=ver;$('pubnotes').value='Restored to '+g.label;pubBuild()})});
 $('rsapp').addEventListener('change',rsPick);$('rsfind').addEventListener('click',rsFind);$('rsver').addEventListener('change',rsVer);$('rsvlist').addEventListener('click',rsVClick);$('rsvlist').addEventListener('click',rsvClick);
 $('rstC').addEventListener('click',function(){rsvTab('code')});$('rstR').addEventListener('click',function(){rsvTab('rel')});$('rsnum').value=LS.get('aibox_rsnum','10');$('rsnum').addEventListener('change',function(){LS.set('aibox_rsnum',this.value);rsvDraw()});$('rsdate').addEventListener('click',function(){var o=!$('rsdbox').classList.toggle('hidden');this.setAttribute('aria-expanded',String(o))});
 $('rslist').addEventListener('click',function(e){var i=e.target.closest('button[data-rsc]');if(i){rsInfo(i,'/commits/'+RS.list[+i.dataset.rsc].sha,'This upload');return}var b=e.target.closest('button[data-rs]');if(!b)return;var c=RS.list[+b.dataset.rs];rsDo(c.sha,fmtT(c.commit.committer.date))});
