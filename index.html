@@ -311,6 +311,10 @@ header #menu:active,header #acbtn:active,header #dlbtn:active,header #bell:activ
 header>div{gap:4px!important}
 header #menu,header #acbtn,header #dlbtn,header #bell{width:44px!important;min-width:44px!important}
 header #bell #bellc{top:2px;right:0}
+.rvtop{display:flex;gap:8px}.rvtop select{flex:1;min-width:0;min-height:44px}.rvtop button{flex:none;min-height:44px}
+.rvseg{display:flex;gap:4px;padding:4px;margin-top:10px;background:var(--chip);border-radius:14px}.rvseg button{flex:1;min-height:44px;border:0!important;border-radius:10px;background:transparent!important;color:var(--ink)!important;box-shadow:none!important;transition:background .2s,color .2s}.rvseg button.on{background:var(--acc)!important;color:var(--accink)!important;font-weight:700}
+.rvc{border:1px solid var(--line);border-radius:14px;padding:0 10px;margin-bottom:10px;overflow:hidden}.rvc.top{border-left:4px solid var(--ok)}.rvc .f button{min-height:44px;min-width:44px;flex:none}.rvc .f .n{flex:1;min-width:0;overflow-wrap:anywhere}.rvc .f button.rvt{flex:1;min-width:0;text-align:left;background:transparent;border:0;box-shadow:none;color:var(--ink);padding:0}.rvt small{display:block;color:var(--dim);font-weight:400}.rvbody{border-top:1px solid var(--line);padding-left:8px}.rvlatest{color:var(--ok);font-size:12px;font-weight:700}.rvc.top>.f .n small{display:block}
+#rsmore>summary{min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--dim);font-weight:700;margin:6px 0}
 </style>
 <style id="btnstyleB">
 /* grouped, colourful buttons everywhere */
@@ -533,15 +537,16 @@ html body #ntlist[data-view=list] .n{flex-wrap:wrap;gap:0}html body #ntlist[data
 <div id="ghmkbox"><input type="text" id="ghnew" placeholder="New repository name" autocomplete="off" autocapitalize="off" spellcheck="false"><label class="chk"><input type="checkbox" id="ghpriv"> Private (no in-app updates)</label><button class="pri" id="ghmk" type="button">Create repository</button></div>
 <button id="ghdelopen" type="button" class="bad hidden" style="width:100%;margin-top:8px">🗑 Delete a repository…</button>
 <button id="ghdelmulti" type="button" class="bad" style="width:100%;margin-top:8px">🗑 Delete several repositories…</button></section>
-<section id="rsbox"><h2>Restore</h2><p class="note" style="margin-top:0">Put an app back to how it was. Pick the app, then a time or a version.</p>
-<select id="rsapp" aria-label="App to restore" style="width:100%;min-height:44px"><option value="">Choose an app…</option></select>
-<p class="note">🕙 Go back to this date and time</p><input id="rstime" type="datetime-local" aria-label="Restore date and time" style="width:100%;min-height:44px">
-<button id="rsfind" class="pri" type="button" style="width:100%;margin-top:8px;min-height:44px">Show uploads up to this time</button>
-<p class="note">Or pick a built version</p><select id="rsver" class="hidden" aria-label="Saved version" style="width:100%;min-height:44px"><option value="">Choose a version…</option></select>
-<div id="rsvlist" style="max-height:340px;overflow:auto"></div>
+<section id="rsbox"><h2>Code &amp; releases</h2><p class="note" style="margin-top:0">Download any version, or restore the app to it.</p>
+<div class="rvtop"><select id="rsapp" aria-label="App"><option value="">Choose an app…</option></select><button id="rsdate" type="button" aria-expanded="false" aria-controls="rsdbox">Date ▾</button></div>
+<div id="rsdbox" class="hidden"><p class="note">🕙 Go back to this date and time</p><input id="rstime" type="datetime-local" aria-label="Restore date and time" style="width:100%;min-height:44px">
+<button id="rsfind" class="pri" type="button" style="width:100%;margin-top:8px;min-height:44px">Show uploads up to this time</button><div id="rslist"></div></div>
+<div class="rvseg"><button id="rstC" type="button" class="on" aria-pressed="true">Code</button><button id="rstR" type="button" aria-pressed="false">Releases</button></div>
+<p class="note" id="rsnote"></p><select id="rsver" class="hidden" aria-label="Saved version"><option value="">Choose a version…</option></select>
+<div id="rsvlist"></div>
 <label style="display:flex;align-items:center;gap:8px;min-height:44px"><input id="rsbuild" type="checkbox" checked> Build the APK after restore</label>
-<label style="display:flex;align-items:center;gap:8px;min-height:44px"><input id="rsphone" type="checkbox" checked> Also update the app storage on this phone</label>
-<p class="note" id="rsnote"></p><div id="rslist"></div></section>
+<label style="display:flex;align-items:center;gap:8px;min-height:44px"><input id="rsphone" type="checkbox" checked> Also update the app storage on this phone</label></section>
+<details id="rsmore"><summary>Available apps, HTML &amp; all assets</summary>
 <section id="avsec"><div class="btnrow seg" style="margin-top:0"><button id="avtA" type="button" class="on">Available apps</button><button id="avtH" type="button">Available html</button><button id="avtS" type="button">Assets</button></div>
 <div id="avpA"><p class="note" id="avanote"></p><button id="avarefresh" type="button" style="width:100%">Refresh from GitHub</button><div id="avalist"></div></div>
 <div id="avpH" class="hidden"><p class="note" id="avnote" style="margin-top:8px;white-space:pre-line;overflow-wrap:anywhere"></p>
@@ -549,7 +554,7 @@ html body #ntlist[data-view=list] .n{flex-wrap:wrap;gap:0}html body #ntlist[data
 <select id="asrepo" aria-label="Repository"></select>
 <label class="chk hidden"><input type="checkbox" id="asall" checked> Show all files</label><div class="chips" id="asft" aria-label="File type"></div>
 <button id="asref" type="button" style="width:100%;margin-top:4px">Refresh from GitHub</button>
-<p class="note" id="asnote"></p><div id="aslist"></div></div></section>
+<p class="note" id="asnote"></p><div id="aslist"></div></div></section></details>
 <section><details id="gexp"><summary style="margin-top:0">Explore other repositories</summary><p class="note">Add other authors’ repositories (owner/name) to follow their latest releases.</p>
 <input type="search" id="exq" placeholder="Search apps, e.g. newpipe, termux" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="exgo" type="button" class="pri" style="width:100%;margin-top:8px">Search</button><div class="row" style="margin-top:8px"><select id="exsort"><option value="stars">Most stars</option><option value="updated">Recently updated</option><option value="forks">Most forks</option></select><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="exand" checked>Android apps only</label></div><textarea id="exneed" rows="2" placeholder="Describe what you need, e.g. offline pdf reader, youtube without ads" style="width:100%;margin-top:8px"></textarea><div class="row"><button id="exfind" type="button" class="pri">Find for me</button><button id="exask" type="button">Ask AI</button></div><textarea id="exai" rows="2" placeholder="Paste the AI answer here (owner/name or GitHub links)" style="width:100%;margin-top:8px"></textarea><button id="exuse" type="button" style="width:100%;margin-top:8px">Use AI answer</button><div id="exnote" class="note"></div><div id="exlist"></div><button id="exmore" type="button" class="hidden" style="width:100%;margin-top:8px">Show more</button>
 <input type="text" id="favin" placeholder="owner/name" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="favadd" type="button" style="width:100%;margin-top:8px">Add to favourites</button><div id="favlist"></div></details></section>
@@ -2872,7 +2877,7 @@ function keepSame(repo,br,entries){var ix=entries.filter(function(e){return e.pa
           if(!m.length)return;G.tree[repo]=null;return(DP.R.repo===repo?treeOf(repo,br,true).then(function(t){DP.R.tree=t}):Promise.resolve()).then(renderFiles)})})})})}
 
 /* a release notification opens the download list in the Assets tab */
-function ntAssets(full){LS.set('aibox_asrepo',full);LS.set('aibox_avtab','s');AS.ft='all';show('gh');avTab('s');asLoad(true);$('avsec').scrollIntoView()}
+function ntAssets(full){LS.set('aibox_asrepo',full);LS.set('aibox_avtab','s');AS.ft='all';show('gh');avTab('s');asLoad(true);$('rsmore').open=true;$('avsec').scrollIntoView()}
 
 /* token page */
 function tkOpen(u){openWeb(u,'_blank')}
@@ -3389,13 +3394,36 @@ astRefresh();
 var RS={br:'main',list:[],rel:[],busy:false};
 function rsNote(t){$('rsnote').textContent=t||''}
 function rsFail(e){RS.busy=false;rsNote('');say((e&&e.message)||'Restore failed.',true)}
-function rsApps(){if(!GH.token)return rsNote('Add your GitHub token in Settings first.');if(RS.loading)return;RS.loading=true;rsNote('Loading apps…');var cur=$('rsapp').value;ghx('GET','/user/repos?per_page=100&sort=pushed&affiliation=owner').then(function(l){$('rsapp').innerHTML=opts([['','Choose an app…']].concat(l.map(function(r){return[r.full_name,r.name]})),cur);RS.loading=false;rsNote(l.length?'':'No apps found for this GitHub account.')}).catch(function(e){RS.loading=false;rsFail(e)})}
+function rsApps(){if(!GH.token)return rsNote('Add your GitHub token in Settings first.');if(RS.loading)return;RS.loading=true;rsNote('Loading apps…');var cur=$('rsapp').value;ghx('GET','/user/repos?per_page=100&sort=pushed&affiliation=owner').then(function(l){$('rsapp').innerHTML=opts([['','Choose an app…']].concat(l.map(function(r){return[r.full_name,r.name]})),cur);RS.loading=false;rsNote(l.length?'':'No apps found for this GitHub account.');var me=selfRepo();if(!cur&&me){var hit=l.filter(function(r){return lw(r.full_name)===lw(me)})[0];if(hit){$('rsapp').value=hit.full_name;rsPick()}}}).catch(function(e){RS.loading=false;rsFail(e)})}
 function rsPick(){var repo=$('rsapp').value;RS.list=[];RS.rel=[];RS.vers=[];$('rslist').innerHTML='';$('rsvlist').innerHTML='';$('rsver').innerHTML=opts([['','Choose a version…']],'');if(!repo)return rsNote('');rsNote('Loading versions…');
   ghx('GET','/repos/'+repo).then(function(r){RS.br=r.default_branch||'main';return ghx('GET','/repos/'+repo+'/releases?per_page=50')}).then(function(l){if($('rsapp').value!==repo)return;l.sort(function(a,b){return vcmp(b.tag_name,a.tag_name)||String(b.published_at||b.created_at).localeCompare(String(a.published_at||a.created_at))});rsVList(l);RS.rel=l.map(function(x){return x.tag_name});$('rsver').innerHTML=opts([['','Choose a version…']].concat(l.map(function(x){return[x.tag_name,x.tag_name+' · '+fmtT(x.published_at||x.created_at)]})),'');rsNote(l.length?'':'No built versions yet. Use date and time.')}).catch(rsFail)}
 /* built versions, newest first, with details of what changed */
 function rsIBtn(attr,i){return '<button type="button" '+attr+'="'+i+'" aria-label="What changed" aria-expanded="false" style="min-height:44px;min-width:44px">ⓘ</button>'}
-function rsVList(l){RS.vers=l.map(function(x){return{tag:x.tag_name,at:x.published_at||x.created_at}});
-  $('rsvlist').innerHTML=RS.vers.map(function(v,i){return '<div class="f"><div class="n"><b>'+esc(v.tag)+(i?'':' · newest')+'</b><small>🕙 '+esc(fmtT(v.at))+'</small></div>'+rsIBtn('data-rsi',i)+'<button type="button" data-rsv="'+i+'" style="min-height:44px">Restore</button></div>'}).join('')}
+function rsVList(l){RS.vers=l.map(function(x){return{tag:x.tag_name,at:x.published_at||x.created_at}});RSV.rel=l;RSV.open={};RSV.trees={};rsvDraw()}
+/* Code and Releases views of the picked app */
+var RSV={tab:'code',rel:[],open:{},trees:{}};
+function rsvRow(name,sub,attr){return '<div class="f"><div class="n"><b>'+esc(name)+'</b><small>'+esc(sub)+'</small></div><button type="button" '+attr+' aria-label="Download '+esc(name)+'">⬇</button></div>'}
+function rsvBody(i){var x=RSV.rel[i];
+  if(RSV.tab==='rel')return(x.assets||[]).map(function(a,j){return rsvRow(/\.apk$/i.test(a.name)?'App APK':a.name,kb(a.size),'data-rvd="'+i+':'+j+'"')}).join('')||'<p class="note">No files in this release.</p>';
+  var t=RSV.trees[x.tag_name];if(t===undefined){rsvTree(x.tag_name);t=null}
+  if(t===null)return '<p class="note">Loading files…</p>';
+  if(t.err)return '<p class="note">'+esc(t.err)+'</p><button type="button" data-rvr="'+i+'" style="min-height:44px;margin-bottom:8px">Retry</button>';
+  return t.map(function(f,j){return rsvRow(f.path,kb(f.size),'data-rvc="'+i+':'+j+'"')}).join('')||'<p class="note">No files.</p>'}
+function rsvTree(tag){var repo=$('rsapp').value,all=RSV.trees,first=['index.html','capacitor-bridge.js','app-config.js','package.json'];all[tag]=null;
+  function rank(p){var k=first.indexOf(p);return k<0?first.length:k}
+  ghx('GET','/repos/'+repo+'/git/trees/'+encodeURIComponent(tag)+'?recursive=1').then(function(t){all[tag]=(t.tree||[]).filter(function(f){return f.type==='blob'&&!KEYF.test(f.path)}).sort(function(a,b){return rank(a.path)-rank(b.path)||a.path.localeCompare(b.path)})},function(e){all[tag]={err:'Could not load files: '+((e&&e.message)||e)}}).then(function(){if(all===RSV.trees)rsvDraw()})}
+function rsvDraw(){var el=$('rsvlist');if(!RSV.rel.length){el.innerHTML='';return}
+  function when(x){return(RSV.tab==='rel'?'Built ':'Uploaded ')+fmtT(x.published_at||x.created_at)}
+  function restore(i){return rsIBtn('data-rsi',i)+'<button type="button" data-rsv="'+i+'">Restore</button>'}
+  var top=RSV.rel[0],h='<div class="rvc top"><div class="f"><div class="n"><b>'+esc(top.tag_name)+'</b> <span class="rvlatest">LATEST</span><small>'+esc(when(top))+'</small></div>'+restore(0)+'</div><div class="rvbody">'+rsvBody(0)+'</div></div>';
+  if(RSV.rel.length>1)h+='<p class="note">Older versions</p><div class="rvc">'+RSV.rel.slice(1).map(function(x,k){var i=k+1,o=!!RSV.open[i];return '<div class="f"><button type="button" class="rvt" data-rvo="'+i+'" aria-expanded="'+o+'"><b>'+esc(x.tag_name)+(o?' ▾':' ▸')+'</b><small>'+esc(fmtT(x.published_at||x.created_at))+'</small></button>'+restore(i)+'</div>'+(o?'<div class="rvbody">'+rsvBody(i)+'</div>':'')}).join('')+'</div>';
+  el.innerHTML=h}
+function rsvTab(t){RSV.tab=t;[['rstC','code'],['rstR','rel']].forEach(function(a){$(a[0]).classList.toggle('on',t===a[1]);$(a[0]).setAttribute('aria-pressed',String(t===a[1]))});rsvDraw()}
+function rsvClick(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset,p,x;
+  if(d.rvo){RSV.open[d.rvo]=!RSV.open[d.rvo];rsvDraw()}
+  else if(d.rvr){delete RSV.trees[RSV.rel[+d.rvr].tag_name];rsvDraw()}
+  else if(d.rvd){p=d.rvd.split(':');dlApk(RSV.rel[+p[0]].assets[+p[1]].browser_download_url)}
+  else if(d.rvc){p=d.rvc.split(':');x=RSV.trees[RSV.rel[+p[0]].tag_name][+p[1]];var n=leaf(x.path);say('Getting '+n+'…');ghGetBlob($('rsapp').value,x.sha).then(function(bl){dl(new Blob([bl],{type:mime(n)}),n)}).catch(function(er){say('Download failed: '+((er&&er.message)||er),true)})}}
 function rsFilesHtml(files,commits){var kind={added:'➕ Added',removed:'➖ Removed',modified:'✏️ Edited',renamed:'🔀 Renamed'};
   var h=commits.map(function(c){return '<div>• '+esc(c.commit.message.split('\n')[0])+' <small>('+esc(fmtT(c.commit.committer.date))+')</small></div>'}).join('');
   h+='<div style="margin-top:6px"><b>'+files.length+' file'+(files.length===1?'':'s')+' changed</b></div>';
@@ -3437,7 +3465,8 @@ function rsDo(sha,label){var repo=$('rsapp').value,build=$('rsbuild').checked,ph
   RS.busy=true;rsNote('Restoring…');var head,made;
   ghx('GET',base+'ref/heads/'+encodeURIComponent(RS.br)).then(function(r){head=r.object.sha;return ghx('GET',base+'commits/'+sha)}).then(function(c){return ghx('POST',base+'commits',{message:'Restore to '+label,tree:c.tree.sha,parents:[head]})}).then(function(n){made=n.sha;return ghx('PATCH',base+'refs/heads/'+encodeURIComponent(RS.br),{sha:n.sha})}).then(function(){G.tree={};if(!phone)return'';return rsPhone(repo,base,head,made).then(function(n){return' Phone: '+n.up+' updated, '+n.del+' removed'+(n.skip?', '+n.skip+' too large':'')+'.'},function(e){say('GitHub restored, but the phone copy failed. Restore again to retry.',true);return' Phone copy failed: '+((e&&e.message)||e)})}).then(function(info){RS.busy=false;rsNote('Restored to '+label+'.'+info);$('rslist').innerHTML='';if(info.indexOf('failed')<0)say('Restored to '+label+'.');
     if(build)openPub(function(){$('pubname').value=repo.split('/')[1];$('pubver').value=ver;$('pubnotes').value='Restored to '+label;pubBuild()})}).catch(rsFail)}
-$('rsapp').addEventListener('change',rsPick);$('rsfind').addEventListener('click',rsFind);$('rsver').addEventListener('change',rsVer);$('rsvlist').addEventListener('click',rsVClick);
+$('rsapp').addEventListener('change',rsPick);$('rsfind').addEventListener('click',rsFind);$('rsver').addEventListener('change',rsVer);$('rsvlist').addEventListener('click',rsVClick);$('rsvlist').addEventListener('click',rsvClick);
+$('rstC').addEventListener('click',function(){rsvTab('code')});$('rstR').addEventListener('click',function(){rsvTab('rel')});$('rsdate').addEventListener('click',function(){var o=!$('rsdbox').classList.toggle('hidden');this.setAttribute('aria-expanded',String(o))});
 $('rslist').addEventListener('click',function(e){var i=e.target.closest('button[data-rsc]');if(i){rsInfo(i,'/commits/'+RS.list[+i.dataset.rsc].sha,'This upload');return}var b=e.target.closest('button[data-rs]');if(!b)return;var c=RS.list[+b.dataset.rs];rsDo(c.sha,fmtT(c.commit.committer.date))});
 var _thRs=tabHook;tabHook=function(t){_thRs(t);if(t==='gh')rsApps()};
 /* also load when the tab is already open, or when the empty list is touched */
