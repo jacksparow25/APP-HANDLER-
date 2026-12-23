@@ -299,6 +299,13 @@ dialog#ntd[open],dialog#dld[open]{animation:sheetup .2s ease-out}@keyframes shee
 #dld #dlbw{height:10px}#dld .big{border-radius:14px}
 #ntd .dx{position:absolute;top:16px;right:14px;margin:0}dialog#ntd #ntsec{margin:0;padding:0;border:0;background:none;box-shadow:none;backdrop-filter:none}#ntd #ntsec .sech{padding-right:52px;justify-content:flex-start;gap:8px}#ntd .sech h2{margin-right:auto}
 @media (prefers-reduced-motion:reduce){dialog#ntd[open],dialog#dld[open],#drawer[open]{animation:none}}
+header #menu,header #acbtn,header #dlbtn,header #bell{width:48px!important;min-width:48px!important;height:48px!important;min-height:48px!important;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;border-radius:50%!important;position:relative;transition:background .15s,transform .15s}
+header #menu:active,header #acbtn:active,header #dlbtn:active,header #bell:active{background:color-mix(in srgb,var(--acc) 18%,transparent)!important;transform:scale(.94)}
+#dlbtn.busy{color:var(--acc)!important}
+#dlbtn.busy::before{content:"";position:absolute;inset:6px;border-radius:50%;background:conic-gradient(var(--acc) calc(var(--p,0)*1%),var(--line) 0);-webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 3px),#000 0);mask:radial-gradient(farthest-side,#0000 calc(100% - 3px),#000 0)}
+#bell.shake svg{animation:shake .7s ease;transform-origin:50% 10%}
+@keyframes shake{20%{transform:rotate(16deg)}40%{transform:rotate(-13deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}
+@media (prefers-reduced-motion:reduce){#bell.shake svg{animation:none}}
 </style>
 </head>
 <body>
@@ -377,12 +384,12 @@ dialog#ntd[open],dialog#dld[open]{animation:sheetup .2s ease-out}@keyframes shee
 <button id="dqdel" type="button" class="bad" style="width:100%">🗑 Delete ticked</button>
 <div class="note" id="dqnote" style="margin:0">Only the newer copy wins: a same-name file replaces the other side only if it is newer. Replaced app storage files go to the Recycle bin. The app cannot delete inside the phone folder.</div></div>
 <div class="dpops" id="dpopsAG"><div class="fx-t">⇄ Transfer ticked files</div><div id="dfbar" class="hidden"><div class="note" id="dftext" style="margin:0"></div><div class="btnrow"><button id="dfgh" type="button">Differences → GitHub</button><button id="dfph" type="button">Differences → App storage</button></div></div>
-<div class="note" id="dpsum" style="margin:0"></div>
+<div class="note" id="dpsum" style="margin:0"></div><button id="dpstat" type="button" style="width:100%;margin:8px 0;min-height:48px">⏸ ✅ On hold / Finished (ticked apps)</button>
 <div class="btnrow"><button id="dpcg" type="button">Copy → GitHub</button><button id="dpcp" type="button">Copy → App storage</button></div>
 <div class="btnrow"><button id="dpmg" type="button">Move → GitHub</button><button id="dpmp" type="button">Move → App storage</button></div>
 <div class="btnrow"><button id="dprg" type="button">Replace → GitHub</button><button id="dprp" type="button">Replace → App storage</button></div>
 <div class="note" style="margin:0">Replace overwrites only files that already exist with the same name on the other side. Files with no match are skipped.</div>
-<button id="dpstat" type="button" style="width:100%;margin-bottom:8px">⏸ ✅ Status of ticked apps</button>
+
 <button id="dpdel" type="button" class="bad" style="width:100%">🗑 Delete ticked</button>
 <div class="note" id="dpact" style="margin:0"></div></div>
 <section id="fsync" class="fsx"><div class="sech"><h2>🔁 Folder sync</h2><span class="fsflow">Phone ⇄ App storage ⇄ GitHub</span></div>
@@ -394,7 +401,7 @@ dialog#ntd[open],dialog#dld[open]{animation:sheetup .2s ease-out}@keyframes shee
 <details class="card"><summary>⚙️ Sync rules</summary><div class="in">
 <div class="gh3">Which copy wins</div>
 <select id="fsmain" aria-label="Main copy"><option value="newest">Newest change wins</option><option value="folder">Phone folder is main (stored files follow it, extras are removed)</option><option value="app">Stored files are main (folder only adds new files)</option></select>
-<label class="chk"><input type="checkbox" id="fsauto"> Sync automatically when the app opens</label>
+<label class="chk hidden"><input type="checkbox" id="fsauto"> Sync automatically when the app opens</label>
 <div class="gh3">Auto-load folder</div><p class="note" id="rootmsg" style="margin-top:0"></p>
 <div class="btnrow"><button id="rootpick" type="button">Choose folder</button><button id="rootsync" type="button">Sync now</button><button id="rootoff" type="button" class="bad">Stop</button></div>
 <p class="note">Each sub-folder becomes an app.</p></div></details>
@@ -483,36 +490,8 @@ dialog#ntd[open],dialog#dld[open]{animation:sheetup .2s ease-out}@keyframes shee
 </div></section>
 <section><div class="sech"><h2>Other app updates</h2><button id="relview" type="button" class="mini" aria-label="Change view">☰</button><button id="relref" type="button" class="mini" aria-label="Refresh">🔄</button></div><p class="note" id="relinfo" style="margin-top:0"></p><div id="pendbox"></div><select id="relapp" aria-label="App folder"></select><div id="wfbox"></div><input type="search" id="relq" placeholder="Search apps" aria-label="Search apps"><div id="relbox"></div></section></div>
 <div id="t-set" class="hidden">
-<details class="card" id="boxdet"><summary>🗂 Boxes · open or closed</summary><div class="bxw">
-<div class="note" id="boxnote" style="margin:6px 0">Choose how every box starts, or open and close each one by its number below.</div>
-<div class="chips" id="boxmode"><button type="button" class="ftc" data-bm="auto">⚙️ As I left them</button><button type="button" class="ftc" data-bm="open">📂 Always open</button><button type="button" class="ftc" data-bm="closed">📁 Always closed</button></div>
-<div class="btnrow"><button type="button" id="boxopen">Open all now</button><button type="button" id="boxclose">Close all now</button></div>
-<div class="bxin"><input id="boxopenn" type="text" placeholder="Open: 1,3,5-8" autocomplete="off" aria-label="Box numbers to open"><input id="boxclosen" type="text" placeholder="Close: 2,4" autocomplete="off" aria-label="Box numbers to close"></div>
-<button type="button" id="boxgo" class="pri" style="width:100%">Apply numbers</button>
-<div id="boxlist"></div>
-</div></details>
-<section><h2>Send an app to</h2><select id="sendto" aria-label="Send an app to"></select><p class="note">With an AI app chosen, files are saved to your phone and the app opens. Attach the saved file there.</p></section>
-<section><h2>Appearance</h2><select id="theme" aria-label="Theme" style="margin-top:0"><option value="auto">Automatic (phone setting)</option><option value="dark">Dark</option><option value="light">Light</option></select><select id="dsg" aria-label="Design"><option value="glass">Design: Glassmorphism</option><option value="material">Design: Material (Android)</option><option value="minimal">Design: Minimal</option><option value="cyber">Design: Cyberpunk</option><option value="classic">Design: Classic</option></select><div id="sw" class="sw"></div></section>
-<section id="brsec"><h2>Open web links in</h2><p class="note" style="margin-top:0">Where 🌐 links, GitHub pages and “Open in browser” go.</p><select id="brsel" aria-label="Open links in" style="margin-top:0"></select><p class="note" id="brnote"></p><button id="brtest" type="button" style="width:100%;margin-top:8px">Test link</button></section>
-<section id="apkdlSec"><h2>Default APK download</h2><p class="note" style="margin-top:0">What happens when a build finishes.</p><select id="apkdlsel" aria-label="Default APK download" style="margin-top:0"><option value="">Show Download APK button</option><option value="auto">Download here automatically</option><option value="browser">Open in browser to download</option></select></section>
-
-<section><h2>Backup, export and import</h2>
-<label class="chk"><input type="checkbox" id="bgh"> Include GitHub repository files</label><input type="text" id="bghr" placeholder="Other repos: owner/name, owner/name" autocapitalize="off" spellcheck="false">
-<button id="bexp" class="pri" style="margin-top:0">Export backup (save)</button>
-<button id="bshare" style="width:100%;margin-top:8px">Share backup</button>
-<label class="btn">Import backup<input id="bimp" type="file" accept=".json,application/json" hidden></label>
-<p class="note">One file holds all stored files and prompts. Importing adds to what you have; same names are replaced.</p></section>
-<section id="frsec"><h2>👤 Received from accounts</h2><div id="frlist"></div></section>
-<section id="stcard"><h2>Storage</h2><p class="note" style="margin-top:0" id="stnote"></p><div id="stlist"></div><div class="row"><button id="stclean" type="button">Keep only 3 old copies per file</button></div></section>
-<section><h2>Recycle bin <span id="bcount"></span></h2><p class="note" style="margin-top:0">Deleted and replaced files stay 30 days, then are removed when you open the app.</p>
-<details><summary>Show bin</summary><div id="bin"></div><div class="btnrow"><button id="bkall" type="button">Select all</button><button id="bkres" type="button">Restore ticked</button><button id="bkdel" type="button" class="bad">Delete ticked</button></div><button id="bempty" class="bad" style="width:100%;margin-top:8px">Empty bin</button></details></section>
-<section id="ghCard"><h2>GitHub account</h2><p class="note" style="margin-top:0">Used by the GitHub tab. The token is saved once on this phone and stays after updates.</p>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><button type="button" data-ghweb="https://github.com/signup" style="min-height:48px">＋ Create new account</button><button type="button" data-ghweb="https://github.com/login" style="min-height:48px">G Sign in with Google</button></div><p class="note">Opens GitHub. For Gmail, tap “Continue with Google” there, then create a token and paste it here.</p>
-<input type="text" id="ghrepo" placeholder="Repo: owner/name" autocomplete="off" autocapitalize="off" spellcheck="false"><input type="text" id="ghbranch" placeholder="Branch (main)" autocomplete="off" autocapitalize="off" spellcheck="false"><input type="text" id="ghprefix" placeholder="Folder inside repo (leave empty for repo root)" autocomplete="off" autocapitalize="off" spellcheck="false"><input type="password" id="ghtoken" placeholder="GitHub token" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="btnrow"><button id="tknew" type="button">🔑 New token page</button><button id="tklist" type="button">My tokens</button></div><div class="btnrow"><button id="tkpaste" type="button">📋 Paste new token</button><button id="tkshow" type="button">👁 Show</button></div>
-<label class="chk"><input type="checkbox" id="askrepo"> Ask before creating a repository (public or private)</label><p class="note" style="margin-top:0">Off: new repositories are created public.</p>
-<details><summary>How to get a token (phone steps)</summary><p class="note">GitHub website > profile photo > Settings > Developer settings > Personal access tokens > Tokens (classic) > Generate new token (classic). Note: AI box. Expiration: No expiration. Tick <b>repo</b> and <b>workflow</b> (and <b>delete_repo</b> if you want to delete repositories). Generate, copy the token (starts with ghp_) and paste it above. It can create repos, push files and run builds for all your repositories. Repos are public, so never push secrets. Key files (.keystore, .jks, .pem, .key, .env) are skipped.</p></details></section>
+<section id="astCard"><h2>App status</h2><p class="note" id="astSum" style="margin-top:0"></p><div id="astIdle"></div><div id="astList"></div><div id="astUndo"></div><div id="astDup"></div></section>
 <section id="logCard"><h2>Event log</h2><p class="note" style="margin-top:0">File changes in all apps, warnings and errors. Kept on this phone.</p><select id="logApp" aria-label="Show log for"></select><button id="logCheck" type="button" style="width:100%;min-height:44px;margin-top:8px">🔍 Check all apps</button><label class="chk" style="min-height:44px"><input type="checkbox" id="logOnly"> Errors and warnings only</label><div id="logView" style="max-height:300px;overflow:auto;word-break:break-word;font-size:.78rem;margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg)"></div><div class="btnrow"><button id="logShare" type="button" class="pri" style="min-height:44px">Share shown</button><button id="logEach" type="button" style="min-height:44px">One file per app</button><button id="logClear" type="button" style="min-height:44px">Clear</button></div></section>
-<section id="astCard"><h2>App status</h2><p class="note" id="astSum" style="margin-top:0"></p><div id="astIdle"></div><div id="astList"></div><div id="astUndo"></div></section>
 <section id="updCard"><h2>App updates</h2><p class="note" id="updVer" style="margin-top:0"></p>
 <p class="note" id="updMsg">Tap “Check for updates”. New versions download here inside the app.</p>
 <div id="updBarWrap" class="hidden"><div id="updBar"></div></div>
@@ -522,6 +501,34 @@ dialog#ntd[open],dialog#dld[open]{animation:sheetup .2s ease-out}@keyframes shee
 <div class="row" style="margin-top:12px;align-items:center"><div class="note" style="margin:0;flex:1">Latest releases of this app</div><button id="updrelref" type="button" class="mini" aria-label="Refresh" style="flex:none">🔄</button></div><div id="updrel"></div>
 <div class="note" style="margin-top:12px">Update link</div><input type="text" id="updUrl" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://github.com/USER/REPO/releases/latest/download/version.json">
 <button id="updshare" type="button" style="width:100%;margin-top:8px">Open link in another browser</button></section>
+<section id="ghCard"><h2>GitHub account</h2><p class="note" style="margin-top:0">Used by the GitHub tab. The token is saved once on this phone and stays after updates.</p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><button type="button" data-ghweb="https://github.com/signup" style="min-height:48px">＋ Create new account</button><button type="button" data-ghweb="https://github.com/login" style="min-height:48px">G Sign in with Google</button></div><p class="note">Opens GitHub. For Gmail, tap “Continue with Google” there, then create a token and paste it here.</p>
+<input type="text" id="ghrepo" placeholder="Repo: owner/name" autocomplete="off" autocapitalize="off" spellcheck="false"><input type="text" id="ghbranch" placeholder="Branch (main)" autocomplete="off" autocapitalize="off" spellcheck="false"><input type="text" id="ghprefix" placeholder="Folder inside repo (leave empty for repo root)" autocomplete="off" autocapitalize="off" spellcheck="false"><input type="password" id="ghtoken" placeholder="GitHub token" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="btnrow"><button id="tknew" type="button">🔑 New token page</button><button id="tklist" type="button">My tokens</button></div><div class="btnrow"><button id="tkpaste" type="button">📋 Paste new token</button><button id="tkshow" type="button">👁 Show</button></div>
+<label class="chk"><input type="checkbox" id="askrepo"> Ask before creating a repository (public or private)</label><p class="note" style="margin-top:0">Off: new repositories are created public.</p>
+<details><summary>How to get a token (phone steps)</summary><p class="note">GitHub website > profile photo > Settings > Developer settings > Personal access tokens > Tokens (classic) > Generate new token (classic). Note: AI box. Expiration: No expiration. Tick <b>repo</b> and <b>workflow</b> (and <b>delete_repo</b> if you want to delete repositories). Generate, copy the token (starts with ghp_) and paste it above. It can create repos, push files and run builds for all your repositories. Repos are public, so never push secrets. Key files (.keystore, .jks, .pem, .key, .env) are skipped.</p></details></section>
+<section><h2>Backup, export and import</h2>
+<label class="chk"><input type="checkbox" id="bgh"> Include GitHub repository files</label><input type="text" id="bghr" placeholder="Other repos: owner/name, owner/name" autocapitalize="off" spellcheck="false">
+<button id="bexp" class="pri" style="margin-top:0">Export backup (save)</button>
+<button id="bshare" style="width:100%;margin-top:8px">Share backup</button>
+<label class="btn">Import backup<input id="bimp" type="file" accept=".json,application/json" hidden></label>
+<p class="note">One file holds all stored files and prompts. Importing adds to what you have; same names are replaced.</p></section>
+<section><h2>Recycle bin <span id="bcount"></span></h2><p class="note" style="margin-top:0">Deleted and replaced files stay 30 days, then are removed when you open the app.</p>
+<details><summary>Show bin</summary><div id="bin"></div><div class="btnrow"><button id="bkall" type="button">Select all</button><button id="bkres" type="button">Restore ticked</button><button id="bkdel" type="button" class="bad">Delete ticked</button></div><button id="bempty" class="bad" style="width:100%;margin-top:8px">Empty bin</button></details></section>
+<section><h2>Send an app to</h2><select id="sendto" aria-label="Send an app to"></select><p class="note">With an AI app chosen, files are saved to your phone and the app opens. Attach the saved file there.</p></section>
+<section><h2>Appearance</h2><select id="theme" aria-label="Theme" style="margin-top:0"><option value="auto">Automatic (phone setting)</option><option value="dark">Dark</option><option value="light">Light</option></select><select id="dsg" aria-label="Design"><option value="glass">Design: Glassmorphism</option><option value="material">Design: Material (Android)</option><option value="minimal">Design: Minimal</option><option value="cyber">Design: Cyberpunk</option><option value="classic">Design: Classic</option></select><div id="sw" class="sw"></div></section>
+<section id="brsec"><h2>Open web links in</h2><p class="note" style="margin-top:0">Where 🌐 links, GitHub pages and “Open in browser” go.</p><select id="brsel" aria-label="Open links in" style="margin-top:0"></select><p class="note" id="brnote"></p><button id="brtest" type="button" style="width:100%;margin-top:8px">Test link</button></section>
+<section id="apkdlSec"><h2>Default APK download</h2><p class="note" style="margin-top:0">What happens when a build finishes.</p><select id="apkdlsel" aria-label="Default APK download" style="margin-top:0"><option value="">Show Download APK button</option><option value="auto">Download here automatically</option><option value="browser">Open in browser to download</option></select></section>
+
+<section id="frsec"><h2>👤 Received from accounts</h2><div id="frlist"></div></section>
+<details class="card" id="boxdet"><summary>🗂 Boxes · open or closed</summary><div class="bxw">
+<div class="note" id="boxnote" style="margin:6px 0">Choose how every box starts, or open and close each one by its number below.</div>
+<div class="chips" id="boxmode"><button type="button" class="ftc" data-bm="auto">⚙️ As I left them</button><button type="button" class="ftc" data-bm="open">📂 Always open</button><button type="button" class="ftc" data-bm="closed">📁 Always closed</button></div>
+<div class="btnrow"><button type="button" id="boxopen">Open all now</button><button type="button" id="boxclose">Close all now</button></div>
+<div class="bxin"><input id="boxopenn" type="text" placeholder="Open: 1,3,5-8" autocomplete="off" aria-label="Box numbers to open"><input id="boxclosen" type="text" placeholder="Close: 2,4" autocomplete="off" aria-label="Box numbers to close"></div>
+<button type="button" id="boxgo" class="pri" style="width:100%">Apply numbers</button>
+<div id="boxlist"></div>
+</div></details>
+<section id="stcard" class="hidden"><h2>Storage</h2><p class="note" style="margin-top:0" id="stnote"></p><div id="stlist"></div><div class="row"><button id="stclean" type="button">Keep only 3 old copies per file</button></div></section>
 </div>
 </main>
 <div id="upProg" class="hidden" role="status"><b id="upt"></b><div id="upbw"><div id="upb"></div></div><small id="ups"></small></div>
@@ -1026,7 +1033,7 @@ function fp(){return NATIVE&&window.Capacitor.Plugins&&Capacitor.Plugins.FolderI
 function jget(k){try{return JSON.parse(LS.get(k,'null'))}catch(e){return null}}
 var busy=false;
 function SM(){var m=LS.get('aibox_syncmain','newest');return m==='folder'||m==='app'?m:'newest'}
-function SA(){return LS.get('aibox_syncauto','0')==='1'}
+function SA(){return false}
 function load(uri,app){var seen=jget('aibox_synced')||{},n=0,bad=0,gone=0,mode=SM(),present={};busy=true;
   function prune(r){if(mode!=='folder'||!r.files.length)return;var tops={};if(app)tops[app]=1;else r.files.forEach(function(f){var i=f.path.indexOf('/');if(i>0)tops[f.path.slice(0,i)]=1});
     return dbAll().then(function(all){var rm=all.filter(function(x){var d=dirOf(x.name);return d&&tops[d]&&!present[x.name]});return rm.reduce(function(c,x){return c.then(function(){return trash(x.name)})},Promise.resolve()).then(function(){gone+=rm.length})})}
@@ -1045,8 +1052,7 @@ function pickDir(then){if(!fp())return say('Folder access needs the new APK.',tr
 $('updir').onclick=function(){pickDir(function(d){var app=cur_dir()||clean(d.name)||'App';addFolder(app);fold=app;goneClear(app);load(d.uri,app)})};
 $('rootpick').onclick=function(){pickDir(function(d){LS.set('aibox_root',JSON.stringify(d));goneClear();sync(true)})};
 $('rootsync').onclick=function(){if(!jget('aibox_root')&&!Object.keys(jget('aibox_src')||{}).length)return say('Choose a folder first.',true);say('Syncing…');sync(true)};
-$('rootoff').onclick=function(){LS.set('aibox_root','null');sync(true)};
-document.addEventListener('visibilitychange',function(){if(!document.hidden)sync()});
+$('rootoff').onclick=function(){LS.set('aibox_root','null');sync()};
 function split(){return dbAll().then(function(l){var apps={};l.forEach(function(f){var d=dirOf(f.name);if(d)(apps[d]=apps[d]||[]).push(f)});var moves=[];
   Object.keys(apps).forEach(function(d){var inner=apps[d].map(function(f){return base(f.name)});if(inner.some(function(n){return /^(index\.html|package\.json|capacitor\.config\.json)$/i.test(n)}))return;
     if(inner.filter(function(n){return /^[^.\/][^\/]*\/index\.html$/i.test(n)}).length<2)return;
@@ -1159,7 +1165,7 @@ function checkApps(){say('Checking all apps…');return dbAll().then(function(l)
   return Promise.all(Object.keys(main).sort().map(function(d){return fileInfo(main[d].blob).then(function(i){return{d:d,f:main[d],i:i}})}))}).then(function(r){var bad=0;r.forEach(function(x){var w=[],twin=r.filter(function(y){return x.i.title&&y.i.title===x.i.title&&appName(y.d)!==appName(x.d)})[0];if(twin)w.push('same title as '+appName(twin.d)+' (wrong upload?)');if(!x.i.end)w.push('file looks cut off');if(w.length)bad++;
     logAdd(w.length?'WARN':'check',base(x.f.name)+' '+kb(x.f.size)+' · saved '+fmtT(x.f.added)+' · “'+x.i.title+'”'+(w.length?' · '+w.join('; '):''),appName(x.d))});say(r.length+' app(s) checked, '+bad+' with warnings.',!!bad)}).catch(function(e){say('Check failed: '+((e&&e.message)||e),true)})}
 /* every file change in every app is logged */
-var _dp3=dbPut;dbPut=function(o){return dbGet(o.name).catch(function(){}).then(function(old){return _dp3(o).then(function(res){try{var d=dirOf(o.name);if(d&&!/handover/i.test(o.name)&&o.blob){if(!old)logAdd('file','Added '+base(o.name)+' '+kb(o.blob.size),appName(d));else Promise.all([gitSha(old.blob),gitSha(o.blob)]).then(function(h){if(h[0]!==h[1])return fileWarn(o.name,old.blob,o.blob).then(function(w){logAdd(w.length?'WARN':'file','Replaced '+base(o.name)+' '+kb(old.blob.size)+' → '+kb(o.blob.size)+(w.length?' · '+w.join('; '):''),appName(d))})}).catch(function(){})}}catch(e){}return res})})};
+var _dp3=dbPut;dbPut=function(o){return dbGet(o.name).catch(function(){}).then(function(old){return _dp3(o).then(function(res){try{var d=dirOf(o.name);if(d&&!/handover/i.test(o.name)&&o.blob){if(!old)addLog(appName(d),base(o.name),o.blob.size);else Promise.all([gitSha(old.blob),gitSha(o.blob)]).then(function(h){if(h[0]!==h[1])return fileWarn(o.name,old.blob,o.blob).then(function(w){logAdd(w.length?'WARN':'file','Replaced '+base(o.name)+' '+kb(old.blob.size)+' → '+kb(o.blob.size)+(w.length?' · '+w.join('; '):''),appName(d))})}).catch(function(){})}}catch(e){}return res})})};
 $('logApp').onchange=logDraw;$('logCheck').onclick=checkApps;
 $('logShare').onclick=function(){var l=logView_();logSend(l.length?[logFile(l,$('logApp').value)]:[])};
 $('logEach').onclick=function(){var g={};logView_().forEach(function(x){var n=x.a||'General';(g[n]=g[n]||[]).push(x)});logSend(Object.keys(g).sort().map(function(n){return logFile(g[n],n)}))};
@@ -1681,6 +1687,23 @@ $('gaup').onclick=function(){gaUpload(G.act.up)};$('gaup2').onclick=function(){g
 $('gadn').onclick=function(){var it=G.act;if(!it||!it.r)return;ghGetBlob(it.full,it.r.sha).then(function(b){var n=it.app+'/'+it.r.path,bl=new Blob([b],{type:mime(n)});return dbPut({name:n,type:bl.type,size:bl.size,added:Date.now(),blob:bl})}).then(function(){$('gact').close();addFolder(it.app);say('Saved to stored files.');return renderFiles()}).then(function(){return gmRefresh(true)}).catch(function(e){say('Save failed: '+((e&&e.message)||e),true)})};
 $('gaweb').onclick=function(){var it=G.act;openWeb('https://github.com/'+it.full+(it.r?'/blob/'+it.br+'/'+encPath(it.r.path):''),'_blank')};
 $('gax').onclick=function(){$('gact').close()};
+/* header icons: progress ring and bell shake */
+var DLSVG=$('dlbtn').innerHTML,RT=0;
+function dlRing(p,done){var b=$('dlbtn');clearTimeout(RT);b.classList.add('busy');b.style.setProperty('--p',Math.max(0,Math.min(100,p)));b.innerHTML=done?'<svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>':DLSVG;if(done)RT=setTimeout(dlRingOff,3000)}
+function dlRingOff(){var b=$('dlbtn');clearTimeout(RT);b.classList.remove('busy');b.innerHTML=DLSVG}
+var _ls=liveShow;liveShow=function(id,title,pct,note,done){_ls(id,title,pct,note,done);if(id===9002){if(done&&pct<100)dlRingOff();else dlRing(pct,done)}};
+new MutationObserver(function(){if(!DLC)return;var p=parseFloat($('dlb').style.width)||0;dlRing(p,p>=100)}).observe($('dlb'),{attributes:true,attributeFilter:['style']});
+['dlc','dlx'].forEach(function(i){$(i).addEventListener('click',function(){if(!DLC&&!LS.get('aibox_livebuild',''))dlRingOff()})});
+var BN=0;new MutationObserver(function(){var c=$('bellc'),n=c.classList.contains('hidden')?0:+c.textContent||0;if(n>BN){var b=$('bell');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}BN=n}).observe($('bellc'),{childList:true,attributes:true});
+/* one log line per app for added files */
+var ADL={};
+function addLog(app,name,size){var q=ADL[app]||(ADL[app]={n:[],s:0,t:0});q.n.push(name);q.s+=size;clearTimeout(q.t);q.t=setTimeout(function(){delete ADL[app];logAdd('file',q.n.length===1?'Added '+q.n[0]+' '+kb(q.s):'Added '+q.n.length+' files ('+kb(q.s)+'): '+q.n.slice(0,4).join(', ')+(q.n.length>4?' …':''),app)},800)}
+/* duplicate "GitHub - owner_app" folders */
+function dupPairs(){var a=folders();return a.map(function(g){var m=/^GitHub - [^_]+_(.+)$/.exec(g);return m&&a.indexOf(m[1])>-1?{gh:g,app:m[1]}:null}).filter(Boolean)}
+function dupDiff(p){var A={},B={};return dbAll().then(function(l){return Promise.all(l.map(function(f){var d=dirOf(f.name);if(d!==p.gh&&d!==p.app)return 0;return gitSha(f.blob).then(function(h){(d===p.gh?A:B)[base(f.name)]=h})}))}).then(function(){return Object.keys(A).filter(function(k){return A[k]!==B[k]}).length})}
+function dupDraw(){var el=$('astDup'),l=dupPairs();Promise.all(l.map(dupDiff)).then(function(n){el.innerHTML=l.length?'<p class="note"><b>Duplicate folders</b></p>'+l.map(function(p,i){return '<div class="astbox"><span>'+esc(p.gh)+': '+(n[i]?n[i]+' file(s) not the same in '+esc(p.app)+'. Kept.':'every file is also in '+esc(p.app)+'.')+'</span>'+(n[i]?'':'<button type="button" data-dup="'+i+'">Remove copy</button>')+'</div>'}).join(''):''})}
+$('astDup').addEventListener('click',function(e){var b=e.target.closest('[data-dup]');if(!b)return;var p=dupPairs()[+b.dataset.dup];if(!p)return;twice('dup'+p.gh,b,'Remove copy',function(){dupDiff(p).then(function(n){if(n)return say('Files changed, so nothing was removed.',true);if(!(jget('aibox_link')||{})[p.app])setLink(p.app,linkOf(p.gh));return dbAll().then(function(l){return l.filter(function(f){return dirOf(f.name)===p.gh}).reduce(function(c,f){return c.then(function(){return trash(f.name)})},Promise.resolve())}).then(function(){dropFolders([p.gh]);if(DP.L.app===p.gh){DP.L.app='';DP.L.dir=''}return renderFiles()}).then(function(){tabHook('set');say('Removed '+p.gh+' (files are in the bin).')})}).catch(function(x){say('Could not remove: '+((x&&x.message)||x),true)})})});
+var _thDup=tabHook;tabHook=function(t){_thDup(t);if(t==='set')dupDraw()};
 $('ver').textContent='v'+CFG.version;
 $('prompt').value=LS.get('aibox_draft',presets[0].text);$('ptitle').value=presets[0].title;renderPresets(0);buildApps();theme();split().then(renderFiles).then(checkShared).then(function(){return sync()});
 TASKS.apk=['Add a new feature and build APK','Add the requested feature, then set up the APK build as described below.'];
@@ -2812,7 +2835,7 @@ var _dpDraw513=dpDraw;dpDraw=function(P){_dpDraw513(P);if(P==='R'){try{ghtFetch(
 
 function qLoad(){if(!fp()){DQ.ph=[];DQ.msg='Phone folder access works in the installed app.';return Promise.resolve()}
   var m=jget('aibox_src')||{},r=jget('aibox_root'),jobs=[],out={};Object.keys(m).forEach(function(k){jobs.push({uri:m[k].uri,app:k})});if(r)jobs.push({uri:r.uri,app:''});
-  if(!jobs.length){DQ.ph=[];DQ.msg='No phone folder linked yet. Use Upload app folder in the Files tab, or choose a folder in Settings.';return Promise.resolve()}
+  if(!jobs.length){DQ.ph=[];DQ.msg='No phone folder linked yet. Use Upload app folder in the Files tab, or tap Choose phone folder.';return Promise.resolve()}
   DQ.msg='';
   return jobs.reduce(function(c,j){return c.then(function(){return fp().list({uri:j.uri}).then(function(x){(x.files||[]).forEach(function(f){var full=j.app?j.app+'/'+f.path:f.path;if(full.indexOf('/')<0)return;if(out[full]&&!j.app)return;out[full]={full:full,size:f.size,t:f.mtime||0,uri:j.uri,id:f.id}})},function(){DQ.msg='A phone folder is not readable. Choose it again in Settings.'})})},Promise.resolve()).then(function(){DQ.ph=Object.keys(out).map(function(k){return out[k]})})}
 function qAll(P){var s=DQ[P],a;
@@ -2828,7 +2851,7 @@ function qSum(){$('dqsum').textContent='Ticked: phone '+Object.keys(DQ.L.sel).le
 function qAct(P){DQ.act=P;$('paL').classList.toggle('act',P==='L');$('paR').classList.toggle('act',P==='R');qSum()}
 function qDraw(P){var s=DQ[P],el=$(P==='L'?'paLl':'paRl');qBuild(P);
   $(P==='L'?'paLt':'paRt').textContent=(P==='L'?'📱 Phone':'🗂 App storage')+(s.app?' / '+s.app+(s.dir?' / '+s.dir:''):'');
-  el.innerHTML=s.items.map(function(x,i){return '<div class="f dpr"><input type="checkbox" data-qc="'+P+'" data-i="'+i+'"'+(s.sel[x.rel]?' checked':'')+' aria-label="Tick"><div class="n" data-qn="'+P+'" data-i="'+i+'"><b>'+dpIcon(x.n,x.d)+' '+esc(x.n)+'</b><small>'+(x.d?'folder':kb(x.size||0))+(x.t?' · '+ts(x.t):'')+'</small></div></div>'}).join('')||'<div class="empty">'+esc(P==='L'&&DQ.msg?DQ.msg:'Empty.')+'</div>';
+  el.innerHTML=s.items.map(function(x,i){return '<div class="f dpr"><input type="checkbox" data-qc="'+P+'" data-i="'+i+'"'+(s.sel[x.rel]?' checked':'')+' aria-label="Tick"><div class="n" data-qn="'+P+'" data-i="'+i+'"><b>'+dpIcon(x.n,x.d)+' '+esc(x.n)+'</b><small>'+(x.d?'folder':kb(x.size||0))+(x.t?' · '+ts(x.t):'')+'</small></div></div>'}).join('')||'<div class="empty">'+(P==='L'&&fp()?'<button type="button" class="pri" data-qpick="1" style="width:100%;min-height:48px;margin-bottom:8px">📁 Choose phone folder</button>':'')+esc(P==='L'&&DQ.msg?DQ.msg:'Empty.')+'</div>';
   qSum();try{twinPA()}catch(e){}}
 function qFiles(P){var s=DQ[P],all=qAll(P),out=[],seen={};
   Object.keys(s.sel).forEach(function(k){var it=s.sel[k];all.forEach(function(f){if((it.d?f.rel.indexOf(k+'/')===0:f.rel===k)&&!seen[f.full]){seen[f.full]=1;out.push(f)}})});return out}
@@ -2881,6 +2904,7 @@ $('dppa').addEventListener('click',function(e){e.stopPropagation();var t;
   if(t=e.target.closest('[data-qall]')){var Q=t.dataset.qall,sl=DQ[Q],it=sl.items.slice(),all=it.length&&it.every(function(z){return sl.sel[z.rel]});qAct(Q);sl.sel={};if(!all)it.forEach(function(z){sl.sel[z.rel]=z});qDraw(Q);say(!it.length?'Nothing to tick here.':all?'Unticked all.':'Ticked '+it.length+' item(s).');return}
   if(t=e.target.closest('.dph')){qAct(t.dataset.qh)}});
 $('dppa').addEventListener('change',function(e){var c=e.target.closest('[data-qc]');if(!c)return;var P=c.dataset.qc,x=DQ[P].items[+c.dataset.i];if(!x)return;qAct(P);if(c.checked)DQ[P].sel[x.rel]=x;else delete DQ[P].sel[x.rel];qSum()});
+$('dppa').addEventListener('click',function(e){if(e.target.closest('[data-qpick]'))pickDir(function(d){LS.set('aibox_root',JSON.stringify(d));DQ.ph=0;DQ.L.app='';DQ.L.dir='';DQ.L.sel={};DQ.msg='';qLoad().then(function(){qDraw('L')}).catch(function(x){say('Folder not readable: '+((x&&x.message)||x),true)})})});
 $('dqcp').onclick=qToApp;$('dqph').onclick=qToPhone;$('dqdel').onclick=qDel;
 $('q').addEventListener('input',function(){if(DQ.pair==='PA'){qDraw('L');qDraw('R')}});
 var _rf515=renderFiles;renderFiles=function(){return _rf515().then(function(r){if(DQ.pair==='PA'&&tab==='files')qDraw('R');return r})};
@@ -2894,12 +2918,12 @@ var RF={t:0,busy:false,keep:false};
 var _dpDraw4=dpDraw;dpDraw=function(P){var el=$(P==='L'?'dpLl':'dpRl'),st=el.scrollTop;_dpDraw4(P);if(RF.keep)el.scrollTop=st};
 var _qDraw=qDraw;qDraw=function(P){var el=$(P==='L'?'paLl':'paRl'),st=el.scrollTop;_qDraw(P);if(RF.keep)el.scrollTop=st};
 function dpRefresh(quiet){if(RF.busy||DP.busy||DQ.busy)return Promise.resolve();RF.busy=true;RF.keep=!!quiet;if(!quiet)say('Refreshing…');
-  var ph=(fp()&&!busy&&(!quiet||SA()))?Promise.resolve(sync(true)).catch(function(){}):Promise.resolve();
+  var ph=Promise.resolve();
   return ph.then(function(){
     if(DQ.pair==='PA')return qReload();
     var job=(GH.token&&!DP.R.repo)?ghx('GET','/user/repos?per_page=100&sort=pushed&affiliation=owner').then(function(r){G.repos=r}).catch(function(){}):Promise.resolve();
     return job.then(dpReload)})
-  .then(function(){RF.t=Date.now();if(!quiet){var n=DQ.pair==='PA'?(DQ.ph||[]).length:DP.L.items.length;say('Refreshed · phone folder, app storage'+(DQ.pair==='PA'?'':' and GitHub')+' are up to date.')}})
+  .then(function(){RF.t=Date.now();if(!quiet){var n=DQ.pair==='PA'?(DQ.ph||[]).length:DP.L.items.length;say('Refreshed. Nothing was copied.')}})
   .catch(function(e){if(!quiet)say('Refresh failed: '+((e&&e.message)||e),true)}).then(function(){RF.busy=false;RF.keep=false})}
 function dpAuto(force){if(document.hidden||tab!=='files')return;if(!force&&Date.now()-RF.t<20000)return;dpRefresh(true)}
 document.addEventListener('visibilitychange',function(){if(!document.hidden){setTimeout(function(){dpAuto(false);if(tab==='gh'&&!$('avpS').classList.contains('hidden'))asLoad(true,true)},400)}});
