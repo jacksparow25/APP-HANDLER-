@@ -341,6 +341,37 @@ html body #lkbtn{border-color:transparent;color:#0d9488;background:color-mix(in 
 html body #lkbtn.on{color:#fff;background:#0d9488}
 html body #ixbulb.on{border-color:#d99a06}
 html body #trbtn{border-color:transparent;color:#fff;background:linear-gradient(120deg,#1f6feb,#7c4ddb)}
+/* compact */
+html body section{padding:11px;margin-bottom:8px}
+html body h2{margin-bottom:4px}
+html body .btnrow,html body .grid{margin-top:6px}
+html body button.big{margin-top:6px;padding:8px 12px;min-height:46px !important}
+html body textarea#areq{min-height:72px}
+html body #t-gh button[style*="margin-top:8px"]{margin-top:6px !important}
+html body #trbtn{width:44px;height:44px;min-height:44px;margin-top:4px}
+html body #fsync{padding:6px 11px}
+html body #fsync .sech{margin:0;min-height:44px}
+html body #asrcn:empty,html body #usinfo:empty{display:none}
+html body #relbox{gap:6px}
+html body #relbox .rel{gap:2px;padding:8px 6px}
+html body #relbox .relic{width:36px;height:36px;font-size:1rem}
+html body #relbox details summary{margin-top:0;min-height:44px;line-height:44px}
+html body #relbox .row{gap:4px;flex-wrap:nowrap;width:100%}
+html body #relbox .row button{flex:1;min-width:0;min-height:44px;padding:4px;white-space:nowrap}
+#areqw{position:relative;margin-top:6px}html body #areqw textarea#areq{margin:0;padding-right:96px;min-height:76px}
+html body #areqw textarea#areq{min-height:70px;height:70px}#areqi{position:absolute;top:4px;right:4px;display:flex}#areqi label{width:44px;height:44px;display:grid;place-items:center;font-size:1.15rem;border-radius:12px;cursor:pointer;transition:background .2s}#areqi label:active{background:color-mix(in srgb,var(--acc) 18%,transparent)}
+html body #t-send>section select{margin-top:6px;min-height:44px}
+html body #t-send>section>h2,html body #t-send>section>.sech{margin-bottom:0}
+html body #fbrow{margin-top:6px !important}html body #fbrow .btnrow{margin-top:0;justify-content:flex-start}
+html body #fbrow .btnrow>button{flex:0 0 auto;min-height:44px;padding:4px 12px;font-size:.78rem;border-radius:12px}
+#ahrow{display:flex;flex-wrap:wrap;gap:0 6px;align-items:center}html body #ahrow>select{flex:1;width:0;min-width:0}#ahrow>.note{order:3;flex-basis:100%}#ahrow>.note:empty{display:none}
+html body #ahrow>.btnrow{margin-top:6px}html body #ahrow>.btnrow>button{flex:0 0 auto;min-width:44px !important;min-height:44px;padding:0 8px}
+html body #arow3>button{min-height:44px;padding:4px;font-size:.8rem;white-space:nowrap}
+html body #arow3>button{font-size:.74rem;padding:4px 2px;overflow:hidden}
+html body #ahtml+.btnrow>button{min-height:44px;padding:4px 2px;font-size:.72rem;white-space:nowrap}
+html body #ahtml{margin-top:6px}
+#fsrow{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;margin-bottom:8px}html body #fsrow>#fsync{flex:1 1 100%;min-width:0;margin:0}html body #fsrow>#fsync.cb-closed{flex:0 1 calc(50% - 4px)}
+html body #fsrow>#trbtn{margin:0 0 0 auto;flex:none}
 </style>
 </head>
 <body>
@@ -351,7 +382,7 @@ html body #trbtn{border-color:transparent;color:#fff;background:linear-gradient(
 <section><h2>Send an app</h2>
 <select id="asel" aria-label="App" style="margin-top:0"></select>
 <select id="atask" aria-label="Task"></select><p class="note" id="atnote" style="margin:4px 2px 0"></p>
-<textarea id="areq" placeholder="What do you want done? Example: add a dark mode button on the home screen. It should stay after closing the app."></textarea>
+<div id="areqw"><textarea id="areq" placeholder="What do you want done?"></textarea><div id="areqi"><label title="Add screenshot" aria-label="Add screenshot">📷<input id="ashot" type="file" accept="image/*" multiple hidden></label><label title="Add files" aria-label="Add files">📎<input id="afadd" type="file" multiple hidden></label></div></div>
 <div id="aidea" class="btnrow hidden" style="margin-top:6px"><select id="aideasel" aria-label="My ideas" style="margin-top:0;flex:2;min-width:0"></select><button id="aideabtn" type="button" class="sm" style="flex:1">📥 Paste idea</button></div>
 <div id="fbrow" style="margin-top:8px"><div class="btnrow"><button id="fbask" type="button">🧩 Ask for feature file</button><button id="fbadd" type="button" class="pri">➕ Add this feature</button></div><p class="note" id="fbnote" style="margin:4px 2px 0"></p></div>
 <details id="incbox" class="card"><summary><span>📦 What to include<span class="cnt" id="incn"></span></span></summary><div class="in"><p class="note" style="margin-top:0">Tick what the AI must include. Add your own features one by one.</p><div id="incl"></div>
@@ -362,8 +393,8 @@ html body #trbtn{border-color:transparent;color:#fff;background:linear-gradient(
 <div id="fxact" class="row hidden"><button id="fxall" type="button">Tick all</button><button id="fxadd" type="button" class="pri" style="margin-top:0">Add ticked</button></div>
 <textarea id="fxpaste" placeholder="Or paste a feature list from any AI, one per line" style="min-height:70px"></textarea><button id="fxpadd" type="button" style="width:100%;margin-top:8px">Add pasted lines</button>
 </div></details>
-<select id="ahand" aria-label="Handover prompt"></select><p class="note" id="ahnote" style="margin:4px 2px 0"></p>
-<div class="btnrow"><button id="anew" type="button">＋ New prompt</button><button id="ahedit" type="button">✏️ Edit</button><button id="ahdel" type="button" class="bad">🗑 Delete</button></div>
+<div id="ahrow"><select id="ahand" aria-label="Handover prompt"></select><p class="note" id="ahnote" style="margin:4px 2px 0"></p>
+<div class="btnrow"><button id="anew" type="button" aria-label="New prompt">＋</button><button id="ahedit" type="button" aria-label="Edit">✏️</button><button id="ahdel" type="button" class="bad" aria-label="Delete">🗑</button></div></div>
 <button id="aself" type="button" class="pri hidden">🛠 AI box self-update handover</button>
 <div id="adv" class="hidden">
 <select id="saved" aria-label="Saved prompts"></select>
@@ -380,10 +411,8 @@ html body #trbtn{border-color:transparent;color:#fff;background:linear-gradient(
 <p class="note">Pick Claude, ChatGPT, Gemini or any AI app. Files and prompt go together.</p>
 </details>
 </div>
-<button id="amore" class="big">Add more files ▾</button><div id="awrap" class="hidden"><select id="aapp" aria-label="App filter"></select><div class="row"><select id="asort" aria-label="Sort"><option value="az">Name A → Z</option><option value="za">Name Z → A</option><option value="new">Newest first</option><option value="old">Oldest first</option><option value="big">Largest first</option><option value="small">Smallest first</option></select><select id="atype" aria-label="File type"><option value="all">All types</option><option value="html">HTML</option><option value="code">Code (js, json, yml)</option><option value="note">Notes (md, txt)</option><option value="img">Images</option><option value="other">Other</option></select></div><div class="row"><button id="aall" type="button">Tick all</button><button id="anone" type="button">Untick all</button></div><div id="afiles"></div></div>
+<div id="arow3" class="btnrow"><button id="amore" type="button">More files ▾</button><button id="apick" type="button">🤖 AI picks</button><button id="askb" type="button">🧩 Skills ▾</button></div><div id="awrap" class="hidden"><select id="aapp" aria-label="App filter"></select><div class="row"><select id="asort" aria-label="Sort"><option value="az">Name A → Z</option><option value="za">Name Z → A</option><option value="new">Newest first</option><option value="old">Oldest first</option><option value="big">Largest first</option><option value="small">Smallest first</option></select><select id="atype" aria-label="File type"><option value="all">All types</option><option value="html">HTML</option><option value="code">Code (js, json, yml)</option><option value="note">Notes (md, txt)</option><option value="img">Images</option><option value="other">Other</option></select></div><div class="row"><button id="aall" type="button">Tick all</button><button id="anone" type="button">Untick all</button></div><div id="afiles"></div></div>
 <div class="btnrow" id="asrcrow"><button type="button" id="asrcP">📱 Phone storage</button><button type="button" id="asrcG">🐙 GitHub <span class="ghdot"></span></button></div><p class="note" id="asrcn" style="margin:2px 2px 0"></p>
-<div class="btnrow"><label class="btn">📷 Add screenshot<input id="ashot" type="file" accept="image/*" multiple hidden></label><label class="btn">📎 Add files<input id="afadd" type="file" multiple hidden></label></div>
-<div class="btnrow"><button id="apick" type="button">🤖 AI picks files</button><button id="askb" type="button">🧩 Skills ▾</button></div>
 <div id="apickbox" class="hidden"><textarea id="apaste" placeholder="Paste the AI answer here (the file names it chose)" style="min-height:90px"></textarea><button id="atick" type="button" class="pri">Tick the files it named</button><p class="note">The AI gets only the file names and sizes. Paste its reply and the app ticks those files for you.</p></div>
 <div id="askw" class="hidden"><div id="askl"></div><p class="note" id="askn"></p><input id="askt" type="text" placeholder="New skill name" autocomplete="off"><textarea id="aska" placeholder="One short instruction the AI must always follow." style="min-height:70px"></textarea><button id="askadd" type="button" class="pri">Add skill</button><p class="note">Ticked skills are added to every prompt from this tab. Each skill costs a few tokens, so keep only what you need.</p></div>
 <p class="note" id="asize"></p>
@@ -413,7 +442,7 @@ html body #trbtn{border-color:transparent;color:#fff;background:linear-gradient(
 <div class="dp" id="paL"><div class="dph" data-qh="L"><b id="paLt"></b><span><button type="button" class="sm" data-qall="L" aria-label="Tick all">✔</button><button type="button" class="sm" data-qref="L" aria-label="Refresh">↻</button><button type="button" class="sm" data-qup="L" aria-label="Up">↑</button></span></div><div class="dpl" id="paLl"></div></div>
 <div class="dp" id="paR"><div class="dph" data-qh="R"><b id="paRt"></b><span><button type="button" class="sm" data-qall="R" aria-label="Tick all">✔</button><button type="button" class="sm" data-qref="R" aria-label="Refresh">↻</button><button type="button" class="sm" data-qup="R" aria-label="Up">↑</button></span></div><div class="dpl" id="paRl"></div></div>
 </div>
-<button type="button" id="trbtn" aria-expanded="false" aria-label="Open transfer box">⇄</button><div class="dpops hidden" id="dpopsPA"><div class="fx-t">⇄ Transfer ticked files</div><div class="note" id="dqsum" style="margin:0"></div>
+<div class="dpops hidden" id="dpopsPA"><div class="fx-t">⇄ Transfer ticked files</div><div class="note" id="dqsum" style="margin:0"></div>
 <div class="btnrow"><button id="dqcp" type="button">Copy → App storage</button><button id="dqph" type="button">Copy → Phone</button></div>
 <div class="btnrow"><button id="dqra" type="button">Replace → App storage</button><button id="dqrp" type="button">Replace → Phone</button></div>
 <button id="dqdel" type="button" class="bad" style="width:100%">🗑 Delete ticked</button>
@@ -427,7 +456,7 @@ html body #trbtn{border-color:transparent;color:#fff;background:linear-gradient(
 
 <button id="dpdel" type="button" class="bad" style="width:100%">🗑 Delete ticked</button>
 <div class="note" id="dpact" style="margin:0"></div></div>
-<section id="fsync" class="fsx"><div class="sech"><h2>🔁 Folder sync</h2><span class="fsflow">Phone ⇄ App storage ⇄ GitHub</span></div>
+<div id="fsrow"><section id="fsync" class="fsx"><div class="sech"><h2>🔁 Folder sync</h2><span class="fsflow">Phone ⇄ App storage ⇄ GitHub</span></div>
 <div class="fsmap fs3"><button type="button" id="st1" data-st="1"><span class="em">📱</span><b>Phone</b><small>File Explorer<br>folder</small></button><span>⇄</span><button type="button" id="st2" data-st="2"><span class="em">🗂</span><b>App storage</b><small>Inside<br>AI box</small></button><span>⇄</span><button type="button" id="st3" data-st="3"><span class="em">🐙</span><b>GitHub</b><small>Online<br>repos</small></button></div>
 <button id="fsnow" type="button" class="pri">Sync all now</button>
 <div class="btnrow"><button id="fscheck" type="button">Check folders</button></div>
@@ -446,7 +475,7 @@ html body #trbtn{border-color:transparent;color:#fff;background:linear-gradient(
 <select id="fsapp" aria-label="App" style="margin-top:0"></select>
 <select id="fsout" aria-label="How to copy"><option value="add">Only add files the phone folder does not have</option><option value="rep">Replace the files in the phone folder</option></select>
 <div class="btnrow"><button id="fsput" type="button" class="pri">💾 Copy to phone folder</button><button id="fszip" type="button">📦 Save as ZIP</button></div>
-<p class="note">Replaced files go to the Recycle bin first. If this app version cannot write to the folder, a ZIP is saved to Downloads.</p></div></details></section>
+<p class="note">Replaced files go to the Recycle bin first. If this app version cannot write to the folder, a ZIP is saved to Downloads.</p></div></details></section><button type="button" id="trbtn" aria-expanded="false" aria-label="Open transfer box">⇄</button></div>
 <section id="usync"><div class="sech"><h2>🔨 Build</h2><button id="usref" type="button" class="mini" aria-label="Check">↻</button></div><p class="note" id="usinfo" style="margin-top:0">Phone storage → GitHub. Only new and different files are uploaded.</p><label class="chk"><input type="checkbox" id="usbuild"> Build the app after syncing</label><button id="usall" type="button" class="pri" style="width:100%;margin-top:8px">⇅ Sync all apps</button><div id="uslist"></div><button id="ustick" type="button" style="width:100%;margin-top:8px">Sync ticked apps</button></section>
 <div id="fact"><button id="fpub" class="pri" style="min-height:52px">🚀 Build APK</button><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><button id="fuse">🤖 Ask AI</button><button id="fupd">📥 Update files</button><button id="fgh">⬆ Push only</button><button id="fdual">📱 ⇄ 🐙 Move / copy</button><button id="fpin">☆ Pin app</button><button id="fdel" class="bad">Delete folder</button></div></div>
 <details class="card"><summary>＋ Add files or app</summary><div class="in">
@@ -485,10 +514,10 @@ html body #trbtn{border-color:transparent;color:#fff;background:linear-gradient(
 <button id="ghgo" type="button" class="hidden" style="width:100%;margin-top:8px">Push an app to GitHub…</button>
 <button id="ghapk" type="button" style="width:100%;margin-top:8px">Download latest APK</button>
 <div class="row"><button id="ghopen" type="button">Repo</button><button id="ghact" type="button">Actions</button><button id="ghrel" type="button">Releases</button></div>
-<div class="gh3">Desktop-style file access</div><div class="btnrow"><button id="gdev" type="button">🖥 Editor</button><button id="gfiles" type="button">📂 Files</button><button id="gupl" type="button">⬆ Upload</button></div><p class="note">Opens the chosen repository in your browser. For a desktop layout, tick “Desktop site” in Chrome’s ⋮ menu.</p>
+<div class="gh3">File access</div><div class="btnrow"><button id="gdev" type="button">🖥 Editor</button><button id="gfiles" type="button">📂 Files</button><button id="gupl" type="button">⬆ Upload</button></div><p class="note">Opens the chosen repository in your browser. For a desktop layout, tick “Desktop site” in Chrome’s ⋮ menu.</p>
 <button id="ghmkopen" type="button" style="width:100%;margin-top:8px">＋ Create repository ▾</button>
-<div id="ghmkbox"><input type="text" id="ghnew" placeholder="New repository name" autocomplete="off" autocapitalize="off" spellcheck="false"><label class="chk"><input type="checkbox" id="ghpriv"> Private (public is needed for in-app updates)</label><button class="pri" id="ghmk" type="button">Create repository</button></div>
-<button id="ghdelopen" type="button" class="bad" style="width:100%;margin-top:8px">🗑 Delete a repository…</button>
+<div id="ghmkbox"><input type="text" id="ghnew" placeholder="New repository name" autocomplete="off" autocapitalize="off" spellcheck="false"><label class="chk"><input type="checkbox" id="ghpriv"> Private (no in-app updates)</label><button class="pri" id="ghmk" type="button">Create repository</button></div>
+<button id="ghdelopen" type="button" class="bad hidden" style="width:100%;margin-top:8px">🗑 Delete a repository…</button>
 <button id="ghdelmulti" type="button" class="bad" style="width:100%;margin-top:8px">🗑 Delete several repositories…</button></section>
 <section id="avsec"><div class="btnrow seg" style="margin-top:0"><button id="avtA" type="button" class="on">Available apps</button><button id="avtH" type="button">Available html</button><button id="avtS" type="button">Assets</button></div>
 <div id="avpA"><p class="note" id="avanote"></p><button id="avarefresh" type="button" style="width:100%">Refresh from GitHub</button><div id="avalist"></div></div>
@@ -932,7 +961,7 @@ function renderApp(){var app=$('asel').value;if(app!==shown){picked={};shown=app
 function size(){var n=chosen(true).all.reduce(function(t,f){return t+(/\.(png|jpe?g|webp|zip|apk)$/i.test(f.name)?0:f.size)},0);$('asize').textContent=$('asel').value?'Code + prompt sends about '+Math.round(n/4000)+'k tokens of text if the AI reads it all.':''}
 $('asel').onchange=function(){AF='';renderApp()};$('aapp').onchange=function(){var v=this.value;if(v==='*'){AF='*';return renderApp()}AF='';if(v){asFill(v);$('asel').value=v}renderApp()};
 $('asort').onchange=$('atype').onchange=renderApp;
-$('amore').onclick=function(){this.textContent=$('awrap').classList.toggle('hidden')?'Add more files ▾':'Add more files ▴'};
+$('amore').onclick=function(){this.textContent=$('awrap').classList.toggle('hidden')?'More files ▾':'More files ▴'};
 $('aself').onclick=function(){$('anew').onclick()};
 $('ahand').onchange=function(){setHand($('asel').value,this.value);size();if(!$('adv').classList.contains('hidden'))edLoad()};
 $('afiles').onchange=function(e){var c=e.target.closest('[data-p]');if(c){picked[c.dataset.p]=c.checked;size()}};
@@ -1032,7 +1061,7 @@ function hoSave(){if(!HOP)return;var a=hoAll(),c=a[HOP.app]||{},h=c.h||{},log=c.
 function askTask(withHtml){var d=document.createElement('dialog');d.innerHTML='<p><b>No task typed.</b><br>Will you type it in the AI app?</p><div class="row"><button type="button" class="pri">Yes, send now</button><button type="button">No, type here</button></div>';
   document.body.appendChild(d);var b=d.querySelectorAll('button');function close(){d.close();d.remove()}b[0].onclick=function(){close();HOW=1;sendApp(withHtml)};b[1].onclick=function(){close();$('areq').focus()};d.addEventListener('cancel',function(){d.remove()});d.showModal()}
 var BESTUI='\n\n## Design\nUse your best UI design skill on every screen you add or change: clear hierarchy, consistent spacing and radius, one accent colour, touch targets 44px or more, readable in light and dark, short smooth transitions. No generic template look. Keep the rest of the current look unless I ask for a redesign. No new external files if the app works offline.';
-var LIMITR='If the usage or length limit may not be enough to finish, do not stop half way. Plan small parts first, finish and return working complete files for what you can, then give a copy-ready "Continue in a new chat" note: the request, what is done, what is left (in order), files to attach (use the newest ones you returned), and the functions to edit.';
+var LIMITR='If the usage or length limit may not be enough to finish, warn me BEFORE it runs out and do not stop half way. Plan small parts first, then finish and return working complete files for what you can. Then give a full, copy-ready "Continue in a new chat" note that a new AI can follow without this chat: (a) the app and my request; (b) what is done and checked; (c) what you were going to do next, step by step in order: what changes, how, why, and in which functions and ids; (d) decisions made and things not to touch; (e) files to attach (the newest ones you returned, with bytes and sha256); (f) how to test it.';
 function howTo(app,fs,req){var hs={};fs=fs.filter(function(f){return !hoDup(f)});var k=TASKS[$('atask').value],h=$('ahand').value;if(h&&hoDup({name:h}))h='';var t='# How to read this app: '+app+'\nMade: '+new Date().toLocaleString()+'\n\n## Task: '+k[0]+'\n'+k[1]+(/^(apk|way)$/.test($('atask').value)?buildText('a'):'')+'\nRequest: '+(req||'(I will tell you next)')+BESTUI+'\n\n## Save tokens\n1. Read this file'+(h&&h.slice(0,2)!=='p:'?' and '+leaf(h):'')+' first.\n2. Never read or print a whole code file. Use the map, then grep -n and sed -n A,Bp to open only the needed lines.\n3. No unrelated review or explanation.\n4. Keep saved user data working.\n5. Return every changed file COMPLETE, as a download with the same file name, not code in chat. Do this without being asked.\n6. Read and edit the file with small targeted changes to save tokens, but the file you return must be the whole updated file, never a patch or snippet. Do not re-read a file after editing; run the syntax check only.\n7. '+LIMITR+''+OUT+incText()+skillsText()+'\n\n## Exact file names (strict)\nName every returned file exactly like the repo file so I can replace it without renaming. The main page is index.html. Never add a version, date, copy number or suffix, even if the attached file name has one (APP--v1_2_3.html is returned as index.html). The version goes inside the app only.'+(fs.length?'\nNames to use: '+fs.map(function(f){return base(f.name).replace(/--v[\d_.]+(?=\.\w+$)/,'')}).join(', '):'')+'\n\n## Files attached\n';
   var fp=Promise.all(fs.map(function(f){var h=(window.crypto&&crypto.subtle&&f.size<8e6)?f.blob.arrayBuffer().then(function(b){return crypto.subtle.digest('SHA-256',b)}).then(function(d){return Array.prototype.map.call(new Uint8Array(d),function(x){return ('0'+x.toString(16)).slice(-2)}).join('').slice(0,12)}).catch(function(){return ''}):Promise.resolve('');return h.then(function(x){hs[base(f.name)]=x;return '- '+base(f.name)+' ('+kb(f.size)+', '+f.size+' bytes'+(x?', sha256 '+x:'')+')'})}));
   var own='';
@@ -1758,7 +1787,7 @@ $('prompt').value=LS.get('aibox_draft',presets[0].text);$('ptitle').value=preset
 TASKS.apk=['Add a new feature and build APK','Add the requested feature, then set up the APK build as described below.'];
 (function(){var t=$('atask'),v=t.value;t.insertAdjacentHTML('afterbegin','<option value="apk">Build APK (new feature)</option>');t.value=v;buildPick('a',t);buildPick('c',$('req'));
   t.options[0].text='Task: Build APK (new feature)';t.insertAdjacentHTML('afterbegin','<option value="new">Task: Build a new app</option>');t.value=v;
-  var show=function(){var n=t.value==='new';$('abuild').classList.toggle('hidden',!n&&t.value!=='apk'&&t.value!=='way');$('asel').classList.toggle('hidden',n);$('ahtml').textContent=n?'Send new app prompt':'Send code + prompt';['aprompt','anew','ahand','amore','acode'].forEach(function(i){$(i).classList.toggle('hidden',n)});aibShow();if(n){$('awrap').classList.add('hidden');$('amore').textContent='Add more files ▾'}hidePre()};
+  var show=function(){var n=t.value==='new';$('abuild').classList.toggle('hidden',!n&&t.value!=='apk'&&t.value!=='way');$('asel').classList.toggle('hidden',n);$('ahtml').textContent=n?'Send new app prompt':'Send code + prompt';['aprompt','anew','ahand','amore','acode'].forEach(function(i){$(i).classList.toggle('hidden',n)});aibShow();if(n){$('awrap').classList.add('hidden');$('amore').textContent='More files ▾'}hidePre()};
   t.addEventListener('change',show);$('away').onchange=$('adev').onchange=hidePre;show()})();
 $('sendto').innerHTML=opts([['','Share list (attaches files)']].concat(APPS.map(function(a){return[a.id,a.n]})),LS.get('aibox_sendto',LS.get('aibox_app','')));
 $('sendto').onchange=function(){LS.set('aibox_sendto',this.value)};
@@ -1769,8 +1798,8 @@ function fileBtns(e){var ed=e.target.closest('[data-ed]'),rm=e.target.closest('[
 $('files').addEventListener('click',fileBtns);$('afiles').addEventListener('click',fileBtns);
 function handFile(){var h=$('ahand').value;return h&&h.slice(0,2)!=='p:'?h:''}
 $('ahedit').onclick=function(){var n=handFile();if(n)return openEdit(n);edOpen()};
-$('ahdel').onclick=function(){var n=handFile(),b=this,h=$('ahand').value;if(n)return twice('hd',b,'🗑 Delete',function(){var app=$('asel').value;trash(n).then(function(){setHand(app,'');return renderFiles()}).then(function(){say('Moved '+leaf(n)+' to the bin.')})});
-  var i=presets.findIndex(function(p){return 'p:'+p.title===h});if(i<0)return say('Choose a prompt first.',true);twice('hd',b,'🗑 Delete',function(){presets.splice(i,1);savePresets();renderPresets(-1);edUse('');say('Prompt deleted.')})};
+$('ahdel').onclick=function(){var n=handFile(),b=this,h=$('ahand').value;if(n)return twice('hd',b,'🗑',function(){var app=$('asel').value;trash(n).then(function(){setHand(app,'');return renderFiles()}).then(function(){say('Moved '+leaf(n)+' to the bin.')})});
+  var i=presets.findIndex(function(p){return 'p:'+p.title===h});if(i<0)return say('Choose a prompt first.',true);twice('hd',b,'🗑',function(){presets.splice(i,1);savePresets();renderPresets(-1);edUse('');say('Prompt deleted.')})};
 $('apick').onclick=function(){var app=$('asel').value;if(!app)return say('Choose an app first.',true);var fs=appFiles();if(!fs.length)return say('This app has no files.',true);
   var t='I will send you files from my app "'+app+'". My task: '+($('areq').value.trim()||'(not written yet, so pick the main code files)')+'\n\nBelow are all my stored files. Pick ONLY the files you need for this task. Do not ask me anything. Reply with the file names only, one per line, nothing else.\n\n'+fs.slice(0,300).map(function(f){return '- '+base(f.name)+' ('+kb(f.size)+')'}).join('\n');
   $('apickbox').classList.remove('hidden');
@@ -1779,7 +1808,7 @@ $('apick').onclick=function(){var app=$('asel').value;if(!app)return say('Choose
 $('atick').onclick=function(){var a=$('apaste').value,n=0;if(!a.trim())return say('Paste the AI answer first.',true);
   appFiles().forEach(function(f){var b=base(f.name).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');if(new RegExp('(^|[^\\w.-])'+b+'(?![\\w.-])','i').test(a)){picked[f.name]=true;n++}});
   if(!n)return say('No file names found in that text.',true);
-  renderApp();$('awrap').classList.remove('hidden');$('amore').textContent='Add more files ▴';say(n+' file(s) ticked. Check the list, then send.')};
+  renderApp();$('awrap').classList.remove('hidden');$('amore').textContent='More files ▴';say(n+' file(s) ticked. Check the list, then send.')};
 /* skills: short rules added to every prompt */
 var SKILLS=[
 ['mini','Short replies','Reply in as few words as possible. No intro, no recap, no apology.',1],
@@ -2357,7 +2386,7 @@ $('ghtoken').addEventListener('change',function(){setTimeout(ghDot,100)});
 $('nav').addEventListener('click',function(){setTimeout(ghDot,100)});
 ghDot();
 var ASRC=LS.get('aibox_asrc','phone')==='gh'?'gh':'phone',AG={repo:'',br:'main',list:[],sel:{},busy:false};
-function asrcDraw(){$('asrcP').classList.toggle('on',ASRC==='phone');$('asrcG').classList.toggle('on',ASRC==='gh');$('asrcn').textContent=ASRC==='gh'?'Add files lists your GitHub repository files.':'Add files opens your phone storage.'}
+function asrcDraw(){$('asrcP').classList.toggle('on',ASRC==='phone');$('asrcG').classList.toggle('on',ASRC==='gh');$('asrcn').textContent=ASRC==='gh'?'':''}
 $('asrcP').onclick=function(){ASRC='phone';LS.set('aibox_asrc','phone');asrcDraw()};
 $('asrcG').onclick=function(){ASRC='gh';LS.set('aibox_asrc','gh');asrcDraw();ghDot()};
 asrcDraw();
@@ -2713,7 +2742,7 @@ var _th506=tabHook;tabHook=function(t){_th506(t);if(t==='files')usRender(false)}
 var _usRender=usRender;usRender=function(force){return _usRender(force).then(function(){var L=US.list||[];
   [].forEach.call($('uslist').children,function(row,i){var r=L[i];if(!r||!row.querySelector('small'))return;row.classList.toggle('hidden',!!r.none);
     if(!r.err&&r.up)row.querySelector('small').textContent=r.up.length?r.up.length+' file(s) differ':'✅ same as GitHub'});
-  if(L.length)$('usinfo').textContent='Builds what is on GitHub.'})};
+  if(L.length)$('usinfo').textContent=''})};
 
 /* tick several: recycle bin */
 var _renderBin=renderBin;renderBin=function(){return _renderBin().then(function(){[].forEach.call($('bin').querySelectorAll('button[data-r]'),function(b){if(!b.parentNode.querySelector('input'))b.parentNode.insertAdjacentHTML('afterbegin','<input type="checkbox" data-bk="'+b.dataset.r+'" aria-label="Tick">')})})};
@@ -3113,8 +3142,8 @@ function fbAll(){var a=jget('aibox_feats');return Array.isArray(a)?a:[]}
 function fbPut(a){try{localStorage.setItem('aibox_feats',JSON.stringify(a));return true}catch(e){say('Not enough space to save the feature file.',true);return false}}
 function fbFor(app,onlyOn){return fbAll().filter(function(x){return x.app===app&&(!onlyOn||x.on!==false)})}
 function fbAdd(app,name,text){var a=fbAll(),n=leaf(name)||'FEATURE.md',i=a.findIndex(function(x){return x.app===app&&x.name===n});var o={id:i>-1?a[i].id:Date.now()+'-'+Math.floor(Math.random()*1000),app:app,name:n,text:text,t:Date.now(),on:true};if(i>-1)a[i]=o;else a.push(o);return fbPut(a)}
-function fbNote(){var a=$('asel').value,n=a?fbFor(a,true).length:0;$('fbnote').textContent=!a?'Choose an app first.':n?n+' saved feature file(s) ticked for '+a+'. “Add this feature” sends them with your code.':'No saved feature for '+a+'. Tap “Ask for feature file”, or share a feature file into AI box and tap Add as feature.'}
-function fbVis(){$('fbrow').classList.toggle('hidden',$('atask').value==='new')}
+function fbNote(){var a=$('asel').value,n=a?fbFor(a,true).length:0;$('fbnote').textContent=!a?'':n?n+' saved feature file(s) ticked for '+a+'. “Add this feature” sends them with your code.':'';$('fbnote').classList.toggle('hidden',!$('fbnote').textContent)}
+function fbVis(){var n=$('atask').value==='new';$('fbrow').classList.toggle('hidden',n);$('incbox').classList.toggle('hidden',!n)}
 function fbClear(){clearTimeout(FB.t);FB.mode='';if(FB.keep!==null){$('areq').value=FB.keep;FB.keep=null}}
 function fbShape(md,m,app){var t=FBT[m],a=md.indexOf('\n\n## Task: '),b=a>-1?md.indexOf('\nRequest: ',a):-1;
   if(a>-1&&b>a)md=md.slice(0,a)+'\n\n## Task: '+t[0]+'\n'+t[1]+md.slice(b);
