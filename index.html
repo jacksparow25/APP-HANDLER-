@@ -278,10 +278,31 @@ header h1{font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellips
 html,body{overflow-x:clip}header{gap:8px;padding-left:10px;padding-right:10px}header>div:first-child{flex:1;min-width:0}header>div:last-child{flex:none;gap:6px !important}header #menu{flex:none}.htt{min-width:0}.htt h1{margin:0}header #ver{display:block;line-height:1.2;font-size:.72rem}
 #ixbar{display:flex;gap:6px;align-items:stretch;margin:0 0 8px}#ixbulb{flex:none;width:48px;min-height:48px;margin:0;padding:0;font-size:1.25rem;border-radius:12px}#ixbulb.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}#ixbar .pairsw{flex:1;min-width:0;margin:0}#ix>.note,#dpd .dpt,#atnote,#ahnote,#asft,#asref{display:none !important}
 #aslist .rel.old>.sech{cursor:pointer;min-height:44px;margin:0}#aslist .rel.old>.sech b::after{content:' ▸';opacity:.55}#aslist .rel.old.open>.sech b::after{content:' ▾'}#aslist .rel.old:not(.open)>:not(.sech){display:none !important}
+
+/* top bar and panels */
+header .hi{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
+header #menu,header #acbtn,header #dlbtn,header #bell{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border-radius:14px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);box-shadow:none;color:var(--ink)}
+header #acbtn .acf,header #acbtn img{width:32px;height:32px;border-radius:50%}
+header #bell #bellc{top:-5px;right:-5px;min-width:20px;height:20px;line-height:16px;padding:0 4px;border-radius:10px;border:2px solid var(--bg);font-style:normal;font-weight:700;font-size:.66rem}
+header #bell #bellc.hidden{display:none}
+#drawer{width:min(90vw,370px);border-radius:0 24px 24px 0;box-shadow:var(--sh)}
+#drawer>#dtop{flex:0 1 auto;max-height:55%;padding:calc(14px + env(safe-area-inset-top,0px)) 14px 14px}
+#drawer>#dbot{flex:1 1 0;padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+#drawer .dh{margin-bottom:6px}#drawer .dh b{font-size:1.1rem}#drawer #dplus{width:44px;min-height:44px;border-radius:14px;padding:0}
+#drawer .dr{margin-top:6px}#drawer .dgo{flex:1;min-width:0;text-align:left;min-height:52px;padding:8px 12px;border-radius:14px}
+#drawer .dgo b,#drawer .dgo small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#drawer .dgo b{font-size:.92rem !important}#drawer .dgo small{font-size:.75rem !important;color:var(--dim)}
+#drawer .empty{border:1px dashed var(--line);border-radius:14px;padding:14px;text-align:center}
+dialog#ntd,dialog#dld{width:100%;max-width:640px;margin:auto auto 0;border-radius:24px 24px 0 0;border-width:1px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px))}
+dialog#ntd{height:88vh;max-height:88vh}dialog#ntd[open]{display:flex;flex-direction:column}#ntd #ntsec{flex:1 0 auto}#ntd #ntdel{min-height:48px;margin-top:12px;flex:none}
+#ntd .dx,#dld .dx{width:44px;min-height:44px;border-radius:14px}#ntd .sech button{min-width:44px;min-height:44px}
+dialog#ntd[open],dialog#dld[open]{animation:sheetup .2s ease-out}@keyframes sheetup{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
+#dld #dlbw{height:10px}#dld .big{border-radius:14px}
+#ntd .dx{position:absolute;top:16px;right:14px;margin:0}dialog#ntd #ntsec{margin:0;padding:0;border:0;background:none;box-shadow:none;backdrop-filter:none}#ntd #ntsec .sech{padding-right:52px;justify-content:flex-start;gap:8px}#ntd .sech h2{margin-right:auto}
+@media (prefers-reduced-motion:reduce){dialog#ntd[open],dialog#dld[open],#drawer[open]{animation:none}}
 </style>
 </head>
 <body>
-<header><div style="display:flex;align-items:center;gap:8px"><button id="menu" aria-label="Menu">☰</button><div class="htt"><h1>AI Handover Box</h1><span id="ver"></span></div></div><div style="display:flex;align-items:center;gap:8px"><button id="acbtn" class="ico" type="button" aria-label="Switch GitHub account">👤</button><button id="dlbtn" class="ico" type="button" aria-label="Download last built app">⬇</button><button id="bell" class="ico" type="button" aria-label="New releases" style="position:relative">🔔<i id="bellc" class="hidden"></i></button></div></header>
+<header><div style="display:flex;align-items:center;gap:8px"><button id="menu" aria-label="Menu"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><div class="htt"><h1>AI Handover Box</h1><span id="ver"></span></div></div><div style="display:flex;align-items:center;gap:8px"><button id="acbtn" class="ico" type="button" aria-label="Switch GitHub account"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-5 8-5s6.5 1 8 5"/></svg></button><button id="dlbtn" class="ico" type="button" aria-label="Download last built app"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button><button id="bell" class="ico" type="button" aria-label="New releases" style="position:relative"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><i id="bellc" class="hidden"></i></button></div></header>
 <div id="livebar" class="hidden" role="status" style="position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:50;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:8px 12px;box-shadow:0 6px 18px #0004"><b id="livetx"></b><progress id="livepg" max="100" value="0" style="width:100%;display:block"></progress></div>
 <main>
 <div id="t-send">
@@ -361,6 +382,7 @@ html,body{overflow-x:clip}header{gap:8px;padding-left:10px;padding-right:10px}he
 <div class="btnrow"><button id="dpmg" type="button">Move → GitHub</button><button id="dpmp" type="button">Move → App storage</button></div>
 <div class="btnrow"><button id="dprg" type="button">Replace → GitHub</button><button id="dprp" type="button">Replace → App storage</button></div>
 <div class="note" style="margin:0">Replace overwrites only files that already exist with the same name on the other side. Files with no match are skipped.</div>
+<button id="dpstat" type="button" style="width:100%;margin-bottom:8px">⏸ ✅ Status of ticked apps</button>
 <button id="dpdel" type="button" class="bad" style="width:100%">🗑 Delete ticked</button>
 <div class="note" id="dpact" style="margin:0"></div></div>
 <section id="fsync" class="fsx"><div class="sech"><h2>🔁 Folder sync</h2><span class="fsflow">Phone ⇄ App storage ⇄ GitHub</span></div>
@@ -1442,7 +1464,7 @@ $('acbksave').onclick=function(){var b=this,t=$('acbk').value.trim(),m=acMine(ac
   acWho(t).then(function(u){if(u.login!==m.login)return say('That token belongs to '+u.login+', not '+m.login+'.',true);var a=acAll(),x=a.filter(function(y){return y.login===m.login})[0];x.spares=(x.spares||[]).concat(t);acStore(a);$('acbk').value='';bkDraw();say('Backup token saved.')},function(e){say(e.message||'Could not check the token.',true)}).then(function(){b.disabled=false})};
 $('acbkclr').onclick=function(){twice('acbkclr',this,'Clear',function(){var a=acAll(),m=acMine(a);if(m){m.spares=[];acStore(a)}bkDraw()})};
 function acFace(x){return '<span class="acf">'+esc(x.login.charAt(0).toUpperCase())+(x.avatar?'<img src="'+esc(x.avatar)+'" alt="" onerror="this.remove()">':'')+'</span>'}
-function acDraw(){bkDraw();var a=acAll(),me=a.filter(function(x){return x.token===GH.token})[0];$('acbtn').innerHTML=me?acFace(me):'👤';
+function acDraw(){bkDraw();var a=acAll(),me=a.filter(function(x){return x.token===GH.token})[0];$('acbtn').innerHTML=me?acFace(me):'<svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-5 8-5s6.5 1 8 5"/></svg>';
   $('aclist').innerHTML=a.map(function(x){var on=x===me;return '<div class="acr'+(on?' on':'')+'"><button type="button" class="acp" data-ac="'+esc(x.login)+'">'+acFace(x)+'<span class="acn">'+esc(x.login)+'</span><b>'+(on?'✓':'')+'</b></button>'+(on?'':'<button type="button" class="acdel" data-acdel="'+esc(x.login)+'" aria-label="Remove account">✕</button>')+'</div>'}).join('')||'<p class="note">No account yet.</p>'}
 function acSync(){var t=GH.token;if(!t||acAll().some(function(x){return x.token===t}))return acDraw();acDraw();acWho(t).then(function(u){acPut(u);acDraw()},function(){})}
 function acUse(u){var a=acAll();a.forEach(function(x){if(x.token===GH.token){x.repo=GH.repo;x.branch=GH.branch}});acStore(a);GH.token=u.token;GH.repo=u.repo||'';GH.branch=u.branch||'';saveGH();location.reload()}
@@ -2166,7 +2188,7 @@ function dpToPhone(move){var L=DP.L,R=DP.R;if(!R.repo){if(Object.keys(R.sel).len
   fs.reduce(function(c,f){return c.then(function(){say('Copying '+(++n)+' of '+fs.length+'…');return ghGetBlob(R.repo,f.ref).then(function(b){var nm=app+'/'+pre+f.name,t=new Blob([b],{type:mime(nm)});return dbPut({name:nm,type:t.type,size:t.size,added:Date.now(),blob:t})})})},Promise.resolve())
   .then(function(){if(!move)return;return gqRun(function(){return commitItems(R.repo,R.br,fs.map(function(f){return{path:f.rel,mode:'100644',type:'blob',sha:null}}),'Move '+fs.length+' file(s) to phone')}).then(function(){G.tree[R.repo]=null})})
   .then(function(){return renderFiles()}).then(function(){return dpDone((move?'Moved ':'Copied ')+fs.length+' file(s) to app storage.'+(big?' '+big+' over 8 MB skipped.':''))}).catch(dpFail).then(function(){DP.busy=false})}
-function dpDel(){var P=DP.act,s=DP[P],fs=dpFiles(P),rf=P==='L'?Object.keys(s.sel).filter(function(k){return s.sel[k].d&&s.sel[k].root}):[];if(!fs.length&&!rf.length)return say('Tick files or folders on the '+(P==='L'?'app storage':'GitHub')+' side first.',true);if(DP.busy)return;
+function dpDel(){var P=DP.act,s=DP[P],fs=dpFiles(P),rf=P==='L'?Object.keys(s.sel).filter(function(k){return s.sel[k].d&&s.sel[k].root}):[];var rr=P==='R'&&!s.repo?Object.keys(s.sel):[];if(rr.length)return dpDelRepos(rr);if(!fs.length&&!rf.length)return say('Tick files or folders on the '+(P==='L'?'app storage':'GitHub')+' side first.',true);if(DP.busy)return;
   twice('dpdel',$('dpdel'),'🗑 Delete ticked',function(){DP.busy=true;var job=P==='L'?fs.reduce(function(c,f){return c.then(function(){return trash(f.ref)})},Promise.resolve()).then(function(){return dropEmpty(fs.map(function(f){return f.ref}))}).then(function(){if(rf.length){dropFolders(rf);FL=FL.filter(function(f){return rf.indexOf(dirOf(f.name))<0});if(rf.indexOf(DP.L.app)>-1){DP.L.app='';DP.L.dir=''}if(rf.indexOf(fold)>-1)fold='*'}return renderFiles()}):gqRun(function(){return commitItems(s.repo,s.br,fs.map(function(f){return{path:f.rel,mode:'100644',type:'blob',sha:null}}),'Delete '+fs.length+' file(s) from app')}).then(function(){G.tree[s.repo]=null});
     job.then(function(){return dpDone('Deleted '+(rf.length?rf.length+' folder(s) and ':'')+fs.length+' file(s)'+(P==='L'?' (moved to the bin).':'.'))}).catch(dpFail).then(function(){DP.busy=false})})}
 $('dpopen').onclick=function(){dbAll().then(function(l){FL=l;DP.L.sel={};DP.R.sel={};if(!DP.L.app&&fold!=='*'&&fold&&folders().indexOf(fold)>-1)DP.L.app=fold;dpActive(DP.act);dpDraw('L');dpDraw('R');
@@ -3018,13 +3040,16 @@ document.addEventListener('touchend',function(e){if(x===null)return;var p=e.chan
 
 /* ---- app status: Active, On hold, Finished, pin ---- */
 var AST_ALL=false,AST_UNDO=null,AST_DP={},AST_NOW='';
+function dpDelRepos(list){var own=list.filter(function(full){return G.repos.some(function(r){return r.full_name===full})});if(!own.length)return say('These repositories are not yours, so they cannot be deleted here.',true);rmOpen();own.forEach(function(full){RM.sel[full]=true});rmDraw();rmCount()}
+$('rmd').addEventListener('close',function(){if(DP.R.repo)return;DP.R.sel={};dpDraw('R');dpSum()});
+function astItem(P,x){if(P!=='R'||!x.repo)return appName(x.n);var m=jget('aibox_link')||{};return Object.keys(m).filter(function(k){return m[k]===x.rel})[0]||x.n}
 function astAll(){var o=jget('aibox_status');return o&&typeof o==='object'?o:{}}
 function astGet(n){return astAll()[n]||{}}
 function astPut(n,p){var a=astAll(),x=a[n]||{};Object.keys(p).forEach(function(k){x[k]=p[k]});a[n]=x;LS.set('aibox_status',JSON.stringify(a))}
 function astS(n){return astGet(n).s||'active'}
 function astRank(n){var x=astGet(n);return x.s==='done'?3:x.s==='hold'?2:x.p?0:1}
 function astLabel(s){return s==='done'?'✅ Finished':s==='hold'?'⏸ On hold':'Active'}
-function astNames(){return folders().map(appName).filter(function(n,i,a){return a.indexOf(n)===i}).sort(function(a,b){return astRank(a)-astRank(b)||(a<b?-1:1)})}
+function astNames(){var a=astAll();return folders().map(appName).concat(Object.keys(a).filter(function(k){return a[k].s||a[k].p})).filter(function(n,i,a){return a.indexOf(n)===i}).sort(function(a,b){return astRank(a)-astRank(b)||(a<b?-1:1)})}
 function astList(list,cur,also){var hid=0,out=list.filter(function(o){var n=appName(o[0]);if(astRank(n)<2)return true;hid++;return AST_ALL||o[0]===cur||(also&&n===appName(also))});
   out.sort(function(a,b){return astRank(appName(a[0]))-astRank(appName(b[0]))});
   out=out.map(function(o){var x=astGet(appName(o[0]));return[o[0],(x.s==='done'?'✅ ':x.s==='hold'?'⏸ ':x.p?'📌 ':'')+o[1]]});
@@ -3036,7 +3061,7 @@ phoneOpts=function(v){var c=phoneOf(v);return opts([['','Not in an app']].concat
 
 /* change a status, with undo */
 function astRefresh(){renderFiles().then(astDraw)}
-function astSet(n,p){var x=astGet(n);AST_UNDO={n:n,p:{s:x.s||'',p:x.p||0,d:x.d||0,k:x.k||0}};if(p.s!==undefined){p.d=Date.now();if(p.s==='')p.k=Date.now()}astPut(n,p);say(n+': '+(p.s!==undefined?astLabel(p.s):p.p?'pinned':'unpinned'));astRefresh()}
+function astSet(n,p){var l=[].concat(n),label=l.length>1?l.length+' apps':l[0];AST_UNDO={label:label,l:l.map(function(m){var x=astGet(m);return{n:m,p:{s:x.s||'',p:x.p||0,d:x.d||0,k:x.k||0}}})};if(p.s!==undefined){p.d=Date.now();if(p.s==='')p.k=Date.now()}l.forEach(function(m){astPut(m,p)});say(label+': '+(p.s!==undefined?astLabel(p.s):p.p?'pinned':'unpinned'));astRefresh();if(DP.L.sel)['L','R'].forEach(function(P){if(!(P==='L'?DP.L.app:DP.R.repo)){DP[P].sel={};dpDraw(P)}});dpSum()}
 function astBack(d){if(!d)return;var n=appName(d);if(astRank(n)<2)return;setTimeout(function(){gkAsk(astLabel(astS(n))+' app','Move '+n+' back to Active?',false,'Move to Active').then(function(v){if(v==='send')astSet(n,{s:''})})},300)}
 var _ast_sendLog=sendLog;sendLog=function(app,files){_ast_sendLog(app,files);astPut(appName(app),{t:Date.now()})};
 
@@ -3047,16 +3072,16 @@ function astDraw(){var names=astNames(),c={active:0,hold:0,done:0},old=Date.now(
   var idle=names.filter(function(n){var l=astLast(n);return astS(n)==='active'&&!astGet(n).p&&l&&l<old&&(astGet(n).k||0)<old})[0];
   $('astIdle').innerHTML=idle?'<div class="astbox"><span>'+esc(idle)+': nothing for 30 days. Finished?</span><button type="button" data-ai="done" data-n="'+esc(idle)+'">Mark finished</button><button type="button" data-ai="keep" data-n="'+esc(idle)+'">Keep active</button></div>':'';
   $('astList').innerHTML=names.map(function(n){var x=astGet(n),l=astLast(n);return '<div class="astrow"><span><b>'+esc(n)+'</b><small>'+(x.s==='done'&&x.d?'Finished '+fmtD(x.d):l?'Last activity '+fmtD(l):'')+'</small></span><button type="button" data-ap="'+esc(n)+'" aria-label="Pin" aria-pressed="'+(x.p?'true':'false')+'">📌</button><select data-n="'+esc(n)+'" aria-label="Status of '+esc(n)+'">'+opts([['','Active'],['hold','On hold'],['done','Finished']],x.s||'')+'</select></div>'}).join('')||'<div class="empty">No apps yet.</div>';
-  $('astUndo').innerHTML=AST_UNDO?'<div class="astbox"><span>Changed '+esc(AST_UNDO.n)+'</span><button type="button" data-au="1">Undo</button></div>':''}
+  $('astUndo').innerHTML=AST_UNDO?'<div class="astbox"><span>Changed '+esc(AST_UNDO.label)+'</span><button type="button" data-au="1">Undo</button></div>':''}
 $('astCard').addEventListener('change',function(e){var s=e.target.closest('select[data-n]');if(s)astSet(s.dataset.n,{s:s.value})});
 $('astCard').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
-  if(d.ap)astSet(d.ap,{p:astGet(d.ap).p?0:1});else if(d.ai==='done')astSet(d.n,{s:'done'});else if(d.ai==='keep'){astPut(d.n,{k:Date.now()});astDraw()}else if(d.au&&AST_UNDO){astPut(AST_UNDO.n,AST_UNDO.p);AST_UNDO=null;astRefresh()}});
+  if(d.ap)astSet(d.ap,{p:astGet(d.ap).p?0:1});else if(d.ai==='done')astSet(d.n,{s:'done'});else if(d.ai==='keep'){astPut(d.n,{k:Date.now()});astDraw()}else if(d.au&&AST_UNDO){AST_UNDO.l.forEach(function(u){astPut(u.n,u.p)});AST_UNDO=null;astRefresh()}});
 var _ast_thAst=tabHook;tabHook=function(t){_ast_thAst(t);if(t==='set')astDraw()};
 
 /* long press an app in the Files tab */
-function astOpen(n){AST_NOW=n;$('astName').textContent=n;$('astPin').textContent=astGet(n).p?'Unpin':'📌 Pin to top';$('astDlg').showModal()}
+function astOpen(n){AST_NOW=[].concat(n);$('astName').textContent=AST_NOW.length>1?AST_NOW.length+' apps':AST_NOW[0];$('astPin').textContent=astGet(AST_NOW[0]).p?'Unpin':'📌 Pin to top';$('astDlg').showModal()}
 [['astAct',''],['astHold','hold'],['astDone','done']].forEach(function(p){$(p[0]).onclick=function(){$('astDlg').close();astSet(AST_NOW,{s:p[1]})}});
-$('astPin').onclick=function(){$('astDlg').close();astSet(AST_NOW,{p:astGet(AST_NOW).p?0:1})};
+$('astPin').onclick=function(){$('astDlg').close();astSet(AST_NOW,{p:astGet(AST_NOW[0]).p?0:1})};
 $('astCancel').onclick=function(){$('astDlg').close()};
 var _ast_backAst=window.appBack;window.appBack=function(){if($('astDlg').open){$('astDlg').close();return true}return _ast_backAst()};
 (function(){var t=null,x=0,y=0,fired=false,box=$('files');function clr(){if(t){clearTimeout(t);t=null}}
@@ -3076,9 +3101,10 @@ var _ast_backAst=window.appBack;window.appBack=function(){if($('astDlg').open){$
   group()})();
 
 /* dual view: hide on hold and finished apps at the top level */
-var _ast_dpBuild=dpBuild;dpBuild=function(P){_ast_dpBuild(P);var s=DP[P];s.astHid=0;if(!s.items.length||!s.items[0].root)return;var all=s.items;s.astHid=all.filter(function(x){return astRank(appName(x.n))>1}).length;
-  s.items=all.filter(function(x){return AST_DP[P]||astRank(appName(x.n))<2}).sort(function(a,b){return astRank(appName(a.n))-astRank(appName(b.n))})};
-var _ast_dpDraw=dpDraw;dpDraw=function(P){_ast_dpDraw(P);if(!DP[P].astHid)return;var b=document.createElement('button');b.type='button';b.className='astmore';b.textContent=AST_DP[P]?'Hide on hold and finished':'Show on hold and finished ('+DP[P].astHid+')';b.onclick=function(){AST_DP[P]=!AST_DP[P];dpDraw(P)};$(P==='L'?'dpLl':'dpRl').appendChild(b)};
+var _ast_dpBuild=dpBuild;dpBuild=function(P){_ast_dpBuild(P);var s=DP[P];s.astHid=0;if(!s.items.length||!s.items[0].root)return;var all=s.items;s.astHid=all.filter(function(x){return astRank(astItem(P,x))>1}).length;
+  s.items=all.filter(function(x){return AST_DP[P]||astRank(astItem(P,x))<2}).sort(function(a,b){return astRank(astItem(P,a))-astRank(astItem(P,b))})};
+var _ast_dpDraw=dpDraw;dpDraw=function(P){_ast_dpDraw(P);[].forEach.call($(P==='L'?'dpLl':'dpRl').querySelectorAll('[data-pn]'),function(el){var x=DP[P].items[+el.dataset.i],m=el.querySelector('small');if(!x||!x.root||!m)return;var t=astS(astItem(P,x));if(t!=='active')m.textContent+=' · '+astLabel(t)});if(!DP[P].astHid)return;var b=document.createElement('button');b.type='button';b.className='astmore';b.textContent=AST_DP[P]?'Hide on hold and finished':'Show on hold and finished ('+DP[P].astHid+')';b.onclick=function(){AST_DP[P]=!AST_DP[P];dpDraw(P)};$(P==='L'?'dpLl':'dpRl').appendChild(b)};
+$('dpstat').onclick=function(){var P=DP.act,s=DP[P],l=Object.keys(s.sel).filter(function(k){return s.sel[k].root}).map(function(k){return astItem(P,s.sel[k])});if(!l.length)return say('Go to the app list on the '+(P==='L'?'app storage':'GitHub')+' side and tick apps first.',true);astOpen(l)};
 astRefresh();
 })();
 </script>
