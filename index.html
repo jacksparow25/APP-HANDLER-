@@ -3350,6 +3350,29 @@ var _ast_item=astItem;astItem=function(P,x){if(P!=='R'||!x.repo)return _ast_item
 var _ast_thPane=tabHook;tabHook=function(t){_ast_thPane(t);if(t!=='files')return;if(DQ.pair==='PA'){qDraw('L');qDraw('R')}else{dpDraw('L');dpDraw('R')}};
 $('dpstat').onclick=function(){var P=DP.act,s=DP[P],l=Object.keys(s.sel).filter(function(k){return s.sel[k].root}).map(function(k){return astItem(P,s.sel[k])});if(!l.length)return say('Go to the app list on the '+(P==='L'?'app storage':'GitHub')+' side and tick apps first.',true);astOpen(l)};
 astRefresh();
+/* restore box */
+var RS={br:'main',list:[],rel:[],busy:false};
+function rsNote(t){$('rsnote').textContent=t||''}
+function rsFail(e){RS.busy=false;rsNote('');say((e&&e.message)||'Restore failed.',true)}
+function rsApps(){if(!GH.token)return rsNote('Add your GitHub token in Settings first.');if(RS.loading)return;RS.loading=true;rsNote('Loading apps…');var cur=$('rsapp').value;ghx('GET','/user/repos?per_page=100&sort=pushed&affiliation=owner').then(function(l){$('rsapp').innerHTML=opts([['','Choose an app…']].concat(l.map(function(r){return[r.full_name,r.name]})),cur);RS.loading=false;rsNote(l.length?'':'No apps found for this GitHub account.')}).catch(function(e){RS.loading=false;rsFail(e)})}
+function rsPick(){var repo=$('rsapp').value;RS.list=[];RS.rel=[];$('rslist').innerHTML='';$('rsver').innerHTML=opts([['','Choose a version…']],'');if(!repo)return rsNote('');rsNote('Loading versions…');
+  ghx('GET','/repos/'+repo).then(function(r){RS.br=r.default_branch||'main';return ghx('GET','/repos/'+repo+'/releases?per_page=50')}).then(function(l){if($('rsapp').value!==repo)return;RS.rel=l.map(function(x){return x.tag_name});$('rsver').innerHTML=opts([['','Choose a version…']].concat(l.map(function(x){return[x.tag_name,x.tag_name+' · '+fmtT(x.published_at||x.created_at)]})),'');rsNote(l.length?'':'No built versions yet. Use date and time.')}).catch(rsFail)}
+function rsFind(){var repo=$('rsapp').value,v=$('rstime').value;if(!repo)return say('Choose an app first.',true);if(!v)return say('Set the date and time.',true);rsNote('Looking…');
+  ghx('GET','/repos/'+repo+'/commits?per_page=10&sha='+encodeURIComponent(RS.br)+'&until='+encodeURIComponent(new Date(v).toISOString())).then(function(l){RS.list=l;rsNote(l.length?'The top one is how the app was at that time.':'Nothing was uploaded before that time.');
+    $('rslist').innerHTML=l.map(function(c,i){return '<div class="f"><div class="n"><b>'+esc(c.commit.message.split('\n')[0])+'</b><small>'+fmtT(c.commit.committer.date)+'</small></div><button type="button" data-rs="'+i+'" style="min-height:44px">Restore</button></div>'}).join('')}).catch(rsFail)}
+function rsVer(){var repo=$('rsapp').value,t=$('rsver').value;if(!t)return;ghx('GET','/repos/'+repo+'/commits/'+encodeURIComponent(t)).then(function(c){rsDo(c.sha,'version '+t)}).catch(rsFail);$('rsver').value=''}
+function rsNext(repo){var best=knownVer(repo);RS.rel.forEach(function(t){var v=String(t).replace(/^v/,'');if(/^\d+\.\d+\.\d+$/.test(v)&&(!best||vcmp(v,best)>0))best=v});return best?bumpVer(best):'1.0.0'}
+function rsDo(sha,label){var repo=$('rsapp').value,build=$('rsbuild').checked,ver=rsNext(repo),base='/repos/'+repo+'/git/';if(RS.busy)return;
+  if(!confirm('Restore '+repo.split('/')[1]+' to '+label+'?\n\nFiles added after that are removed. Old uploads stay in history, so you can undo this.'+(build?'\n\nThen build '+ver+'.':'')))return;
+  RS.busy=true;rsNote('Restoring…');var head;
+  ghx('GET',base+'ref/heads/'+encodeURIComponent(RS.br)).then(function(r){head=r.object.sha;return ghx('GET',base+'commits/'+sha)}).then(function(c){return ghx('POST',base+'commits',{message:'Restore to '+label,tree:c.tree.sha,parents:[head]})}).then(function(n){return ghx('PATCH',base+'refs/heads/'+encodeURIComponent(RS.br),{sha:n.sha})}).then(function(){RS.busy=false;G.tree={};rsNote('Restored to '+label+'.');$('rslist').innerHTML='';say('Restored to '+label+'.');
+    if(build)openPub(function(){$('pubname').value=repo.split('/')[1];$('pubver').value=ver;$('pubnotes').value='Restored to '+label;pubBuild()})}).catch(rsFail)}
+$('rsapp').addEventListener('change',rsPick);$('rsfind').addEventListener('click',rsFind);$('rsver').addEventListener('change',rsVer);
+$('rslist').addEventListener('click',function(e){var b=e.target.closest('button[data-rs]');if(!b)return;var c=RS.list[+b.dataset.rs];rsDo(c.sha,fmtT(c.commit.committer.date))});
+var _thRs=tabHook;tabHook=function(t){_thRs(t);if(t==='gh')rsApps()};
+/* also load when the tab is already open, or when the empty list is touched */
+['pointerdown','focus'].forEach(function(ev){$('rsapp').addEventListener(ev,function(){if($('rsapp').options.length<2)rsApps()})});
+setTimeout(function(){if(!$('t-gh').classList.contains('hidden'))rsApps()},800);
 })();
 </script>
 <script id="aiboxHead">(function HEAD_CLIENT(){
@@ -3418,26 +3441,6 @@ astRefresh();
   window.aiboxHead={check:function(){check(true)},more:more};
   function start(){loadCat();setTimeout(check,2500);document.addEventListener('visibilitychange',function(){if(!document.hidden)check()})}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start()
-})();</script><script id="rsjs">
-var RS={br:'main',list:[],rel:[],busy:false};
-function rsNote(t){$('rsnote').textContent=t||''}
-function rsFail(e){RS.busy=false;rsNote('');say((e&&e.message)||'Restore failed.',true)}
-function rsApps(){if(!GH.token)return rsNote('Add your GitHub token in Settings first.');var cur=$('rsapp').value;ghx('GET','/user/repos?per_page=100&sort=pushed&affiliation=owner').then(function(l){$('rsapp').innerHTML=opts([['','Choose an app…']].concat(l.map(function(r){return[r.full_name,r.name]})),cur);rsNote('')}).catch(rsFail)}
-function rsPick(){var repo=$('rsapp').value;RS.list=[];RS.rel=[];$('rslist').innerHTML='';$('rsver').innerHTML=opts([['','Choose a version…']],'');if(!repo)return rsNote('');rsNote('Loading versions…');
-  ghx('GET','/repos/'+repo).then(function(r){RS.br=r.default_branch||'main';return ghx('GET','/repos/'+repo+'/releases?per_page=50')}).then(function(l){if($('rsapp').value!==repo)return;RS.rel=l.map(function(x){return x.tag_name});$('rsver').innerHTML=opts([['','Choose a version…']].concat(l.map(function(x){return[x.tag_name,x.tag_name+' · '+fmtT(x.published_at||x.created_at)]})),'');rsNote(l.length?'':'No built versions yet. Use date and time.')}).catch(rsFail)}
-function rsFind(){var repo=$('rsapp').value,v=$('rstime').value;if(!repo)return say('Choose an app first.',true);if(!v)return say('Set the date and time.',true);rsNote('Looking…');
-  ghx('GET','/repos/'+repo+'/commits?per_page=10&sha='+encodeURIComponent(RS.br)+'&until='+encodeURIComponent(new Date(v).toISOString())).then(function(l){RS.list=l;rsNote(l.length?'The top one is how the app was at that time.':'Nothing was uploaded before that time.');
-    $('rslist').innerHTML=l.map(function(c,i){return '<div class="f"><div class="n"><b>'+esc(c.commit.message.split('\n')[0])+'</b><small>'+fmtT(c.commit.committer.date)+'</small></div><button type="button" data-rs="'+i+'" style="min-height:44px">Restore</button></div>'}).join('')}).catch(rsFail)}
-function rsVer(){var repo=$('rsapp').value,t=$('rsver').value;if(!t)return;ghx('GET','/repos/'+repo+'/commits/'+encodeURIComponent(t)).then(function(c){rsDo(c.sha,'version '+t)}).catch(rsFail);$('rsver').value=''}
-function rsNext(repo){var best=knownVer(repo);RS.rel.forEach(function(t){var v=String(t).replace(/^v/,'');if(/^\d+\.\d+\.\d+$/.test(v)&&(!best||vcmp(v,best)>0))best=v});return best?bumpVer(best):'1.0.0'}
-function rsDo(sha,label){var repo=$('rsapp').value,build=$('rsbuild').checked,ver=rsNext(repo),base='/repos/'+repo+'/git/';if(RS.busy)return;
-  if(!confirm('Restore '+repo.split('/')[1]+' to '+label+'?\n\nFiles added after that are removed. Old uploads stay in history, so you can undo this.'+(build?'\n\nThen build '+ver+'.':'')))return;
-  RS.busy=true;rsNote('Restoring…');var head;
-  ghx('GET',base+'ref/heads/'+encodeURIComponent(RS.br)).then(function(r){head=r.object.sha;return ghx('GET',base+'commits/'+sha)}).then(function(c){return ghx('POST',base+'commits',{message:'Restore to '+label,tree:c.tree.sha,parents:[head]})}).then(function(n){return ghx('PATCH',base+'refs/heads/'+encodeURIComponent(RS.br),{sha:n.sha})}).then(function(){RS.busy=false;G.tree={};rsNote('Restored to '+label+'.');$('rslist').innerHTML='';say('Restored to '+label+'.');
-    if(build)openPub(function(){$('pubname').value=repo.split('/')[1];$('pubver').value=ver;$('pubnotes').value='Restored to '+label;pubBuild()})}).catch(rsFail)}
-$('rsapp').addEventListener('change',rsPick);$('rsfind').addEventListener('click',rsFind);$('rsver').addEventListener('change',rsVer);
-$('rslist').addEventListener('click',function(e){var b=e.target.closest('button[data-rs]');if(!b)return;var c=RS.list[+b.dataset.rs];rsDo(c.sha,fmtT(c.commit.committer.date))});
-var _thRs=tabHook;tabHook=function(t){_thRs(t);if(t==='gh')rsApps()};
-</script>
+})();</script><script id="rsjs">/* Restore code now lives in the main script */</script>
 </body>
 </html>
