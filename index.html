@@ -464,7 +464,14 @@ html body #ntlist[data-view=list] .n{flex-wrap:wrap;gap:0}html body #ntlist[data
 
 <button id="dpdel" type="button" class="bad" style="width:100%">🗑 Delete ticked</button>
 <div class="note" id="dpact" style="margin:0"></div></div>
-<section id="fsync" class="fsx"><div class="sech"><h2>🔁 Folder sync</h2><span class="fsflow">Phone ⇄ App storage ⇄ GitHub</span></div>
+<section id="fsync" class="fsx"><div class="sech"><h2>📁 Phone ⇄ App storage</h2></div>
+<select id="fsapp" aria-label="App" style="width:100%;min-height:44px"></select>
+<button id="pxin" type="button" class="pri" style="width:100%;margin-top:8px;min-height:48px">📱 → 🗂 Copy Phone to App storage</button>
+<button id="pxout" type="button" class="pri" style="width:100%;margin-top:8px;min-height:48px">🗂 → 📱 Copy App storage to Phone</button>
+<p class="note" id="pxmsg" aria-live="polite">Choose an app, then a direction. Replaced files go to the Recycle bin. Nothing is deleted.</p>
+<div class="btnrow"><button id="pxdir" type="button">Change phone folder</button><button id="fszip" type="button">📦 Save as ZIP</button></div>
+<button id="fsgh" type="button" style="width:100%;margin-top:8px">⬇ Copy all files from GitHub repositories…</button>
+<div class="hidden">
 <div class="fsmap fs3 hidden"><button type="button" id="st1" data-st="1"><span class="em">📱</span><b>Phone</b><small>File Explorer<br>folder</small></button><span>⇄</span><button type="button" id="st2" data-st="2"><span class="em">🗂</span><b>App storage</b><small>Inside<br>AI box</small></button><span>⇄</span><button type="button" id="st3" data-st="3"><span class="em">🐙</span><b>GitHub</b><small>Online<br>repos</small></button></div>
 <button id="fsnow" type="button" class="pri">Update everything</button>
 <div class="btnrow"><button id="fscheck" type="button">Check folders</button></div>
@@ -478,12 +485,11 @@ html body #ntlist[data-view=list] .n{flex-wrap:wrap;gap:0}html body #ntlist[data
 <div class="btnrow"><button id="rootpick" type="button">Choose folder</button><button id="rootsync" type="button">Sync now</button><button id="rootoff" type="button" class="bad">Stop</button></div>
 <p class="note">Each sub-folder becomes an app.</p></div></details>
 <details class="card"><summary>💾 Copy or export files</summary><div class="in">
-<button id="fsgh" type="button" style="width:100%;margin-top:8px">⬇ Copy all files from GitHub repositories…</button>
 <div class="gh3">Save app files to the phone</div>
-<select id="fsapp" aria-label="App" style="margin-top:0"></select>
 <select id="fsout" aria-label="How to copy"><option value="add">Only add files the phone folder does not have</option><option value="rep">Replace the files in the phone folder</option></select>
-<div class="btnrow"><button id="fsput" type="button" class="pri">💾 Copy to phone folder</button><button id="fszip" type="button">📦 Save as ZIP</button></div>
-<p class="note">Replaced files go to the Recycle bin first. If this app version cannot write to the folder, a ZIP is saved to Downloads.</p></div></details></section></div>
+<div class="btnrow"><button id="fsput" type="button" class="pri">💾 Copy to phone folder</button></div>
+<p class="note">Replaced files go to the Recycle bin first. If this app version cannot write to the folder, a ZIP is saved to Downloads.</p></div></details></div></section>
+</div>
 <section id="usync"><div class="sech"><h2>🔨 Build</h2><button id="usref" type="button" class="mini" aria-label="Check">↻</button></div><p class="note" id="usinfo" style="margin-top:0">Phone storage → GitHub. Only new and different files are uploaded.</p><label class="chk"><input type="checkbox" id="usbuild"> Build the app after syncing</label><button id="usall" type="button" class="pri" style="width:100%;margin-top:8px">⇅ Sync all apps</button><div id="uslist"></div><button id="ustick" type="button" style="width:100%;margin-top:8px">Sync ticked apps</button></section>
 <div id="fact"><button id="fpub" class="pri" style="min-height:52px">🚀 Build APK</button><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><button id="fuse">🤖 Ask AI</button><button id="fupd">📥 Update files</button><button id="fgh">⬆ Push only</button><button id="fdual">📱 ⇄ 🐙 Move / copy</button><button id="fpin">☆ Pin app</button><button id="fdel" class="bad">Delete folder</button></div></div>
 <details class="card"><summary>＋ Add files or app</summary><div class="in">
@@ -533,6 +539,7 @@ html body #ntlist[data-view=list] .n{flex-wrap:wrap;gap:0}html body #ntlist[data
 <button id="rsfind" class="pri" type="button" style="width:100%;margin-top:8px;min-height:44px">Show uploads up to this time</button>
 <p class="note">Or pick a built version</p><select id="rsver" aria-label="Saved version" style="width:100%;min-height:44px"><option value="">Choose a version…</option></select>
 <label style="display:flex;align-items:center;gap:8px;min-height:44px"><input id="rsbuild" type="checkbox" checked> Build the APK after restore</label>
+<label style="display:flex;align-items:center;gap:8px;min-height:44px"><input id="rsphone" type="checkbox" checked> Also update the app storage on this phone</label>
 <p class="note" id="rsnote"></p><div id="rslist"></div></section>
 <section id="avsec"><div class="btnrow seg" style="margin-top:0"><button id="avtA" type="button" class="on">Available apps</button><button id="avtH" type="button">Available html</button><button id="avtS" type="button">Assets</button></div>
 <div id="avpA"><p class="note" id="avanote"></p><button id="avarefresh" type="button" style="width:100%">Refresh from GitHub</button><div id="avalist"></div></div>
@@ -2097,6 +2104,33 @@ $('fsput').onclick=function(){var app=$('fsapp').value;if(!app)return say('Choos
   function go(uri){twice('fsput',$('fsput'),'💾 Copy to phone folder',function(){fsPutRun(app,uri,rep)})}
   if(m[app])return go(m[app].uri);pickDir(function(d){m[app]={uri:d.uri,name:d.name};LS.set('aibox_src',JSON.stringify(m));fsAppDraw();go(d.uri)})};
 
+/* ---- two-button copy: phone folder <-> app storage ---- */
+var PX={busy:false};
+function pxMsg(t){$('pxmsg').textContent=t}
+function pxPick(app,then){pickDir(function(d){var m=jget('aibox_src')||{};m[app]={uri:d.uri,name:d.name};LS.set('aibox_src',JSON.stringify(m));fsAppDraw();pxMsg('Phone folder: '+(d.name||'selected'));if(then)then()})}
+function pxBlob(uri,f,name){return fp().read({uri:uri,id:f.id}).then(function(x){var c=atob(x.data),u=new Uint8Array(c.length);for(var i=0;i<c.length;i++)u[i]=c.charCodeAt(i);return new Blob([u],{type:mime(name)})})}
+function pxRun(out){var app=$('fsapp').value;if(PX.busy)return;if(!app)return say('Choose an app first.',true);if(!fp())return say('Copying needs the installed app.',true);
+  if(out&&typeof fp().write!=='function')return say('This app version cannot write to the phone folder. Update the APK.',true);
+  var m=jget('aibox_src')||{},src=m[app]||m[appName(app)];if(!src)return pxPick(app,function(){pxRun(out)});
+  if(!confirm((out?'Copy App storage to Phone folder':'Copy Phone folder to App storage')+' for '+appName(app)+'?\n\nFolder: '+(src.name||'selected')+'\nDifferent files are replaced. Old copies go to the Recycle bin.'))return;
+  PX.busy=true;pxMsg('Reading…');var n=0,same=0,bad=0;
+  Promise.all([fp().list({uri:src.uri}),dbAll()]).then(function(a){FL=a[1];var list=(a[0].files||[]),nm=appName(app)+'/',pre='';
+    if(!list.some(function(f){return f.path==='index.html'})){if(list.some(function(f){return f.path.indexOf(nm)===0}))pre=nm;
+      else if(list.filter(function(f){return /^[^\/]+\/index\.html$/i.test(f.path)}).length>1)throw new Error('This folder holds several apps. Tap Change phone folder and pick one app folder.')}
+    var ph={},st={};list.forEach(function(f){if(f.path.indexOf(pre)===0&&!/(^|\/)\.git\//.test(f.path))ph[f.path.slice(pre.length)]=f});
+    FL.forEach(function(r){if(dirOf(r.name)===app)st[base(r.name)]=r});
+    var keys=Object.keys(out?st:ph);if(!keys.length)throw new Error(out?'This app has no stored files.':'The phone folder has no files.');
+    if(!out)goneClear(app);
+    return keys.reduce(function(c,k,i){return c.then(function(){var f=ph[k],r=st[k],name=app+'/'+k;pxMsg('Copying '+(i+1)+' of '+keys.length+': '+k);
+      return(f?pxBlob(src.uri,f,name):Promise.resolve(null)).then(function(pb){
+        return Promise.all([pb?gitSha(pb):'',r?gitSha(r.blob):'']).then(function(h){if(pb&&r&&h[0]===h[1]){same++;return}
+          if(!out)return dbPut({name:name,type:pb.type,size:pb.size,added:f.mtime||Date.now(),blob:pb}).then(function(){n++});
+          return(pb?binAdd({name:name,type:pb.type,size:pb.size,added:f.mtime||Date.now(),blob:pb}):Promise.resolve()).then(function(){return b64(r.blob)}).then(function(d){return fp().write({uri:src.uri,path:pre+k,data:d})}).then(function(){n++})})}).catch(function(){bad++})})},Promise.resolve())})
+  .then(function(){return renderFiles()}).then(function(){var t=n+' file(s) copied, '+same+' already the same'+(bad?', '+bad+' failed':'')+'.';pxMsg(t);say(t,!!bad)})
+  .catch(function(e){var t=(e&&e.message)||'Copy failed.';pxMsg(t);say(t,true)}).then(function(){PX.busy=false})}
+$('pxin').onclick=function(){pxRun(false)};$('pxout').onclick=function(){pxRun(true)};
+$('pxdir').onclick=function(){var app=$('fsapp').value;if(!app)return say('Choose an app first.',true);pxPick(app)};
+
 /* ---- Updates & Sync: phone storage -> GitHub, per app and all apps ---- */
 var US={busy:false};
 function usCheck(app){var full=linkOf(app),ri=full&&repoInfo(full);if(!ri)return Promise.resolve({app:app,full:full||'',none:1});var br=ri.default_branch||'main';
@@ -3362,10 +3396,30 @@ function rsFind(){var repo=$('rsapp').value,v=$('rstime').value;if(!repo)return 
     $('rslist').innerHTML=l.map(function(c,i){return '<div class="f"><div class="n"><b>'+esc(c.commit.message.split('\n')[0])+'</b><small>'+fmtT(c.commit.committer.date)+'</small></div><button type="button" data-rs="'+i+'" style="min-height:44px">Restore</button></div>'}).join('')}).catch(rsFail)}
 function rsVer(){var repo=$('rsapp').value,t=$('rsver').value;if(!t)return;ghx('GET','/repos/'+repo+'/commits/'+encodeURIComponent(t)).then(function(c){rsDo(c.sha,'version '+t)}).catch(rsFail);$('rsver').value=''}
 function rsNext(repo){var best=knownVer(repo);RS.rel.forEach(function(t){var v=String(t).replace(/^v/,'');if(/^\d+\.\d+\.\d+$/.test(v)&&(!best||vcmp(v,best)>0))best=v});return best?bumpVer(best):'1.0.0'}
-function rsDo(sha,label){var repo=$('rsapp').value,build=$('rsbuild').checked,ver=rsNext(repo),base='/repos/'+repo+'/git/';if(RS.busy)return;
-  if(!confirm('Restore '+repo.split('/')[1]+' to '+label+'?\n\nFiles added after that are removed. Old uploads stay in history, so you can undo this.'+(build?'\n\nThen build '+ver+'.':'')))return;
-  RS.busy=true;rsNote('Restoring…');var head;
-  ghx('GET',base+'ref/heads/'+encodeURIComponent(RS.br)).then(function(r){head=r.object.sha;return ghx('GET',base+'commits/'+sha)}).then(function(c){return ghx('POST',base+'commits',{message:'Restore to '+label,tree:c.tree.sha,parents:[head]})}).then(function(n){return ghx('PATCH',base+'refs/heads/'+encodeURIComponent(RS.br),{sha:n.sha})}).then(function(){RS.busy=false;G.tree={};rsNote('Restored to '+label+'.');$('rslist').innerHTML='';say('Restored to '+label+'.');
+function rsTree(base,sha){return ghx('GET',base+'commits/'+sha).then(function(c){return ghx('GET',base+'trees/'+c.tree.sha+'?recursive=1')}).then(function(t){if(t.truncated)throw new Error('The repo is too large to copy.');var m={};(t.tree||[]).forEach(function(x){if(x.type==='blob')m[x.path]=x});return m})}
+/* make the phone copy match the restored commit; replaced and removed files go to the Recycle bin */
+function rsPhone(repo,base,oldSha,newSha){var was,now,cache={},n={up:0,del:0,skip:0};
+  function get(x){return cache[x.sha]||(cache[x.sha]=ghGetBlob(repo,x.sha))}
+  return Promise.all([rsTree(base,oldSha),rsTree(base,newSha),dbAll()]).then(function(a){was=a[0];now=a[1];FL=a[2];
+    var name=repo.split('/')[1],dirs=folders().filter(function(d){return lw(linkOf(d))===lw(repo)});
+    if(!dirs.length)dirs=folders().filter(function(d){return !linkOf(d)&&lw(slug(appName(d)))===lw(name)});
+    if(!dirs.length)dirs=[addFolder(name)];
+    return dirs.reduce(function(chain,dir){return chain.then(function(){setLink(dir,repo);goneClear(dir);var have={},gone=[];
+      FL.filter(function(f){return dirOf(f.name)===dir&&!KEYF.test(f.name)}).forEach(function(f){var r=base_(f.name),q=r;
+        if(!now[q]&&!was[q]){var l=leaf(r);if(/\.ya?ml$/i.test(l)&&(now['.github/workflows/'+l]||was['.github/workflows/'+l]))q='.github/workflows/'+l;
+          else if(r===l){var m=Object.keys(now).filter(function(p){return leaf(p)===l});if(m.length===1)q=m[0]}}
+        if(now[q]&&(!have[q]||r===q))have[q]=f;else if(was[q]&&!now[q])gone.push(f.name)});
+      return Object.keys(now).reduce(function(c,path){return c.then(function(){var x=now[path],f=have[path];
+        if(KEYF.test(path))return;if(x.size>8388608){n.skip++;return}
+        return(f?gitSha(f.blob):Promise.resolve('')).then(function(h){if(h===x.sha)return;rsNote('Updating phone: '+path);
+          return get(x).then(function(b){var type=mime(path),blob=new Blob([b],{type:type});return dbPut({name:f?f.name:dir+'/'+path,type:type,size:blob.size,added:Date.now(),blob:blob}).then(function(){n.up++})})})})},Promise.resolve())
+        .then(function(){return gone.reduce(function(c,g){return c.then(function(){return trash(g).then(function(){n.del++})})},Promise.resolve())})})},Promise.resolve())})
+  .then(function(){return renderFiles()}).then(function(){return n})}
+function base_(n){return base(n)}
+function rsDo(sha,label){var repo=$('rsapp').value,build=$('rsbuild').checked,phone=$('rsphone').checked,ver=rsNext(repo),base='/repos/'+repo+'/git/';if(RS.busy)return;
+  if(!confirm('Restore '+repo.split('/')[1]+' to '+label+'?\n\nFiles added after that are removed. Old uploads stay in history, so you can undo this.'+(phone?'\n\nApp storage on this phone is replaced too. Old copies go to the Recycle bin.':'')+(build?'\n\nThen build '+ver+'.':'')))return;
+  RS.busy=true;rsNote('Restoring…');var head,made;
+  ghx('GET',base+'ref/heads/'+encodeURIComponent(RS.br)).then(function(r){head=r.object.sha;return ghx('GET',base+'commits/'+sha)}).then(function(c){return ghx('POST',base+'commits',{message:'Restore to '+label,tree:c.tree.sha,parents:[head]})}).then(function(n){made=n.sha;return ghx('PATCH',base+'refs/heads/'+encodeURIComponent(RS.br),{sha:n.sha})}).then(function(){G.tree={};if(!phone)return'';return rsPhone(repo,base,head,made).then(function(n){return' Phone: '+n.up+' updated, '+n.del+' removed'+(n.skip?', '+n.skip+' too large':'')+'.'},function(e){say('GitHub restored, but the phone copy failed. Restore again to retry.',true);return' Phone copy failed: '+((e&&e.message)||e)})}).then(function(info){RS.busy=false;rsNote('Restored to '+label+'.'+info);$('rslist').innerHTML='';if(info.indexOf('failed')<0)say('Restored to '+label+'.');
     if(build)openPub(function(){$('pubname').value=repo.split('/')[1];$('pubver').value=ver;$('pubnotes').value='Restored to '+label;pubBuild()})}).catch(rsFail)}
 $('rsapp').addEventListener('change',rsPick);$('rsfind').addEventListener('click',rsFind);$('rsver').addEventListener('change',rsVer);
 $('rslist').addEventListener('click',function(e){var b=e.target.closest('button[data-rs]');if(!b)return;var c=RS.list[+b.dataset.rs];rsDo(c.sha,fmtT(c.commit.committer.date))});
