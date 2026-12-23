@@ -306,6 +306,9 @@ header #menu:active,header #acbtn:active,header #dlbtn:active,header #bell:activ
 #bell.shake svg{animation:shake .7s ease;transform-origin:50% 10%}
 @keyframes shake{20%{transform:rotate(16deg)}40%{transform:rotate(-13deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}
 @media (prefers-reduced-motion:reduce){#bell.shake svg{animation:none}}
+header>div{gap:4px!important}
+header #menu,header #acbtn,header #dlbtn,header #bell{width:44px!important;min-width:44px!important}
+header #bell #bellc{top:2px;right:0}
 </style>
 </head>
 <body>
@@ -3139,6 +3142,12 @@ var _ast_backAst=window.appBack;window.appBack=function(){if($('astDlg').open){$
 var _ast_dpBuild=dpBuild;dpBuild=function(P){_ast_dpBuild(P);var s=DP[P];s.astHid=0;if(!s.items.length||!s.items[0].root)return;var all=s.items;s.astHid=all.filter(function(x){return astRank(astItem(P,x))>1}).length;
   s.items=all.filter(function(x){return AST_DP[P]||astRank(astItem(P,x))<2}).sort(function(a,b){return astRank(astItem(P,a))-astRank(astItem(P,b))})};
 var _ast_dpDraw=dpDraw;dpDraw=function(P){_ast_dpDraw(P);[].forEach.call($(P==='L'?'dpLl':'dpRl').querySelectorAll('[data-pn]'),function(el){var x=DP[P].items[+el.dataset.i],m=el.querySelector('small');if(!x||!x.root||!m)return;var t=astS(astItem(P,x));if(t!=='active')m.textContent+=' · '+astLabel(t)});if(!DP[P].astHid)return;var b=document.createElement('button');b.type='button';b.className='astmore';b.textContent=AST_DP[P]?'Hide on hold and finished':'Show on hold and finished ('+DP[P].astHid+')';b.onclick=function(){AST_DP[P]=!AST_DP[P];dpDraw(P)};$(P==='L'?'dpLl':'dpRl').appendChild(b)};
+/* Phone ⇄ App pane: same hide on hold and finished */
+var AQ={},_ast_qBuild=qBuild;qBuild=function(P){_ast_qBuild(P);var s=DQ[P];s.astHid=0;if(!s.items.length||!s.items[0].root||($('q').value||'').trim())return;var all=s.items,rank=function(x){return astRank(appName(x.n))};s.astHid=all.filter(function(x){return rank(x)>1}).length;s.items=all.filter(function(x){return AQ[P]||rank(x)<2}).sort(function(a,b){return rank(a)-rank(b)})};
+var _ast_qDraw=qDraw;qDraw=function(P){_ast_qDraw(P);var el=$(P==='L'?'paLl':'paRl'),s=DQ[P];[].forEach.call(el.querySelectorAll('[data-qn]'),function(n){var x=s.items[+n.dataset.i],m=n.querySelector('small');if(!x||!x.root||!m)return;var t=astS(appName(x.n));if(t!=='active')m.textContent+=' · '+astLabel(t)});if(!s.astHid)return;var b=document.createElement('button');b.type='button';b.className='astmore';b.textContent=AQ[P]?'Hide on hold and finished':'Show on hold and finished ('+s.astHid+')';b.onclick=function(e){e.stopPropagation();AQ[P]=!AQ[P];s.sel={};qDraw(P)};el.appendChild(b)};
+/* a status changed anywhere shows in both panes */
+var _ast_item=astItem;astItem=function(P,x){if(P!=='R'||!x.repo)return _ast_item(P,x);var key=function(n){return lw(slug(n))},d=folders().filter(function(f){return linkOf(f)===x.rel})[0]||folders().filter(function(f){return key(appName(f))===key(x.n)})[0];return d?appName(d):_ast_item(P,x)};
+var _ast_thPane=tabHook;tabHook=function(t){_ast_thPane(t);if(t!=='files')return;if(DQ.pair==='PA'){qDraw('L');qDraw('R')}else{dpDraw('L');dpDraw('R')}};
 $('dpstat').onclick=function(){var P=DP.act,s=DP[P],l=Object.keys(s.sel).filter(function(k){return s.sel[k].root}).map(function(k){return astItem(P,s.sel[k])});if(!l.length)return say('Go to the app list on the '+(P==='L'?'app storage':'GitHub')+' side and tick apps first.',true);astOpen(l)};
 astRefresh();
 })();
