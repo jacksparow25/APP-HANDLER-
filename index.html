@@ -81,6 +81,8 @@ nav{box-shadow:0 -2px 12px rgba(0,0,0,.06)}nav button{font-size:.78rem;line-heig
 .seg button.on{border-color:var(--acc);outline:1px solid var(--acc);font-weight:700}
 .avi{width:36px;height:36px;flex:none;border-radius:9px;overflow:hidden;background:var(--chip);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}.avi img{width:100%;height:100%;object-fit:cover}.avi span{font-weight:700;color:var(--acc)}
 #avsec .f{gap:8px;padding:6px 0}#avsec .avrow{cursor:pointer}#avsec .n b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#avsec .n small{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#avsec .f button{min-height:32px;padding:2px 8px;font-size:15px;background:transparent;border:0}
+#avupd .f{gap:8px;padding:6px 0}#avupd .avrow{cursor:pointer}#avupd .n b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#avupd .n small{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#avupd .f button{min-height:32px;padding:2px 8px;font-size:15px;background:transparent;border:0}
+#avupd .f button{min-height:44px;min-width:44px}
 /* dual view */
 #dpd{height:82dvh;min-height:440px;padding:8px}.dpw{display:flex;flex-direction:column;height:100%;gap:8px}.dpt{display:flex;justify-content:space-between;align-items:center}
 .dpp{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}@media (orientation:landscape){.dpp{flex-direction:row}}
@@ -385,6 +387,14 @@ html body #relbox .rel.isnew button[data-ra]{background:var(--ok) !important;col
 .ntag{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;font-size:.68rem;font-weight:700;color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
 html body #ntlist[data-view=list] .n{flex-wrap:wrap;gap:0}html body #ntlist[data-view=list] .n b{flex:1 1 100%}
 </style>
+<style>
+html body #t-gh #rpgo,html body #t-gh #ghapk{min-height:46px !important;height:auto;padding:8px 12px !important;font-size:1rem !important;margin-top:8px !important}
+html body #t-gh .row button,html body #t-gh .btnrow:not(.seg) button{min-height:44px !important;padding:6px !important;font-size:.92rem !important}
+html body #t-gh .gh3{margin-top:10px}
+.ghman{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+html body #t-gh .ghman>button{width:100%;min-height:44px !important;margin:0 !important;padding:6px !important;font-size:.9rem !important}
+.ghman>#ghmkbox{grid-column:1/-1;order:1}
+</style>
 </head>
 <body>
 <header><div style="display:flex;align-items:center;gap:8px"><button id="menu" aria-label="Menu"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><div class="htt"><h1>AI Handover Box</h1><span id="ver"></span></div></div><div style="display:flex;align-items:center;gap:8px"><button id="acbtn" class="ico" type="button" aria-label="Switch GitHub account"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-5 8-5s6.5 1 8 5"/></svg></button><button id="dlbtn" class="ico" type="button" aria-label="Download last built app"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button><button id="bell" class="ico" type="button" aria-label="New releases" style="position:relative"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><i id="bellc" class="hidden"></i></button></div></header>
@@ -533,10 +543,10 @@ html body #ntlist[data-view=list] .n{flex-wrap:wrap;gap:0}html body #ntlist[data
 <button id="ghapk" type="button" style="width:100%;margin-top:8px">Download latest APK</button>
 <div class="row"><button id="ghopen" type="button">Repo</button><button id="ghact" type="button">Actions</button><button id="ghrel" type="button">Releases</button></div>
 <div class="gh3">File access</div><div class="btnrow"><button id="gdev" type="button">🖥 Editor</button><button id="gfiles" type="button">📂 Files</button><button id="gupl" type="button">⬆ Upload</button></div><p class="note">Opens the chosen repository in your browser. For a desktop layout, tick “Desktop site” in Chrome’s ⋮ menu.</p>
-<button id="ghmkopen" type="button" style="width:100%;margin-top:8px">＋ Create repository ▾</button>
-<div id="ghmkbox"><input type="text" id="ghnew" placeholder="New repository name" autocomplete="off" autocapitalize="off" spellcheck="false"><label class="chk"><input type="checkbox" id="ghpriv"> Private (no in-app updates)</label><button class="pri" id="ghmk" type="button">Create repository</button></div>
-<button id="ghdelopen" type="button" class="bad hidden" style="width:100%;margin-top:8px">🗑 Delete a repository…</button>
-<button id="ghdelmulti" type="button" class="bad" style="width:100%;margin-top:8px">🗑 Delete several repositories…</button></section>
+<div class="ghman"><button id="ghmkopen" type="button">＋ New repo ▾</button>
+<div id="ghmkbox" class="hidden"><input type="text" id="ghnew" placeholder="New repository name" autocomplete="off" autocapitalize="off" spellcheck="false"><label class="chk"><input type="checkbox" id="ghpriv"> Private (no in-app updates)</label><button class="pri" id="ghmk" type="button">Create repository</button></div>
+<button id="ghdelopen" type="button" class="bad hidden">🗑 Delete a repository…</button>
+<button id="ghdelmulti" type="button" class="bad">🗑 Delete several…</button></div></section>
 <section id="rsbox"><h2>Code &amp; releases</h2><label class="rvnum">Show <select id="rsnum" aria-label="How many versions to show"><option>1</option><option>2</option><option>5</option><option selected>10</option><option>20</option><option>30</option><option>40</option><option>50</option></select></label><p class="note" style="margin-top:0">Download any version, or restore the app to it.</p>
 <div class="rvtop"><select id="rsapp" aria-label="App"><option value="">Choose an app…</option></select><button id="rsdate" type="button" aria-expanded="false" aria-controls="rsdbox">Date ▾</button></div>
 <div id="rsdbox" class="hidden"><p class="note">🕙 Go back to this date and time</p><input id="rstime" type="datetime-local" aria-label="Restore date and time" style="width:100%;min-height:44px">
@@ -546,9 +556,9 @@ html body #ntlist[data-view=list] .n{flex-wrap:wrap;gap:0}html body #ntlist[data
 <div id="rsvlist"></div>
 <label style="display:flex;align-items:center;gap:8px;min-height:44px"><input id="rsbuild" type="checkbox" checked> Build the APK after restore</label>
 <label style="display:flex;align-items:center;gap:8px;min-height:44px"><input id="rsphone" type="checkbox" checked> Also update the app storage on this phone</label></section>
-<details id="rsmore"><summary>Available apps, HTML &amp; all assets</summary>
+<details id="rsmore" class="hidden"><summary>Available apps, HTML &amp; all assets</summary>
 <section id="avsec"><div class="btnrow seg" style="margin-top:0"><button id="avtA" type="button" class="on">Available apps</button><button id="avtH" type="button">Available html</button><button id="avtS" type="button">Assets</button></div>
-<div id="avpA"><p class="note" id="avanote"></p><button id="avarefresh" type="button" style="width:100%">Refresh from GitHub</button><div id="avalist"></div></div>
+<div id="avpA"><button id="avarefresh" type="button" style="width:100%">Refresh from GitHub</button></div>
 <div id="avpH" class="hidden"><p class="note" id="avnote" style="margin-top:8px;white-space:pre-line;overflow-wrap:anywhere"></p>
 <button id="avscan" type="button" style="width:100%">Refresh from GitHub</button><div id="avlist"></div></div><div id="avpS" class="hidden"><p class="note" style="margin-top:8px">Releases and HTML files of a repository, read live from GitHub. Nothing is stored on the phone. Tap ⬇ to download one.</p>
 <select id="asrepo" aria-label="Repository"></select>
@@ -580,7 +590,7 @@ html body #ntlist[data-view=list] .n{flex-wrap:wrap;gap:0}html body #ntlist[data
 <div class="btnrow"><button id="hdcatpub" type="button" class="pri">Publish app list</button></div><p class="note" id="hdcatnote"></p></div></details>
 <details class="card"><summary>How announcing works</summary><div class="in"><p class="note">Only people on an older version than the one you announce see it, once, with Update now or Later. Nothing blocks the app. Changes can take up to 5 minutes to appear. This is not a server push, so a closed app does not wake up.</p></div></details>
 </div></section>
-<section><div class="sech"><h2>Other app updates</h2><button id="relview" type="button" class="mini" aria-label="Change view">☰</button><button id="relref" type="button" class="mini" aria-label="Refresh">🔄</button></div><p class="note" id="relinfo" style="margin-top:0"></p><div id="pendbox"></div><select id="relapp" aria-label="App folder"></select><div id="wfbox"></div><input type="search" id="relq" placeholder="Search apps" aria-label="Search apps"><div id="relbox"></div></section></div>
+<section><div class="sech"><h2>Available apps</h2><button id="relview" type="button" class="mini hidden" aria-label="Change view">☰</button><button id="relref" type="button" class="mini" aria-label="Refresh">🔄</button></div><p class="note hidden" id="relinfo" style="margin-top:0"></p><div id="pendbox"></div><select id="relapp" aria-label="App folder"></select><div id="wfbox"></div><input type="search" id="relq" class="hidden" placeholder="Search apps" aria-label="Search apps"><div id="relbox" class="hidden"></div><div id="avupd"><p class="note" id="avanote"></p><div id="avalist"></div></div></section></div>
 <div id="t-set" class="hidden">
 <section id="astCard"><h2>App status</h2><p class="note" id="astSum" style="margin-top:0"></p><div id="astIdle"></div><div id="astList"></div><div id="astUndo"></div><div id="astDup"></div></section>
 <section id="logCard"><h2>Event log</h2><p class="note" style="margin-top:0">File changes in all apps, warnings and errors. Kept on this phone.</p><select id="logApp" aria-label="Show log for"></select><button id="logCheck" type="button" style="width:100%;min-height:44px;margin-top:8px">🔍 Check all apps</button><label class="chk" style="min-height:44px"><input type="checkbox" id="logOnly"> Errors and warnings only</label><div id="logView" style="max-height:300px;overflow:auto;word-break:break-word;font-size:.78rem;margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg)"></div><div class="btnrow"><button id="logShare" type="button" class="pri" style="min-height:44px">Share shown</button><button id="logEach" type="button" style="min-height:44px">One file per app</button><button id="logClear" type="button" style="min-height:44px">Clear</button></div></section>
@@ -2339,7 +2349,8 @@ $('ntlist').addEventListener('click',function(e){var b=e.target.closest('[data-n
 
 /* Available apps tab: built apps with releases or APK */
 function avaRender(){var el=$('avalist');if(!el)return;if(!GH.token){el.innerHTML='<div class="empty">Add your GitHub token in Settings first.</div>';$('avanote').textContent='';return}
-  var l=RL.list.slice().sort(function(a,b){return Date.parse(b.date)-Date.parse(a.date)}),nw=relNew().map(function(r){return r.full+'|'+r.tag});
+  var av=$('relapp').value||'*',want=String(linkOf(av)||'').toLowerCase();
+  var l=RL.list.filter(function(r){var n=r.full.toLowerCase();return av==='*'||(want?n===want:n.split('/')[1]===av.toLowerCase().replace(/\s+/g,'-'))}).sort(function(a,b){return Date.parse(b.date)-Date.parse(a.date)}),nw=relNew().map(function(r){return r.full+'|'+r.tag});
   el.innerHTML=l.map(function(r){var i=RL.list.indexOf(r),nm=r.full.split('/')[1],isn=nw.indexOf(r.full+'|'+r.tag)>-1;return '<div class="f">'+avIcon(r.full,nm)+'<div class="n"><b'+(isn?' class="isnew"':'')+'>'+esc(nm)+(isn?'<span class="tagn g">NEW</span>':'')+'</b><small>'+esc(r.tag)+' · '+fmtD(r.date)+(r.apk?' · APK':'')+'</small></div>'+(r.apk?'<button type="button" data-aa="'+i+'" aria-label="Download APK">⬇</button>':'')+'<button type="button" data-ao="'+i+'" aria-label="Open releases">🌐</button></div>'}).join('')||'<div class="empty">'+(RL.busy?'Checking GitHub…':'No built apps yet. Tap Refresh from GitHub.')+'</div>';
   $('avanote').textContent=l.length?l.length+' app(s) with a release'+(RL.at?' · updated '+new Date(RL.at).toLocaleTimeString():''):''}
 $('avalist').addEventListener('click',function(e){var a=e.target.closest('[data-aa]'),o=e.target.closest('[data-ao]');if(a)dlApk(RL.list[+a.dataset.aa].apk);if(o)openWeb(RL.list[+o.dataset.ao].url)});
@@ -2347,7 +2358,7 @@ $('avarefresh').onclick=function(){if(!GH.token)return say('Add your GitHub toke
 function avTab(h){$('avpA').classList.toggle('hidden',h);$('avpH').classList.toggle('hidden',!h);$('avtA').classList.toggle('on',!h);$('avtH').classList.toggle('on',h);LS.set('aibox_avtab',h?'h':'a');if(h)avEnter();else{avaRender();if(!RL.list.length&&GH.token)relScan(true).then(avaRender)}}
 $('avtA').onclick=function(){avTab(false)};$('avtH').onclick=function(){avTab(true)};
 var _rr=relRender;relRender=function(){_rr();try{avaRender()}catch(e){}};
-var _th4=tabHook;tabHook=function(t){_th4(t);if(t==='gh')avTab((function(v){return v==='s'?'s':v==='h'})(LS.get('aibox_avtab','a')))};
+var _th4=tabHook;tabHook=function(t){_th4(t)};
 
 /* ---- Dual view: phone storage <-> GitHub ---- */
 var DP={L:{app:'',dir:'',sel:{},items:[]},R:{repo:'',br:'',dir:'',sel:{},items:[],tree:[]},act:'L',busy:false};
@@ -2877,7 +2888,7 @@ function keepSame(repo,br,entries){var ix=entries.filter(function(e){return e.pa
           if(!m.length)return;G.tree[repo]=null;return(DP.R.repo===repo?treeOf(repo,br,true).then(function(t){DP.R.tree=t}):Promise.resolve()).then(renderFiles)})})})})}
 
 /* a release notification opens the download list in the Assets tab */
-function ntAssets(full){LS.set('aibox_asrepo',full);LS.set('aibox_avtab','s');AS.ft='all';show('gh');avTab('s');asLoad(true);$('rsmore').open=true;$('avsec').scrollIntoView()}
+function ntAssets(full){show('upd');$('avupd').scrollIntoView()}
 
 /* token page */
 function tkOpen(u){openWeb(u,'_blank')}
@@ -3402,13 +3413,13 @@ function rsIBtn(attr,i){return '<button type="button" '+attr+'="'+i+'" aria-labe
 function rsVList(l){RS.vers=l.map(function(x){return{tag:x.tag_name,at:x.published_at||x.created_at}});RSV.rel=l;RSV.open={};RSV.trees={};rsvDraw()}
 /* Code and Releases views of the picked app */
 var RSV={tab:'code',rel:[],open:{},trees:{}};
-function rsvRow(name,sub,attr){return '<div class="f"><div class="n"><b>'+esc(name)+'</b><small>'+esc(sub)+'</small></div><button type="button" '+attr+' aria-label="Download '+esc(name)+'">⬇</button></div>'}
+function rsvRow(name,sub,attr,app){return '<div class="f"><div class="n"><b>'+esc(name)+'</b><small>'+esc(sub)+'</small></div>'+(app?'<button type="button" '+app+' aria-label="Save '+esc(name)+' into app folder" style="min-height:44px;min-width:44px">📂</button>':'')+'<button type="button" '+attr+' aria-label="Download '+esc(name)+'">⬇</button></div>'}
 function rsvBody(i){var x=RSV.rel[i];
   if(RSV.tab==='rel')return(x.assets||[]).map(function(a,j){return rsvRow(/\.apk$/i.test(a.name)?'App APK':a.name,kb(a.size),'data-rvd="'+i+':'+j+'"')}).join('')||'<p class="note">No files in this release.</p>';
   var t=RSV.trees[x.tag_name];if(t===undefined){rsvTree(x.tag_name);t=null}
   if(t===null)return '<p class="note">Loading files…</p>';
   if(t.err)return '<p class="rvmsg">'+esc(t.err)+'</p><button type="button" data-rvr="'+i+'" style="min-height:44px;margin-bottom:8px">Retry</button>';
-  return t.map(function(f,j){return rsvRow(f.path,kb(f.size),'data-rvc="'+i+':'+j+'"')}).join('')||'<p class="note">No files.</p>'}
+  return t.map(function(f,j){return rsvRow(f.path,kb(f.size),'data-rvc="'+i+':'+j+'"','data-rvf="'+i+':'+j+'"')}).join('')||'<p class="note">No files.</p>'}
 function rsvTree(tag){var repo=$('rsapp').value,all=RSV.trees,first=['index.html','capacitor-bridge.js','app-config.js','package.json'];all[tag]=null;
   function rank(p){var k=first.indexOf(p);return k<0?first.length:k}
   ghx('GET','/repos/'+repo+'/git/trees/'+encodeURIComponent(tag)+'?recursive=1').then(function(t){all[tag]=(t.tree||[]).filter(function(f){return f.type==='blob'&&!KEYF.test(f.path)}).sort(function(a,b){return rank(a.path)-rank(b.path)||a.path.localeCompare(b.path)})},function(e){all[tag]={err:'Could not load files: '+((e&&e.message)||e)}}).then(function(){if(all===RSV.trees)rsvDraw()})}
@@ -3424,7 +3435,25 @@ function rsvClick(e){var b=e.target.closest('button');if(!b)return;var d=b.datas
   if(d.rvo){RSV.open[d.rvo]=!RSV.open[d.rvo];rsvDraw()}
   else if(d.rvr){delete RSV.trees[RSV.rel[+d.rvr].tag_name];rsvDraw()}
   else if(d.rvd){p=d.rvd.split(':');dlApk(RSV.rel[+p[0]].assets[+p[1]].browser_download_url)}
+  else if(d.rvf){p=d.rvf.split(':');var t=RSV.trees[RSV.rel[+p[0]].tag_name];rsToApp($('rsapp').value,t[+p[1]],t,b)}
   else if(d.rvc){p=d.rvc.split(':');x=RSV.trees[RSV.rel[+p[0]].tag_name][+p[1]];var n=leaf(x.path);say('Getting '+n+'…');ghGetBlob($('rsapp').value,x.sha).then(function(bl){dl(new Blob([bl],{type:mime(n)}),n)}).catch(function(er){say('Download failed: '+((er&&er.message)||er),true)})}}
+function rsToApp(repo,x,tree,btn){if(btn.disabled)return;btn.disabled=true;
+  var path=x.path,n=leaf(path),only=tree.filter(function(f){return leaf(f.path)===n}).length===1,blob=null,done=[],same=0;
+  say('Getting '+n+'…');
+  dbAll().then(function(all){
+    var name=repo.split('/')[1],dirs=folders().filter(function(d){return lw(linkOf(d))===lw(repo)});
+    if(!dirs.length)dirs=folders().filter(function(d){return !linkOf(d)&&lw(slug(appName(d)))===lw(name)});
+    if(!dirs.length)dirs=[addFolder(name)];
+    return ghGetBlob(repo,x.sha).then(function(b){blob=new Blob([b],{type:mime(n)});
+      return dirs.reduce(function(chain,dir){return chain.then(function(){setLink(dir,repo);
+        var mine=all.filter(function(f){return dirOf(f.name)===dir}),
+          old=mine.filter(function(f){return base(f.name)===path})[0]||(only?mine.filter(function(f){return base(f.name)===n})[0]:null),
+          key=old?old.name:dir+'/'+path;
+        return(old?gitSha(old.blob):Promise.resolve('')).then(function(h){if(h===x.sha){same++;return}
+          return dbPut({name:key,type:blob.type,size:blob.size,added:Date.now(),blob:blob}).then(function(){
+            var s=jget('aibox_synced')||{};if(s[key]==='del'){delete s[key];LS.set('aibox_synced',JSON.stringify(s))}done.push(dir)})})})},Promise.resolve())})})
+  .then(function(){return renderFiles()}).then(function(){btn.disabled=false;say(done.length?n+' saved into 📁 '+done.join(', '):n+' is already the same in the app folder'+(same>1?'s':'')+'.')})
+  .catch(function(e){btn.disabled=false;say('Could not save: '+((e&&e.message)||e),true)})}
 function rsFilesHtml(files,commits){var kind={added:'➕ Added',removed:'➖ Removed',modified:'✏️ Edited',renamed:'🔀 Renamed'};
   var h=commits.map(function(c){return '<div>• '+esc(c.commit.message.split('\n')[0])+' <small>('+esc(fmtT(c.commit.committer.date))+')</small></div>'}).join('');
   h+='<div style="margin-top:6px"><b>'+files.length+' file'+(files.length===1?'':'s')+' changed</b></div>';
