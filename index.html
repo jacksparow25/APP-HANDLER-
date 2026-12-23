@@ -312,6 +312,36 @@ header>div{gap:4px!important}
 header #menu,header #acbtn,header #dlbtn,header #bell{width:44px!important;min-width:44px!important}
 header #bell #bellc{top:2px;right:0}
 </style>
+<style id="btnstyleB">
+/* grouped, colourful buttons everywhere */
+html body :is(button.sm,button.mini,button.big,.btnrow>button,button.btn,.btn){--c:var(--acc);border:1px solid color-mix(in srgb,var(--c) 30%,transparent);background:color-mix(in srgb,var(--c) 13%,var(--card));color:color-mix(in srgb,var(--c) 62%,var(--ink));font-weight:700;border-radius:16px;box-shadow:none}
+html body .btnrow{gap:3px}
+html body .btnrow>button{border-radius:7px}
+html body .btnrow>:first-child{border-radius:18px 7px 7px 18px}
+html body .btnrow>:last-child{border-radius:7px 18px 18px 7px}
+html body .btnrow>:only-child{border-radius:18px}
+html body .btnrow>button:nth-child(4n+2){--c:#8b5cf6}
+html body .btnrow>button:nth-child(4n+3){--c:#0d9488}
+html body .btnrow>button:nth-child(4n+4){--c:#ea7a0c}
+html body :is(#dfgh,#dfph){--c:#0d9488}
+html body :is(#dpcg,#dpcp,#dqcp,#dqph){--c:#1f6feb}
+html body :is(#dpmg,#dpmp){--c:#8b5cf6}
+html body :is(#dprg,#dprp,#dqra,#dqrp){--c:#ea7a0c}
+html body #dpstat{--c:#d99a06;border-radius:16px;background:color-mix(in srgb,var(--c) 14%,var(--card));border:1px solid color-mix(in srgb,var(--c) 35%,transparent);font-weight:700}
+html body button.bad{--c:var(--bad);color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 35%,transparent);background:color-mix(in srgb,var(--bad) 11%,var(--card))}
+html body button.pri:not(.good){color:#fff;border-color:transparent;background:linear-gradient(120deg,#1f6feb,#7c4ddb)}
+html body button.good{color:#06210f;border-color:transparent;background:var(--ok)}
+html body .pairsw button{border-radius:12px;border-color:transparent;background:color-mix(in srgb,var(--acc) 9%,var(--card))}
+html body .pairsw button.on{color:#fff;background:linear-gradient(120deg,#1f6feb,#7c4ddb)}
+html body section button:not([class]):not([data-st]):not([id^=dp]):not([id^=dq]):not([id^=df]){--c:var(--acc);border:1px solid color-mix(in srgb,var(--c) 30%,transparent);background:color-mix(in srgb,var(--c) 11%,var(--card));color:color-mix(in srgb,var(--c) 62%,var(--ink));font-weight:700}
+html body section button:not([class]):not([data-st]):not([id^=dp]):not([id^=dq]):not([id^=df]):nth-of-type(3n+2){--c:#8b5cf6}
+html body section button:not([class]):not([data-st]):not([id^=dp]):not([id^=dq]):not([id^=df]):nth-of-type(3n){--c:#0d9488}
+html body #ixbulb{border-color:transparent;background:color-mix(in srgb,#f5b301 20%,var(--card))}
+html body #lkbtn{border-color:transparent;color:#0d9488;background:color-mix(in srgb,#0d9488 14%,var(--card))}
+html body #lkbtn.on{color:#fff;background:#0d9488}
+html body #ixbulb.on{border-color:#d99a06}
+html body #trbtn{border-color:transparent;color:#fff;background:linear-gradient(120deg,#1f6feb,#7c4ddb)}
+</style>
 </head>
 <body>
 <header><div style="display:flex;align-items:center;gap:8px"><button id="menu" aria-label="Menu"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><div class="htt"><h1>AI Handover Box</h1><span id="ver"></span></div></div><div style="display:flex;align-items:center;gap:8px"><button id="acbtn" class="ico" type="button" aria-label="Switch GitHub account"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-5 8-5s6.5 1 8 5"/></svg></button><button id="dlbtn" class="ico" type="button" aria-label="Download last built app"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button><button id="bell" class="ico" type="button" aria-label="New releases" style="position:relative"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><i id="bellc" class="hidden"></i></button></div></header>
