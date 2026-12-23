@@ -537,7 +537,8 @@ html body #ntlist[data-view=list] .n{flex-wrap:wrap;gap:0}html body #ntlist[data
 <select id="rsapp" aria-label="App to restore" style="width:100%;min-height:44px"><option value="">Choose an app…</option></select>
 <p class="note">🕙 Go back to this date and time</p><input id="rstime" type="datetime-local" aria-label="Restore date and time" style="width:100%;min-height:44px">
 <button id="rsfind" class="pri" type="button" style="width:100%;margin-top:8px;min-height:44px">Show uploads up to this time</button>
-<p class="note">Or pick a built version</p><select id="rsver" aria-label="Saved version" style="width:100%;min-height:44px"><option value="">Choose a version…</option></select>
+<p class="note">Or pick a built version</p><select id="rsver" class="hidden" aria-label="Saved version" style="width:100%;min-height:44px"><option value="">Choose a version…</option></select>
+<div id="rsvlist" style="max-height:340px;overflow:auto"></div>
 <label style="display:flex;align-items:center;gap:8px;min-height:44px"><input id="rsbuild" type="checkbox" checked> Build the APK after restore</label>
 <label style="display:flex;align-items:center;gap:8px;min-height:44px"><input id="rsphone" type="checkbox" checked> Also update the app storage on this phone</label>
 <p class="note" id="rsnote"></p><div id="rslist"></div></section>
@@ -3389,11 +3390,26 @@ var RS={br:'main',list:[],rel:[],busy:false};
 function rsNote(t){$('rsnote').textContent=t||''}
 function rsFail(e){RS.busy=false;rsNote('');say((e&&e.message)||'Restore failed.',true)}
 function rsApps(){if(!GH.token)return rsNote('Add your GitHub token in Settings first.');if(RS.loading)return;RS.loading=true;rsNote('Loading apps…');var cur=$('rsapp').value;ghx('GET','/user/repos?per_page=100&sort=pushed&affiliation=owner').then(function(l){$('rsapp').innerHTML=opts([['','Choose an app…']].concat(l.map(function(r){return[r.full_name,r.name]})),cur);RS.loading=false;rsNote(l.length?'':'No apps found for this GitHub account.')}).catch(function(e){RS.loading=false;rsFail(e)})}
-function rsPick(){var repo=$('rsapp').value;RS.list=[];RS.rel=[];$('rslist').innerHTML='';$('rsver').innerHTML=opts([['','Choose a version…']],'');if(!repo)return rsNote('');rsNote('Loading versions…');
-  ghx('GET','/repos/'+repo).then(function(r){RS.br=r.default_branch||'main';return ghx('GET','/repos/'+repo+'/releases?per_page=50')}).then(function(l){if($('rsapp').value!==repo)return;RS.rel=l.map(function(x){return x.tag_name});$('rsver').innerHTML=opts([['','Choose a version…']].concat(l.map(function(x){return[x.tag_name,x.tag_name+' · '+fmtT(x.published_at||x.created_at)]})),'');rsNote(l.length?'':'No built versions yet. Use date and time.')}).catch(rsFail)}
+function rsPick(){var repo=$('rsapp').value;RS.list=[];RS.rel=[];RS.vers=[];$('rslist').innerHTML='';$('rsvlist').innerHTML='';$('rsver').innerHTML=opts([['','Choose a version…']],'');if(!repo)return rsNote('');rsNote('Loading versions…');
+  ghx('GET','/repos/'+repo).then(function(r){RS.br=r.default_branch||'main';return ghx('GET','/repos/'+repo+'/releases?per_page=50')}).then(function(l){if($('rsapp').value!==repo)return;l.sort(function(a,b){return vcmp(b.tag_name,a.tag_name)||String(b.published_at||b.created_at).localeCompare(String(a.published_at||a.created_at))});rsVList(l);RS.rel=l.map(function(x){return x.tag_name});$('rsver').innerHTML=opts([['','Choose a version…']].concat(l.map(function(x){return[x.tag_name,x.tag_name+' · '+fmtT(x.published_at||x.created_at)]})),'');rsNote(l.length?'':'No built versions yet. Use date and time.')}).catch(rsFail)}
+/* built versions, newest first, with details of what changed */
+function rsIBtn(attr,i){return '<button type="button" '+attr+'="'+i+'" aria-label="What changed" aria-expanded="false" style="min-height:44px;min-width:44px">ⓘ</button>'}
+function rsVList(l){RS.vers=l.map(function(x){return{tag:x.tag_name,at:x.published_at||x.created_at}});
+  $('rsvlist').innerHTML=RS.vers.map(function(v,i){return '<div class="f"><div class="n"><b>'+esc(v.tag)+(i?'':' · newest')+'</b><small>🕙 '+esc(fmtT(v.at))+'</small></div>'+rsIBtn('data-rsi',i)+'<button type="button" data-rsv="'+i+'" style="min-height:44px">Restore</button></div>'}).join('')}
+function rsFilesHtml(files,commits){var kind={added:'➕ Added',removed:'➖ Removed',modified:'✏️ Edited',renamed:'🔀 Renamed'};
+  var h=commits.map(function(c){return '<div>• '+esc(c.commit.message.split('\n')[0])+' <small>('+esc(fmtT(c.commit.committer.date))+')</small></div>'}).join('');
+  h+='<div style="margin-top:6px"><b>'+files.length+' file'+(files.length===1?'':'s')+' changed</b></div>';
+  return h+files.map(function(f){return '<div>'+(kind[f.status]||esc(f.status))+': '+esc(f.filename)+' <small>(+'+(f.additions||0)+' / −'+(f.deletions||0)+' lines)</small></div>'}).join('')}
+function rsInfo(btn,path,title){var row=btn.closest('.f'),old=row.nextElementSibling;
+  if(old&&old.classList.contains('rsd')){old.remove();btn.setAttribute('aria-expanded','false');return}
+  var d=document.createElement('div');d.className='rsd note';d.style.cssText='overflow-wrap:anywhere;padding:0 0 8px';d.textContent='Loading…';row.parentNode.insertBefore(d,row.nextSibling);btn.setAttribute('aria-expanded','true');
+  ghx('GET','/repos/'+$('rsapp').value+path).then(function(r){d.innerHTML='<div><b>'+esc(title)+'</b></div>'+rsFilesHtml(r.files||[],r.commits||(r.commit?[r]:[]))}).catch(function(e){d.textContent='Could not load details: '+((e&&e.message)||e)})}
+function rsVClick(e){var i=e.target.closest('button[data-rsi]'),b=e.target.closest('button[data-rsv]');
+  if(i){var n=+i.dataset.rsi,v=RS.vers[n],p=RS.vers[n+1],enc=encodeURIComponent;rsInfo(i,p?'/compare/'+enc(p.tag)+'...'+enc(v.tag):'/commits/'+enc(v.tag),p?'Changed since '+p.tag:'Last upload in this version')}
+  if(b){$('rsver').value=RS.vers[+b.dataset.rsv].tag;rsVer()}}
 function rsFind(){var repo=$('rsapp').value,v=$('rstime').value;if(!repo)return say('Choose an app first.',true);if(!v)return say('Set the date and time.',true);rsNote('Looking…');
   ghx('GET','/repos/'+repo+'/commits?per_page=10&sha='+encodeURIComponent(RS.br)+'&until='+encodeURIComponent(new Date(v).toISOString())).then(function(l){RS.list=l;rsNote(l.length?'The top one is how the app was at that time.':'Nothing was uploaded before that time.');
-    $('rslist').innerHTML=l.map(function(c,i){return '<div class="f"><div class="n"><b>'+esc(c.commit.message.split('\n')[0])+'</b><small>'+fmtT(c.commit.committer.date)+'</small></div><button type="button" data-rs="'+i+'" style="min-height:44px">Restore</button></div>'}).join('')}).catch(rsFail)}
+    $('rslist').innerHTML=l.map(function(c,i){return '<div class="f"><div class="n"><b>'+esc(c.commit.message.split('\n')[0])+'</b><small>'+fmtT(c.commit.committer.date)+'</small></div>'+rsIBtn('data-rsc',i)+'<button type="button" data-rs="'+i+'" style="min-height:44px">Restore</button></div>'}).join('')}).catch(rsFail)}
 function rsVer(){var repo=$('rsapp').value,t=$('rsver').value;if(!t)return;ghx('GET','/repos/'+repo+'/commits/'+encodeURIComponent(t)).then(function(c){rsDo(c.sha,'version '+t)}).catch(rsFail);$('rsver').value=''}
 function rsNext(repo){var best=knownVer(repo);RS.rel.forEach(function(t){var v=String(t).replace(/^v/,'');if(/^\d+\.\d+\.\d+$/.test(v)&&(!best||vcmp(v,best)>0))best=v});return best?bumpVer(best):'1.0.0'}
 function rsTree(base,sha){return ghx('GET',base+'commits/'+sha).then(function(c){return ghx('GET',base+'trees/'+c.tree.sha+'?recursive=1')}).then(function(t){if(t.truncated)throw new Error('The repo is too large to copy.');var m={};(t.tree||[]).forEach(function(x){if(x.type==='blob')m[x.path]=x});return m})}
@@ -3421,8 +3437,8 @@ function rsDo(sha,label){var repo=$('rsapp').value,build=$('rsbuild').checked,ph
   RS.busy=true;rsNote('Restoring…');var head,made;
   ghx('GET',base+'ref/heads/'+encodeURIComponent(RS.br)).then(function(r){head=r.object.sha;return ghx('GET',base+'commits/'+sha)}).then(function(c){return ghx('POST',base+'commits',{message:'Restore to '+label,tree:c.tree.sha,parents:[head]})}).then(function(n){made=n.sha;return ghx('PATCH',base+'refs/heads/'+encodeURIComponent(RS.br),{sha:n.sha})}).then(function(){G.tree={};if(!phone)return'';return rsPhone(repo,base,head,made).then(function(n){return' Phone: '+n.up+' updated, '+n.del+' removed'+(n.skip?', '+n.skip+' too large':'')+'.'},function(e){say('GitHub restored, but the phone copy failed. Restore again to retry.',true);return' Phone copy failed: '+((e&&e.message)||e)})}).then(function(info){RS.busy=false;rsNote('Restored to '+label+'.'+info);$('rslist').innerHTML='';if(info.indexOf('failed')<0)say('Restored to '+label+'.');
     if(build)openPub(function(){$('pubname').value=repo.split('/')[1];$('pubver').value=ver;$('pubnotes').value='Restored to '+label;pubBuild()})}).catch(rsFail)}
-$('rsapp').addEventListener('change',rsPick);$('rsfind').addEventListener('click',rsFind);$('rsver').addEventListener('change',rsVer);
-$('rslist').addEventListener('click',function(e){var b=e.target.closest('button[data-rs]');if(!b)return;var c=RS.list[+b.dataset.rs];rsDo(c.sha,fmtT(c.commit.committer.date))});
+$('rsapp').addEventListener('change',rsPick);$('rsfind').addEventListener('click',rsFind);$('rsver').addEventListener('change',rsVer);$('rsvlist').addEventListener('click',rsVClick);
+$('rslist').addEventListener('click',function(e){var i=e.target.closest('button[data-rsc]');if(i){rsInfo(i,'/commits/'+RS.list[+i.dataset.rsc].sha,'This upload');return}var b=e.target.closest('button[data-rs]');if(!b)return;var c=RS.list[+b.dataset.rs];rsDo(c.sha,fmtT(c.commit.committer.date))});
 var _thRs=tabHook;tabHook=function(t){_thRs(t);if(t==='gh')rsApps()};
 /* also load when the tab is already open, or when the empty list is touched */
 ['pointerdown','focus'].forEach(function(ev){$('rsapp').addEventListener(ev,function(){if($('rsapp').options.length<2)rsApps()})});
