@@ -1015,14 +1015,15 @@ map:['Make an app map','Write APP-MAP.md under 80 lines: purpose, screens, featu
 hand:['Write a handover prompt','Write APP-HANDOVER-PROMPT.md so a new AI chat can continue this app: purpose, my rules, files, features, data formats to keep, update steps. Change no code.'],
 way:['Change the build method','Keep every feature and all saved data exactly as they are. Move the app to the build method and device chosen below. Change only what the new method needs, and name each file you add or remove. In-app updates must keep working: if the new method is not Capacitor, rebuild the Settings update card (same ids, same behaviour) with that method’s own code and say what replaces capacitor-bridge.js. Keep the same signing key.']};
 $('atask').innerHTML=opts(Object.keys(TASKS).map(function(k){return[k,'Task: '+TASKS[k][0]]}),'add');
-var picked={},shown='',AF='';
+var autoFor='',picked={},shown='',AF='';
 function hands(){try{return JSON.parse(LS.get('aibox_hand','{}'))||{}}catch(e){return{}}}
 function setHand(app,n){var h=hands();h[app]=n;LS.set('aibox_hand',JSON.stringify(h))}
 function appFiles(){var a=$('asel').value;return a?FL.filter(function(f){return dirOf(f.name)===a&&!/\.(keystore|jks|pem|key)$/i.test(f.name)}):[]}
 function chosen(html){var fs=appFiles(),h=$('ahand').value,code=[];if(html){var cv=$('acode').value;if(cv==='*')code=fs.filter(function(f){return KIND.html.test(f.name)||KIND.code.test(f.name)});else if(cv)code=fs.filter(function(f){return f.name===cv});if(!code.length){code=newestMain(fs)}if(!code.length){code=fs.filter(function(f){return picked[f.name]&&(KIND.html.test(f.name)||KIND.code.test(f.name))})}}
   return{code:code,all:fs.filter(function(f){return f.name===h||picked[f.name]||code.indexOf(f)>-1}).concat(FL.filter(function(f){return picked[f.name]&&fs.indexOf(f)<0&&!/\.(keystore|jks|pem|key)$/i.test(f.name)}))}}
 function newestMain(fs){var h=fs.filter(function(f){return /\.html?$/i.test(f.name)}),ix=h.filter(function(f){return leaf(f.name).toLowerCase()==='index.html'}),p=(ix.length?ix:h).slice().sort(function(a,b){return b.added-a.added||b.size-a.size});return p.length?[p[0]]:[]}
-function renderApp(){var app=$('asel').value;if(app!==shown){picked={};shown=app;hidePre()}
+function renderApp(){var app=$('asel').value;if(app!==shown){picked={};autoFor='';shown=app;hidePre()}
+  if(app&&autoFor!==app){var av=tdFiles();if(av.length){autoFor=app;var am=newestMain(av);(am.length?am:av).forEach(function(f){picked[f.name]=1})}}
   var all=appFiles(),fs=all,docs=fs.filter(function(f){return /\.(md|txt)$/i.test(f.name)}),h=hands()[app];if(h===undefined){var d=docs.filter(function(f){return /handover/i.test(f.name)})[0];h=d?d.name:''}
   aibCheck(app);
   $('aapp').innerHTML=opts([].concat(app?[]:[['','Choose an app…']],[['*','🗂 All apps']],sendOpts(app)),AF==='*'?'*':app);
@@ -1151,7 +1152,7 @@ var BESTUI='\n\n## Design\nUse your best UI design skill on every screen you add
 var LIMITR='If the usage or length limit may not be enough to finish, warn me BEFORE it runs out and do not stop half way. Plan small parts first, then finish and return working complete files for what you can. Then give a full, copy-ready "Continue in a new chat" note that a new AI can follow without this chat: (a) the app and my request; (b) what is done and checked; (c) what you were going to do next, step by step in order: what changes, how, why, and in which functions and ids; (d) decisions made and things not to touch; (e) files to attach (the newest ones you returned, with bytes and sha256); (f) how to test it.';
 function tsRead(x){return (String(x).match(/^<!--AIBOX-TEST .*-->[ \t\r]*$/gm)||[]).slice(-3).map(function(l){return l.trim().slice(15,-3).trim().slice(0,200)})}
 function tsBad(x){var f=(jget('aibox_tests')||{})[$('asel').value]||[];return tsRead(x).filter(function(t){return f.indexOf(t)>-1})}
-function tsDraw(){var el=$('tslist'),app=$('asel').value,f=newestMain(appFiles())[0];if(!$('tsbox').open)return;el.textContent=f?'Loading…':'Choose an app that has an index.html.';if(!f)return;f.blob.text().then(function(x){if($('asel').value!==app)return;var bad=tsBad(x);el.innerHTML=tsRead(x).map(function(t){return '<label class="chk" style="display:flex;gap:8px;min-height:44px;align-items:center"><input type="checkbox" data-ts="'+esc(t)+'"'+(bad.indexOf(t)>-1?' checked':'')+'> <span>'+esc(t)+'</span></label>'}).join('')||'No tests yet. They appear after the next update from Claude.';if(el.querySelector('input'))el.insertAdjacentHTML('afterbegin','<p class="note">Try each one in the updated app. Tick only what FAILS.</p>')})}
+function tsDraw(){var el=$('tslist'),app=$('asel').value,f=tdFiles()[0];if(!$('tsbox').open)return;el.textContent=f?'Loading…':'Choose an app that has files.';if(!f)return;tdText().then(function(x){if($('asel').value!==app)return;var bad=tsBad(x);el.innerHTML=tsRead(x).map(function(t){return '<label class="chk" style="display:flex;gap:8px;min-height:44px;align-items:center"><input type="checkbox" data-ts="'+esc(t)+'"'+(bad.indexOf(t)>-1?' checked':'')+'> <span>'+esc(t)+'</span></label>'}).join('')||'No tests yet. They appear after the next update from Claude.';if(el.querySelector('input'))el.insertAdjacentHTML('afterbegin','<p class="note">Try each one in the updated app. Tick only what FAILS.</p>')})}
 $('tsbox').addEventListener('toggle',tsDraw);$('asel').addEventListener('change',tsDraw);
 $('tslist').addEventListener('change',function(){var a=jget('aibox_tests')||{};a[$('asel').value]=Array.prototype.map.call(this.querySelectorAll('input:checked'),function(i){return i.dataset.ts});LS.set('aibox_tests',JSON.stringify(a))});
 var TD={app:'',tests:[],ok:{}};
@@ -1159,7 +1160,17 @@ function tdPage(x){var shim='<script>(function(){function m(){var d={};return{ge
   x=String(x).replace(/<script\b[^>]*\bsrc=["'][^"']*(capacitor-bridge|app-config)\.js["'][^>]*>\s*<\/script>/gi,'');return /<head[^>]*>/i.test(x)?x.replace(/<head[^>]*>/i,function(h){return h+shim}):shim+x}
 function tdFails(){return(jget('aibox_tests')||{})[TD.app]||[]}
 function tdDraw(){var bad=tdFails();$('tdt').innerHTML=TD.tests.map(function(t,i){var f=bad.indexOf(t)>-1,o=!!TD.ok[t];return '<div style="padding:6px 0"><div>'+esc(t)+'</div><div class="row"><button type="button" data-td="'+i+'" data-r="1" aria-pressed="'+o+'" style="min-height:44px">'+(o?'✅ ':'')+'Works</button><button type="button" data-td="'+i+'" data-r="0" aria-pressed="'+f+'" style="min-height:44px">'+(f?'❌ ':'')+'Fails</button></div></div>'}).join('')||'<p class="note">No tests in this file. Try it yourself.</p>';$('tdpub').disabled=!TD.tests.every(function(t){return TD.ok[t]})}
-$('tdgo').onclick=function(){var app=$('asel').value,f=newestMain(appFiles())[0];if(!f)return say('Choose an app that has an index.html.',true);f.blob.text().then(function(x){TD={app:app,tests:tsRead(x),ok:{}};$('tdf').srcdoc=tdPage(x);tdDraw();$('tdv').showModal()})};
+function tdFiles(){return appFiles().filter(function(f){return !KEYF.test(f.name)&&!hoDup(f)})}
+function tdText(){var fs=tdFiles(),m=newestMain(fs);return Promise.all((m.length?m:fs.filter(isText)).map(function(f){return f.blob.text()})).then(function(a){return a.join('\n')})}
+function tdUri(f){var e=f.name.split('.').pop().toLowerCase(),t={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml',mp3:'audio/mpeg',mp4:'video/mp4'}[e]||mime(f.name,f.type);return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok('data:'+t+';base64,'+String(r.result).split(',')[1])};r.onerror=no;r.readAsDataURL(f.blob)})}
+/* put the app's own css, js and media inside the preview page */
+function tdInline(x,main,fs){var by={},need={},re=/(<(?:script|link|img|source|audio|video)\b[^>]*?\s(?:src|href)\s*=\s*)(["'])([^"']+)\2/gi,dir=base(main.name).replace(/[^\/]*$/,'');fs.forEach(function(f){by['$'+base(f.name)]=f});
+  function find(u){if(/^([a-z][a-z0-9+.-]*:|\/\/|#)/i.test(u)||/(capacitor-bridge|app-config)\.js/i.test(u))return null;try{return by['$'+decodeURIComponent(new URL(u,'http://a/'+dir).pathname.slice(1))]||null}catch(e){return null}}
+  x.replace(re,function(all,p,q,u){var f=find(u);if(f)need[u]=f;return all});
+  var us=Object.keys(need);return Promise.all(us.map(function(u){return tdUri(need[u])})).then(function(d){var m={};us.forEach(function(u,i){m['$'+u]=d[i]});return x.replace(re,function(all,p,q,u){return m['$'+u]?p+q+m['$'+u]+q:all})})}
+/* apps with no web page (Kotlin and so on): show every file */
+function tdList(fs){return Promise.all(srt(fs,'az').map(function(f){var img=/\.(png|jpe?g|gif|webp|svg)$/i.test(f.name),p=img&&f.size<2e6?tdUri(f).then(function(u){return '<img src="'+u+'" alt="">'}):isText(f)?f.blob.slice(0,30000).text().then(function(t){return '<pre>'+esc(t)+(f.size>30000?'\n\n(first part only)':'')+'</pre>'}):Promise.resolve('<p>This file type cannot be shown.</p>');return p.then(function(h){return '<details><summary>'+esc(base(f.name))+' <small>'+kb(f.size)+'</small></summary>'+h+'</details>'})})).then(function(a){return '<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>:root{color-scheme:light dark}body{font:15px system-ui,sans-serif;margin:12px}details{border:1px solid #8886;border-radius:12px;margin:8px 0;padding:0 12px}summary{min-height:48px;padding:13px 0;box-sizing:border-box;overflow-wrap:anywhere;cursor:pointer}small{opacity:.6}pre{overflow:auto;font-size:12px}img{max-width:100%;margin-bottom:12px}</style></head><body><p>This app has no web page, so it cannot run here. Tap a file to view it ('+fs.length+' files).</p>'+a.join('')+'</body></html>'})}
+$('tdgo').onclick=function(){var app=$('asel').value,fs=tdFiles(),m=newestMain(fs)[0];if(!fs.length)return say('Choose an app that has files.',true);tdText().then(function(x){return(m?tdInline(x,m,fs).then(tdPage):tdList(fs)).then(function(page){if($('asel').value!==app)return;TD={app:app,tests:tsRead(x),ok:{}};$('tdf').srcdoc=page;tdDraw();$('tdv').showModal()})}).catch(function(){say('Could not open the preview.',true)})};
 $('tdt').addEventListener('click',function(e){var b=e.target.closest('[data-td]');if(!b)return;var t=TD.tests[+b.dataset.td],a=jget('aibox_tests')||{},l=tdFails().filter(function(v){return v!==t});if(b.dataset.r==='1')TD.ok[t]=1;else{delete TD.ok[t];l.push(t)}a[TD.app]=l;LS.set('aibox_tests',JSON.stringify(a));tdDraw()});
 $('tdx').onclick=function(){$('tdv').close()};
 $('tdv').addEventListener('close',function(){$('tdf').srcdoc='';tsDraw()});
@@ -3722,9 +3733,10 @@ arrApply();
 })();</script><script id="rsjs">/* Restore code now lives in the main script */</script>
 </body>
 </html>
-<!--AIBOX-TEST Send tab: tap Test Drive, the app opens full screen -->
-<!--AIBOX-TEST Tap Fails on one test, preview the handover, see it listed -->
-<!--AIBOX-TEST Tap Works on all tests, Publish becomes tappable -->
 <!--AIBOX-NOTE 5.6.23 | done: Diagram, Reverse and Ingest buttons; Ponytail skill; related and typo search; work notes and Not working tick box | pending: APK-only filter, low-token mode, share-to-apply (ideas only, ask first) -->
 <!--AIBOX-NOTE 5.6.24 | done: saved test list in Send tab, failed tests go into the handover | pending: not tried on a phone -->
 <!--AIBOX-NOTE 5.6.25 | done: Test Drive preview with Works and Fails buttons, then Publish | pending: not tried on a phone -->
+<!--AIBOX-TEST Send tab: pick a web app, index.html is already ticked under More files -->
+<!--AIBOX-TEST Pick a Kotlin app, all its files are ticked -->
+<!--AIBOX-TEST Tap Test Drive on the Kotlin app, a list of files opens -->
+<!--AIBOX-NOTE 5.7.3 | done: auto-tick index.html or all files, Test Drive loads every file type | pending: not tried on a phone -->
