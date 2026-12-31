@@ -1479,7 +1479,7 @@ function bgCheck(repo,ref,ver){return ghx('GET','/repos/'+repo+'/releases/latest
 function bgAsk(list){return new Promise(function(ok,no){var d=document.createElement('dialog');d.style.width='min(90vw,380px)';d.innerHTML='<p style="margin-top:0"><b>⚠️ This build may not install over your app</b></p>'+list.map(function(t){return '<p>'+esc(t)+'</p>'}).join('')+'<button type="button" class="pri" data-n="1" style="width:100%;min-height:44px">Stop, do not build</button><button type="button" class="bad" data-y="1" style="width:100%;margin-top:8px;min-height:44px">Build anyway</button>';
   function end(y){d.close();d.remove();if(y)ok();else no(new Error('Build stopped by you.'))}
   d.onclick=function(e){if(e.target.closest('[data-y]'))end(true);else if(e.target.closest('[data-n]'))end(false)};d.addEventListener('cancel',function(e){e.preventDefault();end(false)});document.body.appendChild(d);d.showModal()})}
-var _wfd=wfDispatch;wfDispatch=function(repo,ref,inputs){return bgCheck(repo,ref,inputs&&inputs.version).then(function(l){return l.length?bgAsk(l):null}).then(function(){return _wfd(repo,ref,inputs)})};
+var _bgw=wfDispatch;wfDispatch=function(repo,ref,inputs){return bgCheck(repo,ref,inputs&&inputs.version).then(function(l){return l.length?bgAsk(l):null}).then(function(){return _bgw(repo,ref,inputs)})};
 /* move chosen repositories to another GitHub account */
 var MV={sel:{},sure:'',busy:false};
 function mvList(page,all){return ghx('GET','/user/repos?per_page=100&affiliation=owner&sort=pushed&page='+page).then(function(r){all=all.concat(r);return r.length===100?mvList(page+1,all):all})}
@@ -1917,7 +1917,7 @@ function inboxGh(d,names,run,ver,OLD,pick,keep){var pk=FQF||(pick?(pick==='-'?''
   var ri=repoInfo(full),br=(ri&&ri.default_branch)||GH.branch||'main',UPN=names.map(leaf);say('Updating GitHub…');
   return treeOf(full,br,true).then(function(tr){var paths=tr.map(function(x){return x.path}),rs={};tr.forEach(function(x){rs[x.path]=x.sha});return Promise.all(names.map(function(n){return dbGet(n).then(function(r){var p=keep&&base(n).indexOf('/')>-1?base(n):destFor(base(n),paths);return gitSha(r.blob).then(function(sh){return{path:p,blob:r.blob,name:n,sha:sh,rsha:rs[p]||''}})})})).then(function(items){return cfResolve(full,br,items,OLD||{})})})
   .then(function(items){if(!items.length){say('GitHub already has these files, or nothing was chosen.');return items}return ghPutFiles(full,br,items,'Update '+items.length+' file(s) from app').then(function(ch){G.tree[full]=null;var gm=ch?'☁ GitHub updated: '+items.map(function(x){return x.path}).join(', '):'☁ GitHub already has these files.';say(gm);ntAdd('ok',gm,'https://github.com/'+full);return items})})
-  .then(function(){if(!run||PVC)return;if(!/^\d+\.\d+\.\d+$/.test(ver))return say('Workflow not started: version must look like 1.0.1',true);say('Starting the workflow '+ver+'…');var prev=0;
+  .then(function(){if(!run||PVC){if(!run&&!PVC&&pick){var nb='Uploaded only, not built: Run the workflow was not ticked.';say(nb);ntAdd('ok',nb,'https://github.com/'+full+'/actions')}return}if(!/^\d+\.\d+\.\d+$/.test(ver))return say('Workflow not started: version must look like 1.0.1',true);say('Starting the workflow '+ver+'…');var prev=0;
     return ghx('GET','/repos/'+full+'/actions/runs?event=workflow_dispatch&per_page=1').then(function(j){prev=((j.workflow_runs||[])[0]||{}).id||0},function(){}).then(function(){return wfDispatch(full,br,{version:ver,notes:$('ighlog').value.trim()||'Update from shared file'})}).then(function(){verSave(full,ver);say('Workflow started. It takes about 3 to 8 minutes.');return pubWatch(full,prev)}).then(function(){say('Build finished for '+ver+'. Open the GitHub tab > Download latest APK.');relScan(false)}).catch(function(e){var m='Files uploaded. Build not confirmed: '+((e&&e.message)||e);say(m,true);ntAdd('bad','❌ '+m,'https://github.com/'+full+'/actions')})})
   .catch(function(e){say('GitHub not updated: '+(e&&e.message||e),true);fqAdd(d,full,names,String((e&&e.message)||e),0);if(!(e&&e._nt))ntAdd('bad','❌ GitHub not updated. Not uploaded: '+UPN.join(', ')+' ('+((e&&e.message)||e)+')','https://github.com/'+full)})}
 
@@ -3774,7 +3774,8 @@ arrApply();
 <!--AIBOX-NOTE 5.7.5 | done: fixed share auto build (ticks remembered, retry builds, version check, clearer build error) | pending: not tried on a phone -->
 <!--AIBOX-NOTE 5.7.6 | done: GitHub upload on by default, run workflow off, no old app version in version boxes | pending: not tried on a phone -->
 <!--AIBOX-NOTE 5.7.7 | done: warning before build for low version, missing or changed debug.keystore, changed app ID | pending: not tried against a real repo -->
-<!--AIBOX-TEST GitHub tab: Move apps to another account lists your repos -->
-<!--AIBOX-TEST Move one test repo, accept the email on the new account -->
-<!--AIBOX-TEST Tap Move ticked once, it asks before moving -->
 <!--AIBOX-NOTE 5.8.0 | done: move ticked repos to another GitHub account | pending: not tried with a real account -->
+<!--AIBOX-TEST Start a build from the app, Building appears in Activity -->
+<!--AIBOX-TEST Share a file without ticking run, Activity says not built -->
+<!--AIBOX-TEST Share a file with run ticked, the build starts -->
+<!--AIBOX-NOTE 5.8.1 | done: fixed build loop from 5.7.7, Activity says when an upload was not built | pending: not tried on a phone -->
