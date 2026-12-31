@@ -577,6 +577,7 @@ html body nav button{min-height:52px}
 <div id="t-gh" class="hidden">
 <section><h2>GitHub <span class="ghdot"></span></h2><p class="note" id="ghline" style="margin-top:0"></p>
 <button class="pri" id="rpgo" type="button">My repositories…</button>
+<button id="mvopen" type="button" style="width:100%;min-height:44px;margin-top:8px">🔁 Move apps to another account</button>
 <button id="pubgo" type="button" class="hidden" style="width:100%;margin-top:8px">Publish an app &amp; build APK…</button>
 <button id="ghgo" type="button" class="hidden" style="width:100%;margin-top:8px">Push an app to GitHub…</button>
 <button id="ghapk" type="button" style="width:100%;margin-top:8px">Download latest APK</button>
@@ -692,7 +693,7 @@ html body nav button{min-height:52px}
 <div class="note" id="publog" style="white-space:pre-wrap;max-height:26vh;overflow:auto"></div><div class="note" id="pubstat"></div>
 <button class="pri big" id="pubrun" type="button">Create, push &amp; build</button><button class="pri good hidden" id="pubapk" type="button">Download APK</button><button id="pubbuild" type="button" style="width:100%;margin-top:8px">Build only (no push)</button><button id="pubact" type="button" style="width:100%;margin-top:8px">Open Actions</button><button id="pubclose" class="pri">Close</button></dialog>
 <dialog id="rpd"><h2 id="rptitle">My repositories</h2>
-<div id="rplistv"><button id="mvopen" type="button" style="width:100%;min-height:44px;margin-bottom:8px">🔁 Move apps to another account</button><input id="rpq0" type="search" placeholder="Search repositories"><div id="rpitems"></div><button id="rpmore" class="hidden" type="button" style="width:100%;margin-top:8px">Load more</button></div>
+<div id="rplistv"><input id="rpq0" type="search" placeholder="Search repositories"><div id="rpitems"></div><button id="rpmore" class="hidden" type="button" style="width:100%;margin-top:8px">Load more</button></div>
 <div id="rpview" class="hidden"><button id="rpback" class="big" type="button">‹ All repositories</button><div class="note" id="rpinfo"></div>
 <h2 style="margin-top:12px">Run build</h2><input id="rpver" type="text" placeholder="Version e.g. 1.0.1" autocomplete="off"><input id="rpnotes" type="text" placeholder="What changed in this version (short)" autocomplete="off"><button class="pri big" id="rprun" type="button">Run workflow</button><div class="note" id="rpstat"></div><button class="pri good hidden" id="rpapk" type="button">Download APK</button><button id="rpweb" type="button" style="width:100%;margin-top:8px">Open on GitHub</button><button id="rpdelrepo" type="button" class="bad" style="width:100%;margin-top:8px">🗑 Delete this repository…</button>
 <h2 style="margin-top:14px">Files</h2><div class="note" id="rpnote"></div><input id="rpmsg" type="text" placeholder="Commit message (optional)" autocomplete="off"><input id="rpfq" type="search" placeholder="Search files">
@@ -3775,7 +3776,8 @@ arrApply();
 <!--AIBOX-NOTE 5.7.6 | done: GitHub upload on by default, run workflow off, no old app version in version boxes | pending: not tried on a phone -->
 <!--AIBOX-NOTE 5.7.7 | done: warning before build for low version, missing or changed debug.keystore, changed app ID | pending: not tried against a real repo -->
 <!--AIBOX-NOTE 5.8.0 | done: move ticked repos to another GitHub account | pending: not tried with a real account -->
-<!--AIBOX-TEST Start a build from the app, Building appears in Activity -->
-<!--AIBOX-TEST Share a file without ticking run, Activity says not built -->
-<!--AIBOX-TEST Share a file with run ticked, the build starts -->
 <!--AIBOX-NOTE 5.8.1 | done: fixed build loop from 5.7.7, Activity says when an upload was not built | pending: not tried on a phone -->
+<!--AIBOX-TEST GitHub tab shows Move apps to another account -->
+<!--AIBOX-TEST Tap it, your repositories are listed -->
+<!--AIBOX-TEST Start a build from the app, Building appears in Activity -->
+<!--AIBOX-NOTE 5.8.2 | done: move-to-account button is on the GitHub tab | pending: not tried on a phone -->
