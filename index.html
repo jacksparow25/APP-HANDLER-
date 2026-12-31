@@ -687,7 +687,7 @@ html body nav button{min-height:52px}
 <button class="pri" id="ghpush" type="button">Push to GitHub</button>
 <details><summary>Then build the app</summary><input id="ghver" type="text" placeholder="Version e.g. 1.8.1" autocomplete="off"><input id="ghnotes" type="text" placeholder="What changed in this version (short)" autocomplete="off"><button class="pri big" id="ghbuild" type="button">Run Build app</button></details>
 <button id="ghclose" class="pri">Close</button></dialog>
-<dialog id="mvd"><h2>Move to another account</h2><input id="mvto" type="text" placeholder="New account username" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="mvl" style="max-height:40vh;overflow:auto;margin-top:8px"></div><p id="mvmsg" style="white-space:pre-wrap;overflow-wrap:anywhere"></p><button id="mvgo" type="button" class="pri" style="width:100%;min-height:44px">Move ticked</button><button id="mvclose" type="button" style="width:100%;min-height:44px;margin-top:8px">Close</button></dialog>
+<dialog id="mvd"><h2>Move to another account</h2><select id="mvsel" aria-label="Move to account"></select><input id="mvto" class="hidden" type="text" placeholder="New account username" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="mvl" style="max-height:40vh;overflow:auto;margin-top:8px"></div><p id="mvmsg" style="white-space:pre-wrap;overflow-wrap:anywhere"></p><button id="mvgo" type="button" class="pri" style="width:100%;min-height:44px">Move ticked</button><button id="mvclose" type="button" style="width:100%;min-height:44px;margin-top:8px">Close</button></dialog>
 <dialog id="pubd"><h2>Publish &amp; build</h2><p class="note" style="margin-top:0">Creates the GitHub repo if needed, pushes the app, adds any missing Android build files, runs the build, then gives you the APK. Folders without index.html are only pushed; add your own workflow (.github/workflows/*.yml, any name) to build them. Needs the token from Settings &gt; GitHub.</p>
 <select id="pubapp" aria-label="App"></select><input id="pubname" type="text" placeholder="Repository name" autocomplete="off" autocapitalize="off" spellcheck="false"><input id="pubtitle" type="text" placeholder="App name on the phone" autocomplete="off"><input id="pubver" type="text" placeholder="Version e.g. 1.0.0" autocomplete="off"><input id="pubnotes" type="text" maxlength="300" placeholder="What changed in this version (short)" autocomplete="off">
 <div class="note" id="publog" style="white-space:pre-wrap;max-height:26vh;overflow:auto"></div><div class="note" id="pubstat"></div>
@@ -1484,9 +1484,13 @@ var _bgw=wfDispatch;wfDispatch=function(repo,ref,inputs){return bgCheck(repo,ref
 /* move chosen repositories to another GitHub account */
 var MV={sel:{},sure:'',busy:false};
 function mvList(page,all){return ghx('GET','/user/repos?per_page=100&affiliation=owner&sort=pushed&page='+page).then(function(r){all=all.concat(r);return r.length===100?mvList(page+1,all):all})}
-$('mvopen').onclick=function(){if(!GH.token)return say('Add your GitHub token in Settings first.',true);if(MV.busy)return $('mvd').showModal();MV.sel={};MV.sure='';$('mvmsg').textContent='';$('mvl').innerHTML='<div class="empty">Loading…</div>';$('mvd').showModal();
+$('mvopen').onclick=function(){if(!GH.token)return say('Add your GitHub token in Settings first.',true);if(MV.busy)return $('mvd').showModal();MV.sel={};MV.sure='';$('mvmsg').textContent='';mvAccs();$('mvl').innerHTML='<div class="empty">Loading…</div>';$('mvd').showModal();
   mvList(1,[]).then(function(l){$('mvl').innerHTML=l.map(function(r){return '<label class="chk"><input type="checkbox" data-mv="'+esc(r.full_name)+'"> <span style="overflow-wrap:anywhere">'+esc(r.name)+'</span></label>'}).join('')||'<div class="empty">No repositories.</div>'},function(e){$('mvl').innerHTML='<div class="empty">'+esc((e&&e.message)||String(e))+'</div>'})};
 $('mvl').onchange=function(e){var c=e.target.closest('[data-mv]');if(!c)return;if(c.checked)MV.sel[c.dataset.mv]=1;else delete MV.sel[c.dataset.mv];MV.sure=''};
+/* list the other accounts saved in this app */
+function mvAccs(){var o=acAll().filter(function(x){return x.token!==GH.token}).map(function(x){return[x.login,x.login]});$('mvsel').innerHTML=opts(o.concat([['','Other username…']]),o.length?o[0][0]:'');mvPick()}
+function mvPick(){var v=$('mvsel').value;$('mvto').value=v;$('mvto').classList.toggle('hidden',!!v);MV.sure=''}
+$('mvsel').onchange=mvPick;
 $('mvclose').onclick=function(){$('mvd').close()};
 $('mvgo').onclick=function(){var to=$('mvto').value.trim().replace(/^@/,''),l=Object.keys(MV.sel),m=$('mvmsg');if(MV.busy)return;if(!/^[A-Za-z0-9-]{1,39}$/.test(to))return m.textContent='Type the new account username.';if(!l.length)return m.textContent='Tick the apps to move.';
   if(l.some(function(f){return lw(f.split('/')[0])===lw(to)}))return m.textContent='That is the same account.';
@@ -3777,7 +3781,8 @@ arrApply();
 <!--AIBOX-NOTE 5.7.7 | done: warning before build for low version, missing or changed debug.keystore, changed app ID | pending: not tried against a real repo -->
 <!--AIBOX-NOTE 5.8.0 | done: move ticked repos to another GitHub account | pending: not tried with a real account -->
 <!--AIBOX-NOTE 5.8.1 | done: fixed build loop from 5.7.7, Activity says when an upload was not built | pending: not tried on a phone -->
-<!--AIBOX-TEST GitHub tab shows Move apps to another account -->
-<!--AIBOX-TEST Tap it, your repositories are listed -->
-<!--AIBOX-TEST Start a build from the app, Building appears in Activity -->
 <!--AIBOX-NOTE 5.8.2 | done: move-to-account button is on the GitHub tab | pending: not tried on a phone -->
+<!--AIBOX-TEST Open Move apps, your other saved account is already selected -->
+<!--AIBOX-TEST Choose Other username, a typing box appears -->
+<!--AIBOX-TEST Tick one app, tap Move ticked, it names the right account -->
+<!--AIBOX-NOTE 5.8.3 | done: move screen lists saved accounts | pending: no real transfer tried -->
