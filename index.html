@@ -686,12 +686,13 @@ html body nav button{min-height:52px}
 <button class="pri" id="ghpush" type="button">Push to GitHub</button>
 <details><summary>Then build the app</summary><input id="ghver" type="text" placeholder="Version e.g. 1.8.1" autocomplete="off"><input id="ghnotes" type="text" placeholder="What changed in this version (short)" autocomplete="off"><button class="pri big" id="ghbuild" type="button">Run Build app</button></details>
 <button id="ghclose" class="pri">Close</button></dialog>
+<dialog id="mvd"><h2>Move to another account</h2><input id="mvto" type="text" placeholder="New account username" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="mvl" style="max-height:40vh;overflow:auto;margin-top:8px"></div><p id="mvmsg" style="white-space:pre-wrap;overflow-wrap:anywhere"></p><button id="mvgo" type="button" class="pri" style="width:100%;min-height:44px">Move ticked</button><button id="mvclose" type="button" style="width:100%;min-height:44px;margin-top:8px">Close</button></dialog>
 <dialog id="pubd"><h2>Publish &amp; build</h2><p class="note" style="margin-top:0">Creates the GitHub repo if needed, pushes the app, adds any missing Android build files, runs the build, then gives you the APK. Folders without index.html are only pushed; add your own workflow (.github/workflows/*.yml, any name) to build them. Needs the token from Settings &gt; GitHub.</p>
 <select id="pubapp" aria-label="App"></select><input id="pubname" type="text" placeholder="Repository name" autocomplete="off" autocapitalize="off" spellcheck="false"><input id="pubtitle" type="text" placeholder="App name on the phone" autocomplete="off"><input id="pubver" type="text" placeholder="Version e.g. 1.0.0" autocomplete="off"><input id="pubnotes" type="text" maxlength="300" placeholder="What changed in this version (short)" autocomplete="off">
 <div class="note" id="publog" style="white-space:pre-wrap;max-height:26vh;overflow:auto"></div><div class="note" id="pubstat"></div>
 <button class="pri big" id="pubrun" type="button">Create, push &amp; build</button><button class="pri good hidden" id="pubapk" type="button">Download APK</button><button id="pubbuild" type="button" style="width:100%;margin-top:8px">Build only (no push)</button><button id="pubact" type="button" style="width:100%;margin-top:8px">Open Actions</button><button id="pubclose" class="pri">Close</button></dialog>
 <dialog id="rpd"><h2 id="rptitle">My repositories</h2>
-<div id="rplistv"><input id="rpq0" type="search" placeholder="Search repositories"><div id="rpitems"></div><button id="rpmore" class="hidden" type="button" style="width:100%;margin-top:8px">Load more</button></div>
+<div id="rplistv"><button id="mvopen" type="button" style="width:100%;min-height:44px;margin-bottom:8px">🔁 Move apps to another account</button><input id="rpq0" type="search" placeholder="Search repositories"><div id="rpitems"></div><button id="rpmore" class="hidden" type="button" style="width:100%;margin-top:8px">Load more</button></div>
 <div id="rpview" class="hidden"><button id="rpback" class="big" type="button">‹ All repositories</button><div class="note" id="rpinfo"></div>
 <h2 style="margin-top:12px">Run build</h2><input id="rpver" type="text" placeholder="Version e.g. 1.0.1" autocomplete="off"><input id="rpnotes" type="text" placeholder="What changed in this version (short)" autocomplete="off"><button class="pri big" id="rprun" type="button">Run workflow</button><div class="note" id="rpstat"></div><button class="pri good hidden" id="rpapk" type="button">Download APK</button><button id="rpweb" type="button" style="width:100%;margin-top:8px">Open on GitHub</button><button id="rpdelrepo" type="button" class="bad" style="width:100%;margin-top:8px">🗑 Delete this repository…</button>
 <h2 style="margin-top:14px">Files</h2><div class="note" id="rpnote"></div><input id="rpmsg" type="text" placeholder="Commit message (optional)" autocomplete="off"><input id="rpfq" type="search" placeholder="Search files">
@@ -1479,6 +1480,19 @@ function bgAsk(list){return new Promise(function(ok,no){var d=document.createEle
   function end(y){d.close();d.remove();if(y)ok();else no(new Error('Build stopped by you.'))}
   d.onclick=function(e){if(e.target.closest('[data-y]'))end(true);else if(e.target.closest('[data-n]'))end(false)};d.addEventListener('cancel',function(e){e.preventDefault();end(false)});document.body.appendChild(d);d.showModal()})}
 var _wfd=wfDispatch;wfDispatch=function(repo,ref,inputs){return bgCheck(repo,ref,inputs&&inputs.version).then(function(l){return l.length?bgAsk(l):null}).then(function(){return _wfd(repo,ref,inputs)})};
+/* move chosen repositories to another GitHub account */
+var MV={sel:{},sure:'',busy:false};
+function mvList(page,all){return ghx('GET','/user/repos?per_page=100&affiliation=owner&sort=pushed&page='+page).then(function(r){all=all.concat(r);return r.length===100?mvList(page+1,all):all})}
+$('mvopen').onclick=function(){if(!GH.token)return say('Add your GitHub token in Settings first.',true);if(MV.busy)return $('mvd').showModal();MV.sel={};MV.sure='';$('mvmsg').textContent='';$('mvl').innerHTML='<div class="empty">Loading…</div>';$('mvd').showModal();
+  mvList(1,[]).then(function(l){$('mvl').innerHTML=l.map(function(r){return '<label class="chk"><input type="checkbox" data-mv="'+esc(r.full_name)+'"> <span style="overflow-wrap:anywhere">'+esc(r.name)+'</span></label>'}).join('')||'<div class="empty">No repositories.</div>'},function(e){$('mvl').innerHTML='<div class="empty">'+esc((e&&e.message)||String(e))+'</div>'})};
+$('mvl').onchange=function(e){var c=e.target.closest('[data-mv]');if(!c)return;if(c.checked)MV.sel[c.dataset.mv]=1;else delete MV.sel[c.dataset.mv];MV.sure=''};
+$('mvclose').onclick=function(){$('mvd').close()};
+$('mvgo').onclick=function(){var to=$('mvto').value.trim().replace(/^@/,''),l=Object.keys(MV.sel),m=$('mvmsg');if(MV.busy)return;if(!/^[A-Za-z0-9-]{1,39}$/.test(to))return m.textContent='Type the new account username.';if(!l.length)return m.textContent='Tick the apps to move.';
+  if(l.some(function(f){return lw(f.split('/')[0])===lw(to)}))return m.textContent='That is the same account.';
+  var key=to+'|'+l.join();if(MV.sure!==key){MV.sure=key;return m.textContent='Move '+l.length+' to '+to+'?\n'+l.map(function(f){return f.split('/')[1]}).join(', ')+'\nCheck the username, then tap Move ticked again.'}
+  MV.sure='';MV.busy=true;var done=[];m.textContent='Moving…';
+  l.reduce(function(c,full){return c.then(function(){var n=full.split('/')[1];return ghx('POST','/repos/'+full+'/transfer',{new_owner:to}).then(function(){var apps=folders().filter(function(d){return linkOf(d)===full});apps.forEach(function(d){setLink(d,to+'/'+n)});delete MV.sel[full];done.push('✅ '+n)},function(e){done.push('❌ '+n+': '+((e&&e.message)||e))}).then(function(){m.textContent=done.join('\n')})})},Promise.resolve())
+  .then(function(){MV.busy=false;m.textContent=done.join('\n')+'\n\nNow open the email sent to '+to+' and accept each one within 1 day.'})};
 function hasWf(m){return Object.keys(m||{}).some(function(k){return/^\.github\/workflows\/[^\/]+\.ya?ml$/i.test(k)})}
 function tplFiles(o){return[['.github/workflows/build.yml',TPL_BUILD],['package.json',JSON.stringify({name:o.slug.toLowerCase(),version:'1.0.0',private:true,dependencies:TPL_DEPS,devDependencies:{'@capacitor/cli':'^6.2.0'}},null,2)],
   ['capacitor.config.json',JSON.stringify({appId:o.id,appName:o.title,webDir:'www',backgroundColor:'#0f1417',server:{androidScheme:'https'},plugins:{CapacitorUpdater:{autoUpdate:false},StatusBar:{style:'DARK',backgroundColor:'#0f1417',overlaysWebView:false}}},null,2)],
@@ -3759,7 +3773,8 @@ arrApply();
 <!--AIBOX-NOTE 5.7.4 | done: More options box, Send button stays visible, phone picker inside GitHub file list | pending: not tried on a phone -->
 <!--AIBOX-NOTE 5.7.5 | done: fixed share auto build (ticks remembered, retry builds, version check, clearer build error) | pending: not tried on a phone -->
 <!--AIBOX-NOTE 5.7.6 | done: GitHub upload on by default, run workflow off, no old app version in version boxes | pending: not tried on a phone -->
-<!--AIBOX-TEST Build with the same version as the last release, a warning appears -->
-<!--AIBOX-TEST Tap Stop, no build starts -->
-<!--AIBOX-TEST Build with a higher version and unchanged files, no warning -->
 <!--AIBOX-NOTE 5.7.7 | done: warning before build for low version, missing or changed debug.keystore, changed app ID | pending: not tried against a real repo -->
+<!--AIBOX-TEST GitHub tab: Move apps to another account lists your repos -->
+<!--AIBOX-TEST Move one test repo, accept the email on the new account -->
+<!--AIBOX-TEST Tap Move ticked once, it asks before moving -->
+<!--AIBOX-NOTE 5.8.0 | done: move ticked repos to another GitHub account | pending: not tried with a real account -->
