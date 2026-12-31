@@ -317,6 +317,9 @@ header #bell #bellc{top:2px;right:0}
 .rvseg{display:flex;gap:4px;padding:4px;margin-top:10px;background:var(--chip);border-radius:14px}.rvseg button{flex:1;min-height:44px;border:0!important;border-radius:10px;background:transparent!important;color:var(--ink)!important;box-shadow:none!important;transition:background .2s,color .2s}.rvseg button.on{background:var(--acc)!important;color:var(--accink)!important;font-weight:700}
 .rvc{border:1px solid var(--line);border-radius:14px;padding:0 10px;margin-bottom:10px;overflow:hidden}.rvc.top{border-left:4px solid var(--ok)}.rvc .f button{min-height:44px;min-width:44px;flex:none}.rvc .f .n{flex:1;min-width:0;overflow-wrap:anywhere}.rvc .f button.rvt{flex:1;min-width:0;text-align:left;background:transparent;border:0;box-shadow:none;color:var(--ink);padding:0}.rvt small{display:block;color:var(--dim);font-weight:400}.rvbody{border-top:1px solid var(--line);padding-left:8px}.rvlatest{color:var(--ok);font-size:12px;font-weight:700}.rvc.top>.f .n small{display:block}
 #rsmore>summary{min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--dim);font-weight:700;margin:6px 0}
+/* Send stays on screen; long file list scrolls in its own box */
+#ahtml{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:20;width:100%;box-shadow:0 4px 14px #0004}
+#afiles{max-height:38vh;overflow:auto}
 </style>
 <style id="btnstyleB">
 /* grouped, colourful buttons everywhere */
@@ -430,16 +433,17 @@ html body nav button{min-height:52px}
 <div id="t-send">
 <section><h2>Send an app</h2>
 <select id="asel" aria-label="App" style="margin-top:0"></select>
-<select id="atask" aria-label="Task"></select><p class="note" id="atnote" style="margin:4px 2px 0"></p><label class="chk"><input type="checkbox" id="honw"> Last change is not working</label>
-<label style="display:flex;align-items:center;gap:8px;min-height:44px;margin:0 2px"><input type="checkbox" id="hofull" style="width:20px;height:20px;margin:0"> Full handover (whole map and all code)</label>
-<details id="tsbox"><summary>Test the last update</summary><div id="tslist"></div></details>
-<button id="tdgo" type="button" style="width:100%;min-height:44px;margin:6px 0">▶ Test Drive</button>
-<dialog id="tdv" style="width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;padding:8px;border:0;box-sizing:border-box"><div style="display:flex;flex-direction:column;height:100%;gap:8px">
+<select id="atask" aria-label="Task"></select><p class="note" id="atnote" style="margin:4px 2px 0"></p><dialog id="tdv" style="width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;padding:8px;border:0;box-sizing:border-box"><div style="display:flex;flex-direction:column;height:100%;gap:8px">
 <button id="tdx" type="button" style="min-height:44px">✕ Close preview (not a real install)</button>
 <iframe id="tdf" sandbox="allow-scripts" title="App preview" style="flex:1;min-height:0;width:100%;border:1px solid var(--line);border-radius:14px;background:#fff"></iframe>
 <div id="tdt" style="max-height:32vh;overflow:auto"></div><button id="tdpub" type="button" class="pri" style="min-height:44px">Publish…</button></div></dialog>
 <div id="areqw"><textarea id="areq" placeholder="What do you want done?"></textarea><div id="areqi"><label title="Add screenshot" aria-label="Add screenshot">📷<input id="ashot" type="file" accept="image/*" multiple hidden></label><label title="Add files" aria-label="Add files">📎<input id="afadd" type="file" multiple hidden></label></div></div>
 <div id="aidea" class="btnrow hidden" style="margin-top:6px"><select id="aideasel" aria-label="My ideas" style="margin-top:0;flex:2;min-width:0"></select><button id="aideabtn" type="button" class="sm" style="flex:1">📥 Paste idea</button></div>
+<details id="moreopt" class="card"><summary><span>⚙️ More options</span></summary><div class="in">
+<label class="chk"><input type="checkbox" id="honw"> Last change is not working</label>
+<label style="display:flex;align-items:center;gap:8px;min-height:44px;margin:0 2px"><input type="checkbox" id="hofull" style="width:20px;height:20px;margin:0"> Full handover (whole map and all code)</label>
+<details id="tsbox"><summary>Test the last update</summary><div id="tslist"></div></details>
+<button id="tdgo" type="button" style="width:100%;min-height:44px;margin:6px 0">▶ Test Drive</button>
 <div id="fbrow" style="margin-top:8px"><div class="btnrow"><button id="fbask" type="button">🧩 Ask for feature file</button><button id="fbadd" type="button" class="pri">➕ Add this feature</button></div><p class="note" id="fbnote" style="margin:4px 2px 0"></p></div>
 <details id="incbox" class="card"><summary><span>📦 What to include<span class="cnt" id="incn"></span></span></summary><div class="in"><p class="note" style="margin-top:0">Tick what the AI must include. Add your own features one by one.</p><div id="incl"></div>
 <div class="row"><input id="incnew" type="text" placeholder="New feature, e.g. search button" autocomplete="off" style="flex:1;margin-top:0"><button id="incadd" type="button" class="pri" style="flex:none;width:auto;margin-top:0">＋ Add</button></div><div class="gh3" style="margin-top:14px">🔎 Find features in another app’s code</div><p class="note" style="margin-top:0">Put any source code in the Files tab as an app (upload it, or copy it from GitHub). Scan it, tick the features you want, and they go into this prompt.</p>
@@ -451,6 +455,7 @@ html body nav button{min-height:52px}
 </div></details>
 <div id="ahrow"><select id="ahand" aria-label="Handover prompt"></select><p class="note" id="ahnote" style="margin:4px 2px 0"></p>
 <div class="btnrow"><button id="anew" type="button" aria-label="New prompt">＋</button><button id="ahedit" type="button" aria-label="Edit">✏️</button><button id="ahdel" type="button" class="bad" aria-label="Delete">🗑</button></div></div>
+</div></details>
 <button id="aself" type="button" class="pri hidden">🛠 AI box self-update handover</button>
 <div id="adv" class="hidden">
 <select id="saved" aria-label="Saved prompts"></select>
@@ -473,7 +478,7 @@ html body nav button{min-height:52px}
 <div id="askw" class="hidden"><div id="askl"></div><p class="note" id="askn"></p><input id="askt" type="text" placeholder="New skill name" autocomplete="off"><textarea id="aska" placeholder="One short instruction the AI must always follow." style="min-height:70px"></textarea><button id="askadd" type="button" class="pri">Add skill</button><p class="note">Ticked skills are added to every prompt from this tab. Each skill costs a few tokens, so keep only what you need.</p></div>
 <p class="note" id="asize"></p>
 <select id="acode" aria-label="Code file to send"></select>
-<div id="anocode" class="hidden"><label class="btn dlbtn" for="acodein">📂 Load code file</label><input id="acodein" type="file" accept=".html,.htm,.js,.jsx,.ts,.css,.json,.xml,.py,.kt,.java,text/html,text/javascript,application/json" hidden><button id="acoderef" type="button" class="big">🔄 Refresh files</button><button id="anozip" type="button" class="big">📦 Select all files + send as ZIP</button><p class="note">No code file is stored in this app. Tap Load code file and pick your index.html. It is saved in this app and ticked.</p></div>
+<div id="anocode" class="hidden"><label class="btn dlbtn" for="acodein">📂 Load code file</label><input id="acodein" type="file" accept=".html,.htm,.js,.jsx,.ts,.css,.json,.xml,.py,.kt,.java,.yml,.yaml,.gradle,.kts,.properties,text/html,text/javascript,application/json" hidden><button id="acoderef" type="button" class="big">🔄 Refresh files</button><button id="anozip" type="button" class="big">📦 Select all files + send as ZIP</button><p class="note">No code file is stored in this app. Tap Load code file and pick your index.html. It is saved in this app and ticked.</p></div>
 <button id="ahtml" class="pri">Send code + prompt</button>
 <div class="btnrow"><button id="aprompt" type="button">Prompt + files</button><button id="aponly" type="button">Prompt only</button><button id="afonly" type="button">Files only</button><button id="apre" type="button">Preview prompt</button></div>
 <button id="atxt" type="button" style="width:100%;margin-top:8px">📝 Send text only</button>
@@ -675,7 +680,7 @@ html body nav button{min-height:52px}
 <div id="dmenu" class="hidden"><div class="note" id="dwhere"></div><button data-a="files">Upload files</button><button data-a="zip">Upload ZIP</button><button data-a="dir">Upload app folder</button><button data-a="app">New app</button><button data-a="gh">Push app to GitHub</button><button data-a="pub">Publish app &amp; build APK</button><button data-a="repos">My repositories</button></div>
 <div id="dpins"></div><div class="dsub hidden">Handover files</div><div id="dhand" class="hidden"></div></div>
 <div id="dbot"><div class="dh"><b>Recent files</b></div><div id="drec"></div></div></dialog>
-<dialog id="agd"><h2>Add from GitHub <span class="ghdot"></span></h2><input id="agrepo" type="text" placeholder="Repo: owner/name" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="agload" type="button" style="width:100%;margin-top:8px">Load files</button><input id="agq" type="search" placeholder="Search files" style="margin-top:8px"><div class="btnrow" style="margin-top:8px"><button id="agall" type="button">Tick all</button><button id="agnone" type="button">Untick all</button></div><div id="agl" style="max-height:42vh;overflow:auto;margin-top:8px"></div><p class="note" id="agn"></p><button id="agadd" type="button" class="pri" style="width:100%">Add ticked files</button><button id="agclose" type="button" class="big" style="width:100%">Close</button></dialog>
+<dialog id="agd"><h2>Add from GitHub <span class="ghdot"></span></h2><input id="agrepo" type="text" placeholder="Repo: owner/name" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="agload" type="button" style="width:100%;margin-top:8px">Load files</button><label class="btn dlbtn">📱 Pick from phone<input id="agphone" type="file" multiple hidden></label><input id="agq" type="search" placeholder="Search files" style="margin-top:8px"><div class="btnrow" style="margin-top:8px"><button id="agall" type="button">Tick all</button><button id="agnone" type="button">Untick all</button></div><div id="agl" style="max-height:42vh;overflow:auto;margin-top:8px"></div><p class="note" id="agn"></p><button id="agadd" type="button" class="pri" style="width:100%">Add ticked files</button><button id="agclose" type="button" class="big" style="width:100%">Close</button></dialog>
 <dialog id="ghd"><h2>Push to GitHub</h2><select id="ghapp" aria-label="App"></select><select id="ghdest" aria-label="Where to put files"><option value="auto">Auto: match the repo (.yml to workflows)</option><option value="root">Main (top of repo)</option><option value="wf">.github/workflows</option><option value="cap">capacitor folder</option><option value="app">Folder named after app</option><option value="keep">Keep app sub-folders</option></select><div id="ghlist"></div><button id="ghask" type="button" style="width:100%">Ask AI to check paths</button>
 <input id="ghmsg" type="text" placeholder="Commit message" autocomplete="off"><p class="note" id="ghinfo"></p><div id="ghbar" class="hidden"><div id="ghbarin"></div></div>
 <button class="pri" id="ghpush" type="button">Push to GitHub</button>
@@ -2640,6 +2645,7 @@ function agLoad(){var r=$('agrepo').value.trim().replace(/^https?:\/\/github\.co
   ghx('GET','/repos/'+r).then(function(j){AG.br=j.default_branch||'main';return treeOf(r,AG.br,true)}).then(function(l){AG.list=l.filter(function(x){return !KEYF.test(x.path)&&x.size<=8388608});agDraw()}).catch(function(e){AG.list=[];$('agl').innerHTML='<div class="empty">Could not load: '+esc((e&&e.message)||String(e))+'</div>'})}
 function agOpen(){var app=$('asel').value;if(!app)return say('Choose an app first. Add one in the Files tab.',true);if(!GH.token)return say('Add your GitHub token in Settings first.',true);
   var r=linkOf(app)||ghRepo();$('agrepo').value=r||'';AG.sel={};AG.list=[];$('agq').value='';$('agl').innerHTML='';$('agn').textContent='';$('agd').showModal();ghDot();if(r)agLoad()}
+$('agphone').onchange=function(){axAdd(this.files,false);this.value='';$('agd').close()};
 $('agload').onclick=agLoad;$('agq').oninput=agDraw;$('agclose').onclick=function(){$('agd').close()};
 $('agl').onchange=function(e){var c=e.target.closest('[data-ag]');if(c){if(c.checked)AG.sel[c.dataset.ag]=1;else delete AG.sel[c.dataset.ag];agNote()}};
 $('agadd').onclick=function(){var app=$('asel').value,ps=Object.keys(AG.sel),map={},names=[],n=0;if(!ps.length)return say('Tick files first.',true);if(AG.busy)return;AG.busy=true;AG.list.forEach(function(x){map[x.path]=x});
@@ -3736,7 +3742,8 @@ arrApply();
 <!--AIBOX-NOTE 5.6.23 | done: Diagram, Reverse and Ingest buttons; Ponytail skill; related and typo search; work notes and Not working tick box | pending: APK-only filter, low-token mode, share-to-apply (ideas only, ask first) -->
 <!--AIBOX-NOTE 5.6.24 | done: saved test list in Send tab, failed tests go into the handover | pending: not tried on a phone -->
 <!--AIBOX-NOTE 5.6.25 | done: Test Drive preview with Works and Fails buttons, then Publish | pending: not tried on a phone -->
-<!--AIBOX-TEST Send tab: pick a web app, index.html is already ticked under More files -->
-<!--AIBOX-TEST Pick a Kotlin app, all its files are ticked -->
-<!--AIBOX-TEST Tap Test Drive on the Kotlin app, a list of files opens -->
 <!--AIBOX-NOTE 5.7.3 | done: auto-tick index.html or all files, Test Drive loads every file type | pending: not tried on a phone -->
+<!--AIBOX-TEST Send tab: Test Drive and other extras are inside More options -->
+<!--AIBOX-TEST Open More files, Send code + prompt stays on screen -->
+<!--AIBOX-TEST With GitHub selected tap the clip, Pick from phone adds build.yml -->
+<!--AIBOX-NOTE 5.7.4 | done: More options box, Send button stays visible, phone picker inside GitHub file list | pending: not tried on a phone -->
