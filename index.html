@@ -439,6 +439,18 @@ html body #drawer #t-set>#logCard,html body #drawer #t-set>#blogCard{grid-column
 html body #drawer #logCard h2,html body #drawer #blogCard h2{font-size:1rem}
 html body #drawer #logCard :is(.row,.btnrow),html body #drawer #blogCard :is(.row,.btnrow){display:flex;flex-direction:column;gap:6px}
 html body #drawer #logCard button:not(.ibtn),html body #drawer #blogCard button:not(.ibtn),#logApp,#blogSel{width:100%;min-width:0;min-height:44px}
+/* both panes share the same rows and heights */
+html body #drawer #t-set>#logCard,html body #drawer #t-set>#blogCard{display:flex;flex-direction:column;gap:8px}
+html body #drawer #t-set>#logCard>*,html body #drawer #t-set>#blogCard>*{margin:0 !important;flex:none;box-sizing:border-box}
+html body #drawer #logApp,html body #drawer #blogSel{height:48px}
+html body #drawer #blogSel.hidden{display:block !important;visibility:hidden}
+html body #drawer #blogCard>p.note{order:1;height:104px;overflow:auto}
+html body #drawer #logCard>h2,html body #drawer #blogCard>h2{height:44px;overflow:hidden;display:flex;align-items:center;white-space:nowrap}
+html body #drawer #logCheck{height:48px;padding:2px 4px;font-size:.85rem}
+html body #drawer #logCard>.chk{height:48px;overflow:hidden;font-size:.85rem;line-height:1.2}
+html body #drawer #logView,html body #drawer #blogView{order:2;height:260px;max-height:260px;overflow:auto}
+html body #drawer #logCard>.btnrow,html body #drawer #blogCard>.btnrow{order:3;gap:8px}
+html body #drawer #logCard>.btnrow button,html body #drawer #blogCard>.btnrow button{height:48px;margin:0;padding:2px 4px}
 </style>
 </head>
 <body>
@@ -3856,6 +3868,7 @@ html main section button.bad{color:var(--bad)!important}
 <!--AIBOX-NOTE 5.8.8 | done: Phone / Android TV tag on Explore repos and their APK files | pending: not tried on a phone -->
 <!--AIBOX-NOTE 5.8.9 | done: Settings tab moved into the side panel, bookmarks hidden | pending: not tried on a phone -->
 <!--AIBOX-NOTE 5.9.0 | done: Event log and Build log side by side in Settings | pending: not tried on a phone -->
+<!--AIBOX-NOTE 5.9.1 | done: Event log and Build log rows line up with equal height | pending: not tried on a phone -->
 <!--AIBOX-NOTE 5.8.8 | done: OpenUI skill and appearance question added to new app and feature handovers | pending: not tried on a phone -->
 <!--AIBOX-TEST Open the app, the top is a blue band with a punched edge -->
 <!--AIBOX-TEST Tap each bottom tab, the active one fills blue -->
