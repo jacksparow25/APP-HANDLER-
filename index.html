@@ -425,6 +425,20 @@ html body #ghapk,html body #pubapk,html body #rpapk,html body #updInstallBtn{min
 html body .big{min-height:46px!important;margin-top:6px}
 html body nav button{min-height:52px}
 .bxmv{display:flex;align-items:center;gap:6px;margin:6px 0 4px}.bxmv span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:700;color:var(--acc)}.bxmv button{width:52px;min-height:44px}.bxmv button:disabled{opacity:.35}
+/* Settings lives in the side panel */
+#drawer{width:min(94vw,440px)}
+#drawer>#dhead{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;border-bottom:1px solid var(--line)}
+#dhead b{font-size:1.15rem}#dclose{width:44px;min-height:44px;margin:0;padding:0;border-radius:14px}
+#drawer>#dmain{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;width:auto;max-width:none;margin:0;padding:10px 10px calc(24px + env(safe-area-inset-bottom,0px))}
+#nav button[data-t=set],#vpin,#fpin{display:none !important}
+/* Event log and Build log as two panes */
+#drawer{width:min(100vw,560px);border-radius:0}
+html body #drawer #t-set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row dense;column-gap:8px;align-items:start}
+html body #drawer #t-set>*{grid-column:1/-1;min-width:0}
+html body #drawer #t-set>#logCard,html body #drawer #t-set>#blogCard{grid-column:auto;padding-left:8px;padding-right:8px;overflow-wrap:anywhere}
+html body #drawer #logCard h2,html body #drawer #blogCard h2{font-size:1rem}
+html body #drawer #logCard :is(.row,.btnrow),html body #drawer #blogCard :is(.row,.btnrow){display:flex;flex-direction:column;gap:6px}
+html body #drawer #logCard button:not(.ibtn),html body #drawer #blogCard button:not(.ibtn),#logApp,#blogSel{width:100%;min-width:0;min-height:44px}
 </style>
 </head>
 <body>
@@ -678,10 +692,10 @@ html body nav button{min-height:52px}
 <div id="ptr" class="hidden" role="status"></div>
 <div id="msg" class="hidden" role="status"></div>
 <nav id="nav"><button data-t="send" class="on">Send</button><button data-t="files">Files<i id="cnt" class="hidden"></i></button><button data-t="gh">GitHub <span class="ghdot"></span></button><button data-t="upd">Updates</button><button data-t="set">Settings</button></nav>
-<dialog id="drawer"><div id="dtop"><div class="dh"><b>Bookmarks</b><button id="dplus" aria-label="Add">＋</button></div>
+<dialog id="drawer"><div id="dhead"><b>⚙️ Settings</b><button type="button" id="dclose" aria-label="Close settings">✕</button></div><main id="dmain"></main><div id="dtop" class="hidden"><div class="dh"><b>Bookmarks</b><button id="dplus" aria-label="Add">＋</button></div>
 <div id="dmenu" class="hidden"><div class="note" id="dwhere"></div><button data-a="files">Upload files</button><button data-a="zip">Upload ZIP</button><button data-a="dir">Upload app folder</button><button data-a="app">New app</button><button data-a="gh">Push app to GitHub</button><button data-a="pub">Publish app &amp; build APK</button><button data-a="repos">My repositories</button></div>
 <div id="dpins"></div><div class="dsub hidden">Handover files</div><div id="dhand" class="hidden"></div></div>
-<div id="dbot"><div class="dh"><b>Recent files</b></div><div id="drec"></div></div></dialog>
+<div id="dbot" class="hidden"><div class="dh"><b>Recent files</b></div><div id="drec"></div></div></dialog>
 <dialog id="agd"><h2>Add from GitHub <span class="ghdot"></span></h2><input id="agrepo" type="text" placeholder="Repo: owner/name" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="agload" type="button" style="width:100%;margin-top:8px">Load files</button><label class="btn dlbtn">📱 Pick from phone<input id="agphone" type="file" multiple hidden></label><input id="agq" type="search" placeholder="Search files" style="margin-top:8px"><div class="btnrow" style="margin-top:8px"><button id="agall" type="button">Tick all</button><button id="agnone" type="button">Untick all</button></div><div id="agl" style="max-height:42vh;overflow:auto;margin-top:8px"></div><p class="note" id="agn"></p><button id="agadd" type="button" class="pri" style="width:100%">Add ticked files</button><button id="agclose" type="button" class="big" style="width:100%">Close</button></dialog>
 <dialog id="ghd"><h2>Push to GitHub</h2><select id="ghapp" aria-label="App"></select><select id="ghdest" aria-label="Where to put files"><option value="auto">Auto: match the repo (.yml to workflows)</option><option value="root">Main (top of repo)</option><option value="wf">.github/workflows</option><option value="cap">capacitor folder</option><option value="app">Folder named after app</option><option value="keep">Keep app sub-folders</option></select><div id="ghlist"></div><button id="ghask" type="button" style="width:100%">Ask AI to check paths</button>
 <input id="ghmsg" type="text" placeholder="Commit message" autocomplete="off"><p class="note" id="ghinfo"></p><div id="ghbar" class="hidden"><div id="ghbarin"></div></div>
@@ -810,7 +824,7 @@ $('bempty').onclick=function(){twice('be',this,'Empty bin',function(){bin('readw
 var sel=[],FL=[],cur=null,tab='send',viewUrl=null,presets;
 try{sel=JSON.parse(LS.get('aibox_sel','[]'))||[]}catch(e){}
 function saveSel(){LS.set('aibox_sel',JSON.stringify(sel))}
-function show(t){tab=t;['send','files','gh','upd','set'].forEach(function(x){$('t-'+x).classList.toggle('hidden',x!==t)});Array.prototype.forEach.call($('nav').children,function(b){b.classList.toggle('on',b.dataset.t===t)});window.scrollTo(0,0);if(typeof tabHook==='function')tabHook(t)}
+function show(t){if(t==='set'){openDrawer();return}if($('drawer').open)$('drawer').close();tab=t;['send','files','gh','upd'].forEach(function(x){$('t-'+x).classList.toggle('hidden',x!==t)});Array.prototype.forEach.call($('nav').children,function(b){b.classList.toggle('on',b.dataset.t===t)});window.scrollTo(0,0);if(typeof tabHook==='function')tabHook(t)}
 $('nav').addEventListener('click',function(e){var b=e.target.closest('button');if(b)show(b.dataset.t)});
 $('tofiles').onclick=function(){$('filesec').classList.remove('hidden');show('files')};
 /* folders: a file in a folder is stored as "Folder/name" */
@@ -1353,9 +1367,11 @@ function renderDrawer(list){var names=list.map(function(f){return f.name}),fl=li
   var r=recents().filter(function(n){return names.indexOf(n)>-1});
   $('drec').innerHTML=r.map(function(n){return drow(n,leaf(n),dirOf(n),0)}).join('')||'<div class="empty">Files you open or add show here.</div>';
   $('dwhere').textContent='Files go into: '+(cur_dir()||'no app (top level)')}
-function openDrawer(){dbAll().then(function(l){renderDrawer(l);if(!$('drawer').open){$('dmenu').classList.add('hidden');$('drawer').showModal()}})}
+function openDrawer(){var d=$('drawer');$('t-set').classList.remove('hidden');if(!d.open){d.showModal();$('dmain').scrollTop=0}if(typeof tabHook==='function')tabHook('set')}
+$('dmain').appendChild($('t-set'));$('dclose').onclick=function(){$('drawer').close()};
 $('menu').onclick=openDrawer;$('dplus').onclick=function(){$('dmenu').classList.toggle('hidden')};
 $('drawer').addEventListener('click',function(e){if(e.target===this){this.close();return}
+  if(e.target.closest('#dmain'))return;
   var u=e.target.closest('[data-u]');if(u){togglePin(u.dataset.u);openDrawer();return}
   var g=e.target.closest('[data-k]');if(g){var k=g.dataset.k;$('drawer').close();if(k.indexOf('app:')===0){fold=k.slice(4);$('ftype').value='all';show('files');renderFiles()}else openViewer(k);return}
   var a=e.target.closest('[data-a]');if(a){var t=a.dataset.a;$('drawer').close();show('files');({files:function(){$('add').click()},zip:function(){$('zip').click()},dir:function(){$('updir').click()},app:function(){$('fnew').click()},gh:function(){openGh()},pub:function(){openPub()},repos:function(){openRp()}})[t]()}});
@@ -3511,7 +3527,7 @@ $('frlist').addEventListener('change',function(e){var i=e.target.dataset.i;if(i=
   d.list[+i].a=v;frPut(d)});
 frDraw();
 /* swipe left/right: change page · pull down: refresh */
-(function(){var TABS=['send','files','gh','upd','set'],x=null,y=0,t0=0,top0=false,pull=false,busy=false;
+(function(){var TABS=['send','files','gh','upd'],x=null,y=0,t0=0,top0=false,pull=false,busy=false;
 function skip(el){for(;el&&el!==document.body;el=el.parentElement){if(/^(INPUT|TEXTAREA|SELECT|PRE|NAV)$/.test(el.tagName))return true;var o=getComputedStyle(el).overflowX,v=getComputedStyle(el).overflowY;if(((o==='auto'||o==='scroll')&&el.scrollWidth>el.clientWidth+2)||((v==='auto'||v==='scroll')&&el.scrollHeight>el.clientHeight+2))return true}return false}
 function hide(){$('ptr').classList.add('hidden');$('ptr').classList.remove('go')}
 function cur(){var b=$('nav').querySelector('.on');return b?b.dataset.t:'send'}
@@ -3838,6 +3854,8 @@ html main section button.bad{color:var(--bad)!important}
 <!--AIBOX-NOTE 5.8.6 | done: www is offered only when the app or ZIP already uses it | pending: not tried on a phone -->
 <!--AIBOX-NOTE 5.8.7 | done: GitHub account can be changed on the shared files screen | pending: not tried with real accounts -->
 <!--AIBOX-NOTE 5.8.8 | done: Phone / Android TV tag on Explore repos and their APK files | pending: not tried on a phone -->
+<!--AIBOX-NOTE 5.8.9 | done: Settings tab moved into the side panel, bookmarks hidden | pending: not tried on a phone -->
+<!--AIBOX-NOTE 5.9.0 | done: Event log and Build log side by side in Settings | pending: not tried on a phone -->
 <!--AIBOX-NOTE 5.8.8 | done: OpenUI skill and appearance question added to new app and feature handovers | pending: not tried on a phone -->
 <!--AIBOX-TEST Open the app, the top is a blue band with a punched edge -->
 <!--AIBOX-TEST Tap each bottom tab, the active one fills blue -->
